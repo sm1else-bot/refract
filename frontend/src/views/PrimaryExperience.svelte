@@ -84,7 +84,9 @@
   );
   let provenance = $derived(
     session.mode === 'recorded'
-      ? 'Recorded fixture'
+      ? session.isFixtureRecording
+        ? 'Recorded fixture'
+        : 'Recorded run'
       : session.config.mode === 'development_fixture'
         ? 'Development fixture'
         : 'Live inference',
@@ -207,7 +209,9 @@
       </select>
     </div>
     <span class="p-model-label">
-      {session.config.mode === 'development_fixture' ? 'Mock provider' : (model ?? 'OpenRouter')}
+      {session.config.mode === 'development_fixture'
+        ? 'Mock provider'
+        : (model ?? session.config.model ?? 'Provider pending')}
     </span>
     <a
       class="p-lab-link"
@@ -378,7 +382,7 @@
       <div class="p-pipeline-intro">
         <span class="p-task-count">{tasks.length} tasks</span><button
           class="p-replay-button"
-          disabled={session.loading || session.isRunning}
+          disabled={session.loading || session.isRunning || !session.recording}
           onclick={() => {
             session.restart();
             session.play();
@@ -413,7 +417,9 @@
               }}
               class="p-idle-play"
             >
-              <Play size={13} fill="currentColor" />Replay recorded fixture
+              <Play size={13} fill="currentColor" />Replay recorded {session.isFixtureRecording
+                ? 'fixture'
+                : 'run'}
             </button>
           </div>
         {:else}
@@ -484,7 +490,9 @@
     </section>
   </main>
   {#if session.mode === 'recorded'}<footer class="p-playback">
-      <span class="p-recording-label"><span></span>RECORDED FIXTURE</span>
+      <span class="p-recording-label">
+        <span></span>{session.isFixtureRecording ? 'RECORDED FIXTURE' : 'RECORDED RUN'}
+      </span>
       <div class="p-playback-buttons">
         <button
           class="p-icon-button"

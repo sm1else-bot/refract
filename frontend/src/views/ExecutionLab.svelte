@@ -447,7 +447,9 @@
         </span><span class="canvas-hint">Scroll to zoom · drag to pan</span>
       </div>
       <div class="provenance">
-        <span class="provenance-mark">{lab.mock ? 'FIXTURE' : 'LIVE'}</span>
+        <span class="provenance-mark">
+          {lab.mock ? 'FIXTURE' : mode === 'recorded' ? 'RECORDED' : 'LIVE'}
+        </span>
         <p>
           {lab.mock
             ? 'Deterministic engine capture. No LLM inference or computational verification.'
@@ -740,7 +742,9 @@
           <span>Inference</span><span>
             {config.mode === 'development_fixture'
               ? 'Deterministic mock provider'
-              : 'OpenRouter · free model only'}
+              : config.provider === 'openai_compatible'
+                ? 'OpenAI-compatible · pinned model'
+                : 'OpenRouter · free model only'}
           </span>
         </div>
         <div><span>Evaluation</span><span>Isolated browser runtime pending</span></div>

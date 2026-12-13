@@ -23,7 +23,7 @@ def test_transport_rate_limiter_is_atomic(tmp_path):
 
 
 async def test_immediate_cancellation_releases_admission(tmp_path):
-    settings=Settings(database_path=str(tmp_path/'db.sqlite'))
+    settings=Settings(_env_file=None, database_path=str(tmp_path/'db.sqlite'))
     ledger=Ledger(settings.database_path)
     run=Run(load_experiments()['interval-union'],'owner',ledger,settings,MockProvider(),asyncio.Semaphore(1))
     ledger.admit(run.id,'ip','visitor',3,1,180)
@@ -34,7 +34,7 @@ async def test_immediate_cancellation_releases_admission(tmp_path):
 
 
 def production_settings(tmp_path):
-    return Settings(environment='production',development_verification=False,public_origin='https://refract.jessenth.com',turnstile_secret='test-secret',turnstile_site_key='test-site-key',llm_provider='openrouter',openrouter_api_key='test-provider-secret',openrouter_model='explicit/free',database_path=str(tmp_path/'db.sqlite'))
+    return Settings(_env_file=None, environment='production',development_verification=False,public_origin='https://refract.jessenth.com',turnstile_secret='test-secret',turnstile_site_key='test-site-key',llm_provider='openrouter',openrouter_api_key='test-provider-secret',openrouter_model='explicit/free',database_path=str(tmp_path/'db.sqlite'))
 
 
 @pytest.mark.parametrize('verification',[{'success':False},{'success':True,'hostname':'evil.example','action':'run'},{'success':True,'hostname':'refract.jessenth.com','action':'other'}])

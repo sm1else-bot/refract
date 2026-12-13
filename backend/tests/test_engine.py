@@ -14,7 +14,7 @@ from app.persistence import Ledger, LimitExceeded
 
 @pytest.fixture
 def settings(tmp_path):
-    return Settings(database_path=str(tmp_path/'ledger.sqlite'), max_runs_per_hour=100)
+    return Settings(_env_file=None, database_path=str(tmp_path/'ledger.sqlite'), max_runs_per_hour=100)
 
 
 @pytest.fixture
@@ -185,5 +185,5 @@ async def test_evaluation_rejects_missing_cases(settings, experiment):
 
 
 def test_production_guard():
-    with pytest.raises(ValidationError): Settings(environment='production')
-    with pytest.raises(ValidationError): Settings(environment='production', development_verification=False, public_origin='https://refract.jessenth.com')
+    with pytest.raises(ValidationError): Settings(_env_file=None, environment='production')
+    with pytest.raises(ValidationError): Settings(_env_file=None, environment='production', development_verification=False, public_origin='https://refract.jessenth.com')

@@ -15,7 +15,7 @@ from .engine import Run
 from .experiments import load_experiments, ROOT
 from .persistence import Ledger, LimitExceeded
 from .inference.mock import MockProvider
-from .inference.provider import OpenRouter
+from .inference.provider import OpenRouter, OpenAICompatible
 from .logging_config import configure_logging
 
 configure_logging()
@@ -25,18 +25,20 @@ def create_app(settings: Settings | None = None, provider=None):
     settings = settings or Settings()
     ledger = Ledger(settings.database_path)
     experiments = load_experiments()
-    inference = provider or (MockProvider(delay=.4) if settings.llm_provider == 'mock' else OpenRouter(settings))
+    inference = provider or (MockProvider(delay=.4) if settings.llm_provider == 'mock' else OpenAICompatible(settings) if settings.llm_provider == 'openai_compatible' else OpenRouter(settings))
     runs: dict[str, Run] = {}
     slots = asyncio.Semaphore(settings.max_concurrent_model_calls)
 
     @asynccontextmanager
     async def lifespan(app):
-        if isinstance(inference, OpenRouter):
-            await inference.eligible()
-        yield
-        await asyncio.gather(*(r.cancel() for r in runs.values()))
-        if isinstance(inference, OpenRouter):
-            await inference.close()
+        try:
+            if isinstance(inference, OpenRouter):
+                await inference.eligible()
+            yield
+        finally:
+            await asyncio.gather(*(r.cancel() for r in runs.values()))
+            if isinstance(inference, OpenRouter):
+                await inference.close()
 
     app = FastAPI(title='REFRACT Laboratory', lifespan=lifespan, docs_url=None if settings.environment == 'production' else '/docs', redoc_url=None, openapi_url=None if settings.environment == 'production' else '/openapi.json')
     app.state.runs, app.state.ledger = runs, ledger
@@ -87,7 +89,7 @@ def create_app(settings: Settings | None = None, provider=None):
 
     @app.get('/api/config')
     async def config():
-        return {'mode':'development_fixture' if inference.is_mock else 'live', 'turnstile_site_key':settings.turnstile_site_key, 'evaluation_enabled':False}
+        return {'mode':'development_fixture' if inference.is_mock else 'live', 'turnstile_site_key':settings.turnstile_site_key, 'evaluation_enabled':False, 'provider':settings.llm_provider, 'model':None if inference.is_mock else inference.model}
 
     @app.get('/api/experiments')
     async def list_experiments():
@@ -95,7 +97,7 @@ def create_app(settings: Settings | None = None, provider=None):
 
     @app.get('/api/recordings/flagship')
     async def recording():
-        path = ROOT / 'fixtures' / 'flagship.events.json'
+        path = ROOT / 'fixtures' / ('flagship.events.json' if inference.is_mock else 'flagship.live.events.json')
         if not path.exists():
             raise HTTPException(404, 'No captured execution available')
         return json.loads(path.read_text(encoding='utf-8'))

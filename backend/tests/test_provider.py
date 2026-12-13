@@ -27,7 +27,7 @@ def stream_data(finish='stop', done=True):
 
 
 async def provider_with(response):
-    provider=OpenRouter(Settings(openrouter_model='selected/free',openrouter_api_key='test-only'))
+    provider=OpenRouter(Settings(_env_file=None, openrouter_model='selected/free',openrouter_api_key='test-only'))
     await provider.client.aclose()
     provider.client=httpx.AsyncClient(transport=httpx.MockTransport(lambda _:response))
     return provider
@@ -52,7 +52,7 @@ async def test_incomplete_or_truncated_stream(finish,done,code):
     await provider.close()
 
 
-@pytest.mark.parametrize('status,code,retryable',[(429,'upstream_rate_limit',True),(401,'upstream_unavailable',False),(503,'upstream_unavailable',True)])
+@pytest.mark.parametrize('status,code,retryable',[(429,'upstream_rate_limit',True),(401,'upstream_authentication',False),(402,'upstream_payment_required',False),(503,'upstream_unavailable',True)])
 async def test_upstream_classification(status,code,retryable):
     provider=await provider_with(httpx.Response(status))
     with pytest.raises(ProviderError) as caught: await provider.complete('debugger',{},ignore)
@@ -74,7 +74,7 @@ async def test_failed_retries_reserve_real_upstream_attempts(tmp_path):
     provider=MockProvider('rate_limit',delay=.001)
     # Exercise real accounting with a transport test double, without network calls.
     provider.is_mock=False
-    settings=Settings(database_path=str(tmp_path/'ledger.sqlite'))
+    settings=Settings(_env_file=None, database_path=str(tmp_path/'ledger.sqlite'))
     ledger=Ledger(settings.database_path)
     run=Run(load_experiments()['interval-union'],'owner',ledger,settings,provider,asyncio.Semaphore(1))
     await run.execute()
@@ -89,7 +89,7 @@ async def test_provider_request_disables_paid_fallback():
     def handler(request):
         request_body.update(json.loads(request.content))
         return httpx.Response(200,stream=Fragments(stream_data()))
-    provider=OpenRouter(Settings(openrouter_model='selected/free',openrouter_api_key='test-only'))
+    provider=OpenRouter(Settings(_env_file=None, openrouter_model='selected/free',openrouter_api_key='test-only'))
     await provider.client.aclose()
     provider.client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
     await provider.complete('debugger',{},ignore)

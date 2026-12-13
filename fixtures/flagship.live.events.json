@@ -1,0 +1,1537 @@
+{
+  "schema_version": 1,
+  "kind": "captured_execution",
+  "title": "Interval union \u00b7 Codestral",
+  "description": "Real Lava/Codestral execution. Python evaluation was unavailable.",
+  "events": [
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 1,
+      "timestamp": "2026-12-13T06:25:24.115847+00:00",
+      "type": "run.created",
+      "payload": {
+        "experiment": {
+          "id": "interval-union",
+          "version": "1.0.0",
+          "category": "debugging",
+          "title": "The disappearing interval",
+          "description": "A scheduling utility passes ordinary examples, then loses coverage when reservations nest. Trace the fault, preserve the caller's data, and repair the union.",
+          "difficulty": "Intermediate",
+          "language": "python",
+          "source": "def merge_intervals(intervals):\n    \"\"\"Return the union of half-open reservation intervals.\"\"\"\n    if not intervals:\n        return []\n\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n\n    for index in range(1, len(intervals)):\n        start, end = intervals[index]\n        previous_end = intervals[index - 1][1]\n\n        if start < previous_end:\n            merged[-1][1] = end\n        else:\n            merged.append(intervals[index])\n\n    return merged\n",
+          "specification": "Implement merge_intervals(intervals). Each interval is a two-element list [start, end] with integer endpoints and start < end. Return sorted, disjoint intervals covering exactly the same union. Merge overlapping AND touching intervals. Preserve the input list and every nested list. Return independent interval lists, including for a single interval. Empty input returns []. Negative endpoints are valid.",
+          "requirements": [
+            "Preserve the complete covered range through nested intervals",
+            "Merge touching boundaries",
+            "Accept unsorted intervals and negative endpoints",
+            "Never mutate or alias the caller's lists"
+          ],
+          "expected_behavior": "A canonical, independently allocated interval union with no lost coverage.",
+          "public_examples": [
+            {
+              "id": "nested",
+              "label": "Nested coverage",
+              "args": [
+                [
+                  [
+                    1,
+                    10
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    8
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  10
+                ]
+              ]
+            },
+            {
+              "id": "touching",
+              "label": "Touching boundaries",
+              "args": [
+                [
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  5
+                ]
+              ]
+            }
+          ],
+          "evaluation_cases": [
+            {
+              "id": "empty",
+              "label": "Empty input",
+              "args": [
+                []
+              ],
+              "expected": []
+            },
+            {
+              "id": "single",
+              "label": "Independent single interval",
+              "args": [
+                [
+                  [
+                    2,
+                    4
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  2,
+                  4
+                ]
+              ]
+            },
+            {
+              "id": "nested",
+              "label": "Nested coverage",
+              "args": [
+                [
+                  [
+                    1,
+                    10
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    8
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  10
+                ]
+              ]
+            },
+            {
+              "id": "touching",
+              "label": "Touching boundaries",
+              "args": [
+                [
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  5
+                ]
+              ]
+            },
+            {
+              "id": "unsorted",
+              "label": "Unsorted reservations",
+              "args": [
+                [
+                  [
+                    8,
+                    10
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    3,
+                    9
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  10
+                ]
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "Negative endpoints",
+              "args": [
+                [
+                  [
+                    -8,
+                    -3
+                  ],
+                  [
+                    -4,
+                    1
+                  ],
+                  [
+                    5,
+                    7
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  -8,
+                  1
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            {
+              "id": "disjoint",
+              "label": "Separated intervals",
+              "args": [
+                [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    5,
+                    6
+                  ],
+                  [
+                    9,
+                    11
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  9,
+                  11
+                ]
+              ]
+            },
+            {
+              "id": "duplicates",
+              "label": "Duplicate intervals",
+              "args": [
+                [
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  5
+                ]
+              ]
+            }
+          ],
+          "entrypoint": "merge_intervals",
+          "execution_limits": {
+            "timeout_ms": 5000,
+            "max_output_chars": 10000
+          },
+          "allowed_capabilities": [
+            "architect",
+            "debugger",
+            "reviewer",
+            "programmer",
+            "adversary",
+            "test_engineer",
+            "documentarian"
+          ],
+          "max_inference_budget": 8,
+          "expected_artifact_types": [
+            "defect_hypothesis",
+            "review_finding",
+            "code_revision",
+            "evaluation_result",
+            "final_explanation"
+          ]
+        },
+        "mock": false,
+        "policy_version": "adaptive-v1",
+        "prompt_version": "contracts-v1",
+        "inference_budget": 8
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 2,
+      "timestamp": "2026-12-13T06:25:24.125511+00:00",
+      "type": "run.started",
+      "payload": {}
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 3,
+      "timestamp": "2026-12-13T06:25:24.128299+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "input",
+        "role": "experiment",
+        "objective": "Original source and acceptance criteria",
+        "dependencies": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 4,
+      "timestamp": "2026-12-13T06:25:24.131060+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "bd2f711a40cc442bb6c73a8c8577265f",
+          "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+          "producing_task_id": "input",
+          "type": "original_source",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T06:25:24.131037+00:00",
+          "content": "def merge_intervals(intervals):\n    \"\"\"Return the union of half-open reservation intervals.\"\"\"\n    if not intervals:\n        return []\n\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n\n    for index in range(1, len(intervals)):\n        start, end = intervals[index]\n        previous_end = intervals[index - 1][1]\n\n        if start < previous_end:\n            merged[-1][1] = end\n        else:\n            merged.append(intervals[index])\n\n    return merged\n",
+          "summary": "Immutable original source",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 5,
+      "timestamp": "2026-12-13T06:25:24.134007+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "19b74f867183443a8920fd73c9cf8a4e",
+          "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+          "producing_task_id": "input",
+          "type": "specification",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T06:25:24.133987+00:00",
+          "content": "Implement merge_intervals(intervals). Each interval is a two-element list [start, end] with integer endpoints and start < end. Return sorted, disjoint intervals covering exactly the same union. Merge overlapping AND touching intervals. Preserve the input list and every nested list. Return independent interval lists, including for a single interval. Empty input returns []. Negative endpoints are valid.",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 6,
+      "timestamp": "2026-12-13T06:25:24.136718+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "input"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 7,
+      "timestamp": "2026-12-13T06:25:24.139568+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "planner",
+        "role": "planner",
+        "objective": "Select specialists and construct a bounded execution graph.",
+        "dependencies": [
+          "input"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 8,
+      "timestamp": "2026-12-13T06:25:24.142112+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "bd2f711a40cc442bb6c73a8c8577265f"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 9,
+      "timestamp": "2026-12-13T06:25:24.144754+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "19b74f867183443a8920fd73c9cf8a4e"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 10,
+      "timestamp": "2026-12-13T06:25:24.147586+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 11,
+      "timestamp": "2026-12-13T06:25:24.152736+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 1,
+        "attempts": 1,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 12,
+      "timestamp": "2026-12-13T06:25:24.155357+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 13,
+      "timestamp": "2026-12-13T06:25:24.702481+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 14,
+      "timestamp": "2026-12-13T06:25:24.812108+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "tasks\": [{\"id\": \"architect-1\", \"role\": \"architect\", \"objective\": \"Analyze"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 15,
+      "timestamp": "2026-12-13T06:25:24.922203+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " the merge_intervals function to identify potential issues, focusing on the merging logic and input handling.\", \"expected_artifact\":"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 16,
+      "timestamp": "2026-12-13T06:25:25.027471+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " \"analysis\", \"validation\": \"The analysis should clearly identify the problem with the current implementation and suggest a solution.\"}, {\"id"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 17,
+      "timestamp": "2026-12-13T06:25:25.136562+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\": \"programmer-1\", \"role\": \"programmer\", \"objective\": \"Implement a corrected version of"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 18,
+      "timestamp": "2026-12-13T06:25:25.244791+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " the merge_intervals"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 19,
+      "timestamp": "2026-12-13T06:25:25.353947+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " function based on the analysis provided by the architect.\", \"dependencies\": [\"architect-1\"], \"expected_artifact"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 20,
+      "timestamp": "2026-12-13T06:25:25.525602+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\": \"code_revision\", \"validation\": \"The code revision should correctly merge intervals, including"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 21,
+      "timestamp": "2026-12-13T06:25:25.640051+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " nested and touching intervals, and handle all edge cases.\"}], \"completion_criteria\": \"The architect"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 22,
+      "timestamp": "2026-12-13T06:25:25.753665+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " has provided a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 23,
+      "timestamp": "2026-12-13T06:25:25.773770+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " detailed analysis of the merge_intervals function, and the programmer has implemented a corrected version of the function based on that analysis.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 24,
+      "timestamp": "2026-12-13T06:25:25.777921+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "planner",
+        "elapsed_ms": 1628,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1689,
+          "total_tokens": 1889,
+          "completion_tokens": 200,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 25,
+      "timestamp": "2026-12-13T06:25:25.780663+00:00",
+      "type": "plan.proposed",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the merge_intervals function to identify potential issues, focusing on the merging logic and input handling.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should clearly identify the problem with the current implementation and suggest a solution."
+            },
+            {
+              "id": "programmer-1",
+              "role": "programmer",
+              "objective": "Implement a corrected version of the merge_intervals function based on the analysis provided by the architect.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The code revision should correctly merge intervals, including nested and touching intervals, and handle all edge cases."
+            }
+          ],
+          "completion_criteria": "The architect has provided a detailed analysis of the merge_intervals function, and the programmer has implemented a corrected version of the function based on that analysis."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 26,
+      "timestamp": "2026-12-13T06:25:25.783705+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "67196b4fd5124db580d2b53c096ad0fd",
+          "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+          "producing_task_id": "planner",
+          "type": "execution_plan",
+          "schema_version": 1,
+          "parents": [
+            "bd2f711a40cc442bb6c73a8c8577265f",
+            "19b74f867183443a8920fd73c9cf8a4e"
+          ],
+          "created_at": "2026-12-13T06:25:25.783686+00:00",
+          "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the merge_intervals function to identify potential issues, focusing on the merging logic and input handling.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should clearly identify the problem with the current implementation and suggest a solution.\"},{\"id\":\"programmer-1\",\"role\":\"programmer\",\"objective\":\"Implement a corrected version of the merge_intervals function based on the analysis provided by the architect.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The code revision should correctly merge intervals, including nested and touching intervals, and handle all edge cases.\"}],\"completion_criteria\":\"The architect has provided a detailed analysis of the merge_intervals function, and the programmer has implemented a corrected version of the function based on that analysis.\"}",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 27,
+      "timestamp": "2026-12-13T06:25:25.786563+00:00",
+      "type": "plan.validated",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the merge_intervals function to identify potential issues, focusing on the merging logic and input handling.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should clearly identify the problem with the current implementation and suggest a solution."
+            },
+            {
+              "id": "programmer-1",
+              "role": "programmer",
+              "objective": "Implement a corrected version of the merge_intervals function based on the analysis provided by the architect.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The code revision should correctly merge intervals, including nested and touching intervals, and handle all edge cases."
+            }
+          ],
+          "completion_criteria": "The architect has provided a detailed analysis of the merge_intervals function, and the programmer has implemented a corrected version of the function based on that analysis."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 28,
+      "timestamp": "2026-12-13T06:25:25.789120+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "architect-1",
+        "role": "architect",
+        "objective": "Analyze the merge_intervals function to identify potential issues, focusing on the merging logic and input handling.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 29,
+      "timestamp": "2026-12-13T06:25:25.791920+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "programmer-1",
+        "role": "programmer",
+        "objective": "Implement a corrected version of the merge_intervals function based on the analysis provided by the architect.",
+        "dependencies": [
+          "architect-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 30,
+      "timestamp": "2026-12-13T06:25:25.794595+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "bd2f711a40cc442bb6c73a8c8577265f"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 31,
+      "timestamp": "2026-12-13T06:25:25.797154+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "19b74f867183443a8920fd73c9cf8a4e"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 32,
+      "timestamp": "2026-12-13T06:25:25.799796+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "architect-1",
+        "artifact_id": "67196b4fd5124db580d2b53c096ad0fd"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 33,
+      "timestamp": "2026-12-13T06:25:25.802521+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 34,
+      "timestamp": "2026-12-13T06:25:25.807603+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 2,
+        "attempts": 2,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 35,
+      "timestamp": "2026-12-13T06:25:25.810434+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 36,
+      "timestamp": "2026-12-13T06:25:26.301885+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 37,
+      "timestamp": "2026-12-13T06:25:26.408538+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "artifact_type\": \"analysis\", \"summary\": \"The merge_intervals function has a logical error in the merging condition. It"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 38,
+      "timestamp": "2026-12-13T06:25:26.513365+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " should merge intervals if the start of the current interval is less than the end of the previous interval, including touching intervals. The"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 39,
+      "timestamp": "2026-12-13T06:25:26.625182+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " current implementation does not handle negative endpoints correctly.\", \"content\": \"The merge_intervals function has a logical error in the merging condition"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 40,
+      "timestamp": "2026-12-13T06:25:26.735430+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": ". The current implementation checks if the start of the current interval is less than the end of the previous interval, which is"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 41,
+      "timestamp": "2026-12-13T06:25:26.843481+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " correct for overlapping intervals. However, it does not handle the case where intervals are touching (i.e., the start"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 42,
+      "timestamp": "2026-12-13T06:25:26.957268+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " of the current interval is equal to the end of the previous interval). The function should merge these intervals as well. Additionally, the function does"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 43,
+      "timestamp": "2026-12-13T06:25:27.064507+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " not handle negative endpoints correctly, as it does not sort the intervals properly when negative values are involved. The analysis suggests"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 44,
+      "timestamp": "2026-12-13T06:25:27.171577+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " that the merging condition should be updated to include the case where intervals are touching, and the sorting logic should be reviewed to ensure it"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 45,
+      "timestamp": "2026-12-13T06:25:27.198174+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " works with negative endpoints.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 46,
+      "timestamp": "2026-12-13T06:25:27.202214+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "architect-1",
+        "elapsed_ms": 1397,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1228,
+          "total_tokens": 1436,
+          "completion_tokens": 208,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 47,
+      "timestamp": "2026-12-13T06:25:27.204866+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "1289ed8f152f4373a36d1a0008b9c306",
+          "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+          "producing_task_id": "architect-1",
+          "type": "analysis",
+          "schema_version": 1,
+          "parents": [
+            "bd2f711a40cc442bb6c73a8c8577265f",
+            "19b74f867183443a8920fd73c9cf8a4e",
+            "67196b4fd5124db580d2b53c096ad0fd"
+          ],
+          "created_at": "2026-12-13T06:25:27.204846+00:00",
+          "content": "The merge_intervals function has a logical error in the merging condition. The current implementation checks if the start of the current interval is less than the end of the previous interval, which is correct for overlapping intervals. However, it does not handle the case where intervals are touching (i.e., the start of the current interval is equal to the end of the previous interval). The function should merge these intervals as well. Additionally, the function does not handle negative endpoints correctly, as it does not sort the intervals properly when negative values are involved. The analysis suggests that the merging condition should be updated to include the case where intervals are touching, and the sorting logic should be reviewed to ensure it works with negative endpoints.",
+          "summary": "The merge_intervals function has a logical error in the merging condition. It should merge intervals if the start of the current interval is less than the end of the previous interval, including touching intervals. The current implementation does not handle negative endpoints correctly.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 48,
+      "timestamp": "2026-12-13T06:25:27.207889+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "programmer-1",
+        "artifact_id": "bd2f711a40cc442bb6c73a8c8577265f"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 49,
+      "timestamp": "2026-12-13T06:25:27.210449+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "programmer-1",
+        "artifact_id": "19b74f867183443a8920fd73c9cf8a4e"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 50,
+      "timestamp": "2026-12-13T06:25:27.212803+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "programmer-1",
+        "artifact_id": "67196b4fd5124db580d2b53c096ad0fd"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 51,
+      "timestamp": "2026-12-13T06:25:27.215352+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "architect-1",
+        "destination_task": "programmer-1",
+        "artifact_id": "1289ed8f152f4373a36d1a0008b9c306"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 52,
+      "timestamp": "2026-12-13T06:25:27.217911+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "programmer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 53,
+      "timestamp": "2026-12-13T06:25:27.222945+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 3,
+        "attempts": 3,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 54,
+      "timestamp": "2026-12-13T06:25:27.225336+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "programmer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 55,
+      "timestamp": "2026-12-13T06:25:27.638105+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 56,
+      "timestamp": "2026-12-13T06:25:27.747559+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "artifact_type\": \"code_revision\", \"summary\": \"Corrected merge_intervals function to handle touching intervals and negative endpoints.\", \"content"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 57,
+      "timestamp": "2026-12-13T06:25:27.859973+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "\": \"def merge_intervals(intervals):\\n    \\\"\\\"\\\"Return the union of half-open reservation intervals.\\\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 58,
+      "timestamp": "2026-12-13T06:25:27.974800+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "\\\"\\\"\\n    if not intervals:\\n        return []\\n\\n    # Sort intervals by start time, and by end"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 59,
+      "timestamp": "2026-12-13T06:25:28.083968+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": " time if start times are equal\\n    intervals.sort(key=lambda pair: (pair[0], pair[1]))"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 60,
+      "timestamp": "2026-12-13T06:25:28.190606+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "\\n    merged = [intervals[0]]\\n\\n    for index in range(1, len(intervals"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 61,
+      "timestamp": "2026-12-13T06:25:28.300411+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": ")):\\n        start, end = intervals[index]\\n        previous_start, previous_end = merged[-1]\\n\\n       "
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 62,
+      "timestamp": "2026-12-13T06:25:28.411877+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": " # Merge intervals if they overlap or touch\\n        if start <= previous_end:\\n            merged[-1][1] = max("
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 63,
+      "timestamp": "2026-12-13T06:25:28.516257+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "previous_end, end)\\n        else:\\n            merged.append(intervals[index])\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 64,
+      "timestamp": "2026-12-13T06:25:28.528942+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "n\\n    return merged\\n\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 65,
+      "timestamp": "2026-12-13T06:25:28.532222+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "programmer-1",
+        "elapsed_ms": 1312,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1665,
+          "total_tokens": 1876,
+          "completion_tokens": 211,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 66,
+      "timestamp": "2026-12-13T06:25:28.535225+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "c2ab95a2c5fc45a39cc60bd4dfb4e230",
+          "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+          "producing_task_id": "programmer-1",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "bd2f711a40cc442bb6c73a8c8577265f",
+            "19b74f867183443a8920fd73c9cf8a4e",
+            "67196b4fd5124db580d2b53c096ad0fd",
+            "1289ed8f152f4373a36d1a0008b9c306"
+          ],
+          "created_at": "2026-12-13T06:25:28.535192+00:00",
+          "content": "def merge_intervals(intervals):\n    \"\"\"Return the union of half-open reservation intervals.\"\"\"\n    if not intervals:\n        return []\n\n    # Sort intervals by start time, and by end time if start times are equal\n    intervals.sort(key=lambda pair: (pair[0], pair[1]))\n    merged = [intervals[0]]\n\n    for index in range(1, len(intervals)):\n        start, end = intervals[index]\n        previous_start, previous_end = merged[-1]\n\n        # Merge intervals if they overlap or touch\n        if start <= previous_end:\n            merged[-1][1] = max(previous_end, end)\n        else:\n            merged.append(intervals[index])\n\n    return merged\n",
+          "summary": "Corrected merge_intervals function to handle touching intervals and negative endpoints.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 67,
+      "timestamp": "2026-12-13T06:25:28.538088+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "c2ab95a2c5fc45a39cc60bd4dfb4e230",
+        "task_id": "programmer-1",
+        "parents": [
+          "bd2f711a40cc442bb6c73a8c8577265f",
+          "19b74f867183443a8920fd73c9cf8a4e",
+          "67196b4fd5124db580d2b53c096ad0fd",
+          "1289ed8f152f4373a36d1a0008b9c306"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 68,
+      "timestamp": "2026-12-13T06:25:28.541230+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "verify-1",
+        "role": "verification",
+        "objective": "Evaluate the candidate against fixed acceptance criteria.",
+        "dependencies": [
+          "programmer-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 69,
+      "timestamp": "2026-12-13T06:25:28.544026+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "verify-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 70,
+      "timestamp": "2026-12-13T06:25:28.546451+00:00",
+      "type": "evaluation.requested",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "c2ab95a2c5fc45a39cc60bd4dfb4e230",
+        "source": "def merge_intervals(intervals):\n    \"\"\"Return the union of half-open reservation intervals.\"\"\"\n    if not intervals:\n        return []\n\n    # Sort intervals by start time, and by end time if start times are equal\n    intervals.sort(key=lambda pair: (pair[0], pair[1]))\n    merged = [intervals[0]]\n\n    for index in range(1, len(intervals)):\n        start, end = intervals[index]\n        previous_start, previous_end = merged[-1]\n\n        # Merge intervals if they overlap or touch\n        if start <= previous_end:\n            merged[-1][1] = max(previous_end, end)\n        else:\n            merged.append(intervals[index])\n\n    return merged\n",
+        "experiment_id": "interval-union",
+        "cases": [
+          {
+            "id": "empty",
+            "label": "Empty input",
+            "args": [
+              []
+            ],
+            "expected": []
+          },
+          {
+            "id": "single",
+            "label": "Independent single interval",
+            "args": [
+              [
+                [
+                  2,
+                  4
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                2,
+                4
+              ]
+            ]
+          },
+          {
+            "id": "nested",
+            "label": "Nested coverage",
+            "args": [
+              [
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  8
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                10
+              ]
+            ]
+          },
+          {
+            "id": "touching",
+            "label": "Touching boundaries",
+            "args": [
+              [
+                [
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  5
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                5
+              ]
+            ]
+          },
+          {
+            "id": "unsorted",
+            "label": "Unsorted reservations",
+            "args": [
+              [
+                [
+                  8,
+                  10
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  3,
+                  9
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                10
+              ]
+            ]
+          },
+          {
+            "id": "negative",
+            "label": "Negative endpoints",
+            "args": [
+              [
+                [
+                  -8,
+                  -3
+                ],
+                [
+                  -4,
+                  1
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                -8,
+                1
+              ],
+              [
+                5,
+                7
+              ]
+            ]
+          },
+          {
+            "id": "disjoint",
+            "label": "Separated intervals",
+            "args": [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  9,
+                  11
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                2
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                9,
+                11
+              ]
+            ]
+          },
+          {
+            "id": "duplicates",
+            "label": "Duplicate intervals",
+            "args": [
+              [
+                [
+                  1,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 71,
+      "timestamp": "2026-12-13T06:25:28.556692+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "d05a4f9ab07c4d728d880c349f4e58c8",
+          "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+          "producing_task_id": "verify-1",
+          "type": "evaluation_result",
+          "schema_version": 1,
+          "parents": [
+            "c2ab95a2c5fc45a39cc60bd4dfb4e230"
+          ],
+          "created_at": "2026-12-13T06:25:28.556672+00:00",
+          "content": "{\"artifact_id\":\"c2ab95a2c5fc45a39cc60bd4dfb4e230\",\"cases\":[{\"id\":\"empty\",\"status\":\"unavailable\",\"detail\":\"Isolated browser execution is not configured.\"},{\"id\":\"single\",\"status\":\"unavailable\",\"detail\":\"Isolated browser execution is not configured.\"},{\"id\":\"nested\",\"status\":\"unavailable\",\"detail\":\"Isolated browser execution is not configured.\"},{\"id\":\"touching\",\"status\":\"unavailable\",\"detail\":\"Isolated browser execution is not configured.\"},{\"id\":\"unsorted\",\"status\":\"unavailable\",\"detail\":\"Isolated browser execution is not configured.\"},{\"id\":\"negative\",\"status\":\"unavailable\",\"detail\":\"Isolated browser execution is not configured.\"},{\"id\":\"disjoint\",\"status\":\"unavailable\",\"detail\":\"Isolated browser execution is not configured.\"},{\"id\":\"duplicates\",\"status\":\"unavailable\",\"detail\":\"Isolated browser execution is not configured.\"}],\"environment\":\"isolated_browser\"}",
+          "summary": "Browser-reported evaluation; not independently trusted.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 72,
+      "timestamp": "2026-12-13T06:25:28.559441+00:00",
+      "type": "evaluation.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "c2ab95a2c5fc45a39cc60bd4dfb4e230",
+        "report": {
+          "artifact_id": "c2ab95a2c5fc45a39cc60bd4dfb4e230",
+          "cases": [
+            {
+              "id": "empty",
+              "status": "unavailable",
+              "detail": "Isolated browser execution is not configured."
+            },
+            {
+              "id": "single",
+              "status": "unavailable",
+              "detail": "Isolated browser execution is not configured."
+            },
+            {
+              "id": "nested",
+              "status": "unavailable",
+              "detail": "Isolated browser execution is not configured."
+            },
+            {
+              "id": "touching",
+              "status": "unavailable",
+              "detail": "Isolated browser execution is not configured."
+            },
+            {
+              "id": "unsorted",
+              "status": "unavailable",
+              "detail": "Isolated browser execution is not configured."
+            },
+            {
+              "id": "negative",
+              "status": "unavailable",
+              "detail": "Isolated browser execution is not configured."
+            },
+            {
+              "id": "disjoint",
+              "status": "unavailable",
+              "detail": "Isolated browser execution is not configured."
+            },
+            {
+              "id": "duplicates",
+              "status": "unavailable",
+              "detail": "Isolated browser execution is not configured."
+            }
+          ],
+          "environment": "isolated_browser"
+        },
+        "passed": false,
+        "trust": "browser_reported"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 73,
+      "timestamp": "2026-12-13T06:25:28.562084+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "model": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "2a2bedd844cb4786b5cb3a2d5726af3b",
+      "sequence": 74,
+      "timestamp": "2026-12-13T06:25:28.564666+00:00",
+      "type": "run.completed",
+      "payload": {
+        "outcome": "evaluation_unavailable",
+        "final_artifact_id": "c2ab95a2c5fc45a39cc60bd4dfb4e230",
+        "calls": 3,
+        "attempts": 3
+      }
+    }
+  ]
+}

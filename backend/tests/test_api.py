@@ -13,7 +13,7 @@ def app(tmp_path):
     (dist/'assets').mkdir(parents=True)
     (dist/'index.html').write_text('<html>REFRACT</html>')
     (dist/'assets'/'editor.worker.js').write_text('/* bundled */')
-    return create_app(Settings(database_path=str(tmp_path/'db.sqlite'),frontend_dist=str(dist),max_runs_per_hour=100))
+    return create_app(Settings(_env_file=None, database_path=str(tmp_path/'db.sqlite'),frontend_dist=str(dist),max_runs_per_hour=100))
 
 
 async def test_routing_security_and_origin(app):

@@ -9,8 +9,14 @@ export class ExecutionSession {
   lab: LabState = $state.raw(emptyState());
   recording: Recording | null = $state.raw(null);
   experiments: Experiment[] = $state.raw([]);
-  config = $state({
-    mode: 'development_fixture',
+  config = $state<{
+    mode: string;
+    evaluation_enabled: boolean;
+    turnstile_site_key: string;
+    provider?: string;
+    model?: string | null;
+  }>({
+    mode: 'loading',
     evaluation_enabled: false,
     turnstile_site_key: '',
   });
@@ -68,6 +74,9 @@ export class ExecutionSession {
   get tokens() {
     return Object.values(this.lab.tasks).reduce((n, t) => n + (t.usage?.total_tokens ?? 0), 0);
   }
+  get isFixtureRecording() {
+    return this.recording?.kind === 'deterministic_fixture';
+  }
   get statusLabel() {
     return this.loading
       ? 'Loading laboratory'
@@ -77,8 +86,12 @@ export class ExecutionSession {
           ? readable(this.lab.error)
           : this.mode === 'recorded'
             ? this.playing
-              ? 'Playing fixture'
-              : 'Fixture ready'
+              ? this.isFixtureRecording
+                ? 'Playing fixture'
+                : 'Playing recording'
+              : this.isFixtureRecording
+                ? 'Fixture ready'
+                : 'Recording ready'
             : this.lab.status === 'cancelled'
               ? 'Cancelled'
               : readable(this.lab.outcome || this.lab.status);
@@ -110,14 +123,18 @@ export class ExecutionSession {
     try {
       const [experiments, recording, config] = await Promise.all([
         api<Experiment[]>('/api/experiments'),
-        api<Recording>('/api/recordings/flagship'),
+        api<Recording>('/api/recordings/flagship').catch(() => null),
         api<typeof this.config>('/api/config'),
       ]);
       this.experiments = experiments;
       this.recording = recording;
       this.config = config;
-      this.seek(end ? recording.events.length : 0);
+      this.seek(end ? (recording?.events.length ?? 0) : 0);
       if (end) this.sourceSelection = 'original';
+      if (config.mode === 'live' && !end) {
+        this.mode = 'live';
+        this.lab = { ...emptyState(), mock: false };
+      } else if (config.mode === 'live' && !recording) this.lab = { ...this.lab, mock: false };
     } catch (error) {
       this.error = error instanceof Error ? error.message : 'Unable to load experiment';
     } finally {

@@ -55,3 +55,9 @@ Browser tests expect the local development server by default. Set `REFRACT_TEST_
 - [Desktop screenshots](docs/screenshots/)
 
 Railway uses native Railpack configuration and the same build/serve scripts. No deployment or DNS change has been performed.
+
+## Configured local inference
+
+The local `.env` now selects Lava with `codestral-2508`, a non-reasoning Mistral coding model. Credentials remain ignored by Git. Set `LLM_PROVIDER=openai_compatible` and `ALLOW_PAID_INFERENCE=true` to enable this explicit paid provider; no alternative-model fallback is configured. Existing call reservations, quotas, timeouts and execution security remain enforced.
+
+The real end-to-end HTTP/SSE smoke test completed with three upstream calls and a code revision. Evaluation was unavailable because the isolated Python runtime is not implemented. `fixtures/flagship.live.events.json` contains this genuine execution; the live app serves it instead of the deterministic fixture. Test doubles remain for offline automated tests only.
