@@ -4,7 +4,7 @@ This document describes the initial foundation and visual laboratory, not a clai
 
 ## Preservation and scope
 
-The original `master` and `origin/master` remain at `64f243f79da055990e1bf494ce1b18edbecf0aa2`. Their one-commit history and six tracked files were inspected before `main` was created at the same commit. All rewrite commits are on `main`. No remote branch, default branch, domain, deployment, or adjacent website has been modified.
+The original `master` and `origin/master` remain at `64f243f79da055990e1bf494ce1b18edbecf0aa2`. Their one-commit history and six tracked files were inspected before `main` was created at the same commit. All rewrite commits are on `main`, which is published separately. The remote default branch, historical `master`, domains, deployments, and adjacent websites remain unchanged.
 
 The original subprocess test runner, debug execution endpoint, concatenated conversation pipeline, and unsanitized Markdown renderer are removed on `main`. They remain accessible through the historical branch.
 
@@ -26,7 +26,9 @@ The latest architecture overrides take precedence: a unified FastAPI application
 | Curated, independently versioned content | `experiments/interval-union.v1.json` |
 | Event reducer and SSE lifecycle | `frontend/src/lib/` |
 | Editor, graph and graph viewport | `frontend/src/components/` |
-| Laboratory composition and interaction | `frontend/src/App.svelte` |
+| Application/session ownership and navigation | `frontend/src/App.svelte`, `frontend/src/lib/session.svelte.ts` |
+| Primary source/pipeline presentation | `frontend/src/views/PrimaryExperience.svelte` |
+| Preserved advanced laboratory | `frontend/src/views/ExecutionLab.svelte` |
 | Native build and unified serving | `scripts/build.py`, `scripts/serve.py` |
 
 The small backend deliberately uses cohesive modules rather than many mostly empty subpackages. There is one engine for all future experiment categories.
@@ -106,17 +108,25 @@ The interface renders model content as Svelte text. There is no model HTML, `{@h
 
 Browser execution in Milestone 03 must isolate code from the application origin and private browser state. That small execution-only origin may be distinct while the primary app stays one Railway service. No infrastructure or DNS for it has been created.
 
-## Visual laboratory
+## Two shared presentation layers
 
-The application uses Svelte 5, strict TypeScript, Svelte Flow, Monaco, Lucide, CSS variables and system fonts. There is no component UI framework or commercial font dependency.
+`/` is the primary REFRACT interface: a dark 44/56 source-editor and specialist-pipeline workspace. `/lab` retains the light three-panel Execution Lab with graph, inspector, source navigation, comparison, artifact lineage and resizable panels. Both are served by the same existing FastAPI SPA fallback; no API or backend change was needed for this redesign.
 
-The shell is full-viewport: compact toolbar, approximately 28/46/26 source/canvas/inspector proportions and a bottom execution strip. Splitters support pointer capture, keyboard movement and reset, with fixed minimum widths. Source is read-only and immutable; revision selection, inline semantic diff, fixed acceptance cases, downloads and specification inspection are available. Monaco loads as a separate chunk and bundles its editor worker under `/assets/`.
+`App.svelte` creates one `ExecutionSession` and provides it through Svelte context. That session owns the reducer state, selected experiment, original source, current revision selection, event history, active run ID, cancellation, replay position/speed and the sole SSE transport. Initialization and Turnstile belong to the application owner, not either view. No view performs admission or subscribes independently.
 
-The graph is constructed only from event-created tasks and actual transfer/dependency records. A deterministic compact hierarchical placement keeps existing positions stable. Expansion fits the viewport with restrained motion; manual pan, zoom, fit, node keyboard access, and edge inspection are provided by Svelte Flow. Reduced-motion preferences are honored. No edge animates indefinitely or implies work that did not occur.
+Navigation uses the History API and a `/lab` return link. After first visitation, the laboratory stays mounted but hidden; the primary view stays mounted too. This preserves local inspection selection, manual expansion, scrolling and panel sizes. Navigation and browser back/forward never reset the execution or replay controller. A direct `/lab` load retains the previous full-fixture inspection behavior; a direct `/` load starts at the recording's beginning with the actual original source and no scheduled task cards.
 
-The inspector exposes objectives, status, model identity, actual elapsed task time, reported usage, input/output artifacts, parent lineage and evaluation trust. It exposes explicit returned conclusions, not private model chain-of-thought. The bottom strip reports real event-derived counters; unknown usage and irrelevant performance measures are absent.
+The primary pipeline groups actual event-created tasks by deterministic dependency depth. Independent specialists share one stage. Retry and revision instances remain separate. Incomplete JSON response streams are decoded only into textual previews of received fields; they cannot create artifacts or modify code. Complete plans, findings, candidates and evaluation reports use structured, escaped Svelte components. No raw JSON or model HTML is the primary output presentation.
 
-Replay uses the same reducer and graph as a running experiment. Pause, play, restart, event stepping, speed and scrubbing reconstruct state from the captured sequence. The available recording is captured from the genuine engine with deterministic inference and evaluation doubles. Its provenance is visibly labeled in the canvas and inspector. Test-double receipts are not computational verification and are not a captured LLM execution. No inference runs on page load.
+Only a validated `code_revision` artifact updates the source. The `diff` package computes line additions and deletions against the actual parent revision, rather than comparing positions. Monaco decorations use the producing capability's color. Deleted lines are marked at the next surviving line; their full content is available in the Lab comparison. Original, Latest and revision history use the same selection state across both views. New revisions are followed only while Latest is selected. Original remains immutable.
+
+Monaco has independently defined dark and light themes; activating a view restores the appropriate global editor theme without recreating models. The editor supports an explicit read-only/editable property and change callback, but this curated-only backend keeps editing disabled. No new source-submission endpoint was introduced. Source updates preserve editor view state and avoid automatic reveal for five seconds after manual editor scrolling.
+
+Pipeline output regions are height-bounded and scrollable. Manual expand/collapse choices survive navigation and later events. Automatic following is suspended by deliberate scrolling and can be explicitly resumed. Reduced-motion preferences disable motion. Controls use direct operational labels; promotional headings and slogans were removed from both interfaces after the user's correction.
+
+The primary statistics show completed tasks, source revisions, measured event elapsed time and provider-reported tokens when available. Quotas, mock-call accounting and internal budgets remain in the Lab. The primary app does not fabricate token usage, run checks on the host or claim test-double receipts are computational evidence. Fixture and unavailable evaluation states remain explicit.
+
+Replay, graph and pipeline derive from the same captured events. No inference occurs on page load. The shipped recording still uses deterministic inference and evaluation doubles; genuine model recordings and isolated Python execution remain later milestones.
 
 ## Native local and Railway operation
 

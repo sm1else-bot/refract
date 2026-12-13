@@ -1,107 +1,57 @@
-# REFRACT
+# REFRACT 2.0
 
-Multi-agent code intelligence platform. Paste code, get back a fully refactored, tested, and documented version of it, with every step streamed live to the browser.
+An educational multi-agent code experiment, with a source editor and specialist pipeline at `/` and an advanced Execution Lab at `/lab`.
 
-## How it works
+Both interfaces share one execution engine, event history, source lineage, replay controller and SSE connection. The original prototype is preserved on `master` at `64f243f79da055990e1bf494ce1b18edbecf0aa2`.
 
-Five LLM agents run in sequence. Each one receives the original code, targeted instructions from the orchestrator, and a summary of what previous agents did.
+## Run locally
 
-```
-Lead Programmer      analyzes code, produces a structured execution plan
-Syntax Fixer         PEP8, style, and linting fixes
-Performance Optimizer  algorithmic rewrites, Big-O improvements
-Test Generator       generates pytest unit tests, runs them, reports pass/fail
-Docstring Writer     Google-style docstrings and inline comments
-```
+Requires Python 3.13 and Node.js 22. No Docker is required. Stop Vite before a clean build on Windows so npm can replace native bindings.
 
-Results stream token-by-token to the UI via Server-Sent Events. The code editor updates live as each agent completes its pass.
-
-## Stack
-
-- **Backend**: FastAPI, Uvicorn, SSE streaming
-- **Frontend**: Vanilla JS, Monaco Editor, Marked.js
-- **LLM**: Provider-agnostic (Anthropic, Lava, or any OpenAI-compatible endpoint)
-
-## Setup
-
-```bash
-git clone https://github.com/sm1else-bot/refract
-cd refract
-
+```powershell
 python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-cp .env.example .env
-# Add your API key to .env
-
-uvicorn main:app --reload
-# Open http://localhost:8000
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe scripts/build.py
+.\.venv\Scripts\python.exe scripts/serve.py
 ```
 
-## LLM Providers
+Open `http://127.0.0.1:8000`. `PORT` and `HOST` can override the local address. The application serves its compiled frontend, API, worker assets and SSE from one FastAPI process.
 
-Refract supports three backends, switchable via the `LLM_PROVIDER` environment variable.
+For independent development:
 
-### Anthropic
-
-```env
-LLM_PROVIDER=anthropic
-ANTHROPIC_API_KEY=your_key
-ANTHROPIC_MODEL=claude-3-5-haiku-20241022
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-proxy-headers
 ```
 
-### Lava (OpenAI-compatible, cheap)
+In another terminal, run `npm run dev` in `frontend/`. Vite serves port 5173 and proxies relative `/api` requests.
 
-```env
-LLM_PROVIDER=lava
-LAVA_API_KEY=your_key
-LAVA_MODEL=deepseek-chat
+## Execution modes
+
+The default provider is a deterministic development double. No API key is required and no real model calls occur. The recorded fixture is captured from the real engine with mock inference and test-double evaluation receipts, visibly identified in both interfaces.
+
+Python execution is intentionally unavailable until a separate isolated browser execution context is configured. Submitted/generated code never executes on the application host. Source editing is currently restricted to curated experiments.
+
+`.env.example` documents optional OpenRouter and production settings. A model must be explicitly selected and verified as free before inference is enabled. There is no paid fallback.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+cd frontend
+npm test
+npm run check
+npm run build
+npm run test:e2e
 ```
 
-### Local inference via Ollama
+Browser tests expect the local development server by default. Set `REFRACT_TEST_URL` to test unified FastAPI serving instead. Install the Playwright browser once with `npx playwright install chromium`.
 
-```bash
-ollama pull qwen2.5-coder:7b
-ollama serve
-```
+## Documentation
 
-```env
-LLM_PROVIDER=openai
-OPENAI_COMPAT_BASE_URL=http://localhost:11434/v1
-OPENAI_COMPAT_MODEL=qwen2.5-coder:7b
-OPENAI_COMPAT_API_KEY=ollama
-```
+- [Implemented architecture](docs/architecture.md)
+- [Primary experience redesign](docs/primary-experience-redesign.md)
+- [Prototype preservation](docs/preservation.md)
+- [Versioned contracts](docs/protocol.schema.json)
+- [Desktop screenshots](docs/screenshots/)
 
-### Local inference via vLLM
-
-```bash
-pip install vllm
-python -m vllm.entrypoints.openai.api_server \
-  --model Qwen/Qwen2.5-Coder-7B-Instruct \
-  --quantization awq \
-  --max-model-len 8192 \
-  --gpu-memory-utilization 0.85
-```
-
-```env
-LLM_PROVIDER=openai
-OPENAI_COMPAT_BASE_URL=http://localhost:8000/v1
-OPENAI_COMPAT_MODEL=Qwen/Qwen2.5-Coder-7B-Instruct
-```
-
-A 4-bit quantized 7B model requires roughly 4.5GB of VRAM.
-
-## Environment variables
-
-| Variable | Default | Description |
-|---|---|---|
-| `LLM_PROVIDER` | `anthropic` | `anthropic`, `lava`, or `openai` |
-| `ANTHROPIC_API_KEY` | | Anthropic API key |
-| `ANTHROPIC_MODEL` | `claude-3-5-haiku-20241022` | Model ID |
-| `OPENAI_COMPAT_BASE_URL` | `http://localhost:8000/v1` | Base URL for OpenAI-compatible endpoint |
-| `OPENAI_COMPAT_MODEL` | `Qwen/Qwen2.5-Coder-7B-Instruct` | Model name |
-| `OPENAI_COMPAT_API_KEY` | `token` | API key (ignored by most local servers) |
-| `LAVA_API_KEY` | | Lava API key |
-| `LAVA_BASE_URL` | `https://api.lava.so/v1` | Lava base URL |
-| `LAVA_MODEL` | `deepseek-chat` | Lava model ID |
+Railway uses native Railpack configuration and the same build/serve scripts. No deployment or DNS change has been performed.
