@@ -6,9 +6,9 @@
   "events": [
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 1,
-      "timestamp": "2026-12-13T04:06:00.779087+00:00",
+      "timestamp": "2026-12-13T04:25:06.014483+00:00",
       "type": "run.created",
       "payload": {
         "experiment": {
@@ -301,17 +301,17 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 2,
-      "timestamp": "2026-12-13T04:06:00.783089+00:00",
+      "timestamp": "2026-12-13T04:25:06.018559+00:00",
       "type": "run.started",
       "payload": {}
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 3,
-      "timestamp": "2026-12-13T04:06:00.787016+00:00",
+      "timestamp": "2026-12-13T04:25:06.022106+00:00",
       "type": "task.created",
       "payload": {
         "task_id": "input",
@@ -322,19 +322,19 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 4,
-      "timestamp": "2026-12-13T04:06:00.790391+00:00",
+      "timestamp": "2026-12-13T04:25:06.025099+00:00",
       "type": "task.artifact.created",
       "payload": {
         "artifact": {
-          "id": "c61be6adc16340f3a24f3ddfcafb99ba",
-          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "id": "20640485e4484117b7a7b6027891567c",
+          "run_id": "6c3fb8a0594d48cba942979eca6138c5",
           "producing_task_id": "input",
           "type": "original_source",
           "schema_version": 1,
           "parents": [],
-          "created_at": "2026-12-13T04:06:00.790355+00:00",
+          "created_at": "2026-12-13T04:25:06.025069+00:00",
           "content": "def merge_intervals(intervals):\n    \"\"\"Return the union of half-open reservation intervals.\"\"\"\n    if not intervals:\n        return []\n\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n\n    for index in range(1, len(intervals)):\n        start, end = intervals[index]\n        previous_end = intervals[index - 1][1]\n\n        if start < previous_end:\n            merged[-1][1] = end\n        else:\n            merged.append(intervals[index])\n\n    return merged\n",
           "summary": "Immutable original source",
           "validation_status": "schema_valid"
@@ -343,19 +343,19 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 5,
-      "timestamp": "2026-12-13T04:06:00.794323+00:00",
+      "timestamp": "2026-12-13T04:25:06.028223+00:00",
       "type": "task.artifact.created",
       "payload": {
         "artifact": {
-          "id": "8ebf52ed894148568c14930e390f6e84",
-          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "id": "39481e7b9a98413f82abc7bb57dc607b",
+          "run_id": "6c3fb8a0594d48cba942979eca6138c5",
           "producing_task_id": "input",
           "type": "specification",
           "schema_version": 1,
           "parents": [],
-          "created_at": "2026-12-13T04:06:00.794296+00:00",
+          "created_at": "2026-12-13T04:25:06.028203+00:00",
           "content": "Implement merge_intervals(intervals). Each interval is a two-element list [start, end] with integer endpoints and start < end. Return sorted, disjoint intervals covering exactly the same union. Merge overlapping AND touching intervals. Preserve the input list and every nested list. Return independent interval lists, including for a single interval. Empty input returns []. Negative endpoints are valid.",
           "summary": "",
           "validation_status": "schema_valid"
@@ -364,9 +364,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 6,
-      "timestamp": "2026-12-13T04:06:00.797858+00:00",
+      "timestamp": "2026-12-13T04:25:06.030811+00:00",
       "type": "task.completed",
       "payload": {
         "task_id": "input"
@@ -374,9 +374,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 7,
-      "timestamp": "2026-12-13T04:06:00.801524+00:00",
+      "timestamp": "2026-12-13T04:25:06.033302+00:00",
       "type": "task.created",
       "payload": {
         "task_id": "planner",
@@ -389,9 +389,33 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 8,
-      "timestamp": "2026-12-13T04:06:00.805127+00:00",
+      "timestamp": "2026-12-13T04:25:06.035844+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "20640485e4484117b7a7b6027891567c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 9,
+      "timestamp": "2026-12-13T04:25:06.038763+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "39481e7b9a98413f82abc7bb57dc607b"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 10,
+      "timestamp": "2026-12-13T04:25:06.041406+00:00",
       "type": "task.queued",
       "payload": {
         "task_id": "planner"
@@ -399,9 +423,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 9,
-      "timestamp": "2026-12-13T04:06:00.808658+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 11,
+      "timestamp": "2026-12-13T04:25:06.043922+00:00",
       "type": "budget.updated",
       "payload": {
         "calls": 0,
@@ -412,9 +436,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 10,
-      "timestamp": "2026-12-13T04:06:00.812223+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 12,
+      "timestamp": "2026-12-13T04:25:06.046546+00:00",
       "type": "task.started",
       "payload": {
         "task_id": "planner"
@@ -422,9 +446,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 11,
-      "timestamp": "2026-12-13T04:06:01.139594+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 13,
+      "timestamp": "2026-12-13T04:25:06.362317+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "planner",
@@ -433,9 +457,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 12,
-      "timestamp": "2026-12-13T04:06:01.149725+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 14,
+      "timestamp": "2026-12-13T04:25:06.366599+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "planner",
@@ -444,9 +468,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 13,
-      "timestamp": "2026-12-13T04:06:01.156667+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 15,
+      "timestamp": "2026-12-13T04:25:06.370593+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "planner",
@@ -455,13 +479,13 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 14,
-      "timestamp": "2026-12-13T04:06:01.163562+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 16,
+      "timestamp": "2026-12-13T04:25:06.378812+00:00",
       "type": "task.completed",
       "payload": {
         "task_id": "planner",
-        "elapsed_ms": 355,
+        "elapsed_ms": 335,
         "model": "deterministic/mock-v1",
         "usage": null,
         "mock": true
@@ -469,9 +493,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 15,
-      "timestamp": "2026-12-13T04:06:01.201692+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 17,
+      "timestamp": "2026-12-13T04:25:06.382989+00:00",
       "type": "plan.proposed",
       "payload": {
         "plan": {
@@ -510,22 +534,22 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 16,
-      "timestamp": "2026-12-13T04:06:01.219355+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 18,
+      "timestamp": "2026-12-13T04:25:06.402978+00:00",
       "type": "task.artifact.created",
       "payload": {
         "artifact": {
-          "id": "c02cf2d4d8a0468498a003e1f69ff0f9",
-          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "id": "30de75415f154285aca686ea6fc17bff",
+          "run_id": "6c3fb8a0594d48cba942979eca6138c5",
           "producing_task_id": "planner",
           "type": "execution_plan",
           "schema_version": 1,
           "parents": [
-            "c61be6adc16340f3a24f3ddfcafb99ba",
-            "8ebf52ed894148568c14930e390f6e84"
+            "20640485e4484117b7a7b6027891567c",
+            "39481e7b9a98413f82abc7bb57dc607b"
           ],
-          "created_at": "2026-12-13T04:06:01.219319+00:00",
+          "created_at": "2026-12-13T04:25:06.402939+00:00",
           "content": "{\"tasks\":[{\"id\":\"diagnose\",\"role\":\"debugger\",\"objective\":\"Trace lost coverage through nested intervals.\",\"dependencies\":[],\"expected_artifact\":\"defect_hypothesis\",\"validation\":\"Identify a concrete failing input.\"},{\"id\":\"review\",\"role\":\"reviewer\",\"objective\":\"Independently audit boundaries and input ownership.\",\"dependencies\":[],\"expected_artifact\":\"review_finding\",\"validation\":\"Check all functional requirements.\"},{\"id\":\"implement\",\"role\":\"programmer\",\"objective\":\"Reconcile the findings into a targeted correction.\",\"dependencies\":[\"diagnose\",\"review\"],\"expected_artifact\":\"code_revision\",\"validation\":\"Run the predefined browser evaluation suite.\"}],\"completion_criteria\":\"Evaluate the final candidate against all predefined acceptance cases.\"}",
           "summary": "",
           "validation_status": "schema_valid"
@@ -534,9 +558,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 17,
-      "timestamp": "2026-12-13T04:06:01.231898+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 19,
+      "timestamp": "2026-12-13T04:25:06.406867+00:00",
       "type": "plan.validated",
       "payload": {
         "plan": {
@@ -575,9 +599,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 18,
-      "timestamp": "2026-12-13T04:06:01.237500+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 20,
+      "timestamp": "2026-12-13T04:25:06.414411+00:00",
       "type": "task.created",
       "payload": {
         "task_id": "diagnose",
@@ -590,9 +614,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 19,
-      "timestamp": "2026-12-13T04:06:01.240530+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 21,
+      "timestamp": "2026-12-13T04:25:06.424432+00:00",
       "type": "task.created",
       "payload": {
         "task_id": "review",
@@ -605,9 +629,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 20,
-      "timestamp": "2026-12-13T04:06:01.243225+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 22,
+      "timestamp": "2026-12-13T04:25:06.428072+00:00",
       "type": "task.created",
       "payload": {
         "task_id": "implement",
@@ -621,45 +645,45 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 21,
-      "timestamp": "2026-12-13T04:06:01.245975+00:00",
-      "type": "artifact.transferred",
-      "payload": {
-        "source_task": "input",
-        "destination_task": "diagnose",
-        "artifact_id": "c61be6adc16340f3a24f3ddfcafb99ba"
-      }
-    },
-    {
-      "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 22,
-      "timestamp": "2026-12-13T04:06:01.249169+00:00",
-      "type": "artifact.transferred",
-      "payload": {
-        "source_task": "input",
-        "destination_task": "diagnose",
-        "artifact_id": "8ebf52ed894148568c14930e390f6e84"
-      }
-    },
-    {
-      "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 23,
-      "timestamp": "2026-12-13T04:06:01.251882+00:00",
+      "timestamp": "2026-12-13T04:25:06.440919+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "diagnose",
+        "artifact_id": "20640485e4484117b7a7b6027891567c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 24,
+      "timestamp": "2026-12-13T04:25:06.444381+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "diagnose",
+        "artifact_id": "39481e7b9a98413f82abc7bb57dc607b"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 25,
+      "timestamp": "2026-12-13T04:25:06.448103+00:00",
       "type": "artifact.transferred",
       "payload": {
         "source_task": "planner",
         "destination_task": "diagnose",
-        "artifact_id": "c02cf2d4d8a0468498a003e1f69ff0f9"
+        "artifact_id": "30de75415f154285aca686ea6fc17bff"
       }
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 24,
-      "timestamp": "2026-12-13T04:06:01.255797+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 26,
+      "timestamp": "2026-12-13T04:25:06.450962+00:00",
       "type": "task.queued",
       "payload": {
         "task_id": "diagnose"
@@ -667,9 +691,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 25,
-      "timestamp": "2026-12-13T04:06:01.260814+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 27,
+      "timestamp": "2026-12-13T04:25:06.453495+00:00",
       "type": "budget.updated",
       "payload": {
         "calls": 0,
@@ -680,9 +704,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 26,
-      "timestamp": "2026-12-13T04:06:01.264701+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 28,
+      "timestamp": "2026-12-13T04:25:06.460821+00:00",
       "type": "task.started",
       "payload": {
         "task_id": "diagnose"
@@ -690,45 +714,45 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 27,
-      "timestamp": "2026-12-13T04:06:01.268238+00:00",
-      "type": "artifact.transferred",
-      "payload": {
-        "source_task": "input",
-        "destination_task": "review",
-        "artifact_id": "c61be6adc16340f3a24f3ddfcafb99ba"
-      }
-    },
-    {
-      "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 28,
-      "timestamp": "2026-12-13T04:06:01.273253+00:00",
-      "type": "artifact.transferred",
-      "payload": {
-        "source_task": "input",
-        "destination_task": "review",
-        "artifact_id": "8ebf52ed894148568c14930e390f6e84"
-      }
-    },
-    {
-      "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 29,
-      "timestamp": "2026-12-13T04:06:01.276529+00:00",
+      "timestamp": "2026-12-13T04:25:06.464393+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "review",
+        "artifact_id": "20640485e4484117b7a7b6027891567c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 30,
+      "timestamp": "2026-12-13T04:25:06.468217+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "review",
+        "artifact_id": "39481e7b9a98413f82abc7bb57dc607b"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 31,
+      "timestamp": "2026-12-13T04:25:06.474736+00:00",
       "type": "artifact.transferred",
       "payload": {
         "source_task": "planner",
         "destination_task": "review",
-        "artifact_id": "c02cf2d4d8a0468498a003e1f69ff0f9"
+        "artifact_id": "30de75415f154285aca686ea6fc17bff"
       }
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 30,
-      "timestamp": "2026-12-13T04:06:01.285607+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 32,
+      "timestamp": "2026-12-13T04:25:06.482633+00:00",
       "type": "task.queued",
       "payload": {
         "task_id": "review"
@@ -736,9 +760,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 31,
-      "timestamp": "2026-12-13T04:06:01.289036+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 33,
+      "timestamp": "2026-12-13T04:25:06.490558+00:00",
       "type": "budget.updated",
       "payload": {
         "calls": 0,
@@ -749,9 +773,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 32,
-      "timestamp": "2026-12-13T04:06:01.292409+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 34,
+      "timestamp": "2026-12-13T04:25:06.494403+00:00",
       "type": "task.started",
       "payload": {
         "task_id": "review"
@@ -759,9 +783,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 33,
-      "timestamp": "2026-12-13T04:06:01.574727+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 35,
+      "timestamp": "2026-12-13T04:25:06.770346+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "diagnose",
@@ -770,9 +794,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 34,
-      "timestamp": "2026-12-13T04:06:01.580428+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 36,
+      "timestamp": "2026-12-13T04:25:06.774686+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "diagnose",
@@ -781,13 +805,13 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 35,
-      "timestamp": "2026-12-13T04:06:01.584188+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 37,
+      "timestamp": "2026-12-13T04:25:06.778459+00:00",
       "type": "task.completed",
       "payload": {
         "task_id": "diagnose",
-        "elapsed_ms": 323,
+        "elapsed_ms": 325,
         "model": "deterministic/mock-v1",
         "usage": null,
         "mock": true
@@ -795,23 +819,23 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 36,
-      "timestamp": "2026-12-13T04:06:01.588407+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 38,
+      "timestamp": "2026-12-13T04:25:06.781977+00:00",
       "type": "task.artifact.created",
       "payload": {
         "artifact": {
-          "id": "5319fde7ad294221971c5a796c2fee4a",
-          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "id": "09302090bce5423f84a846fcc5542f8a",
+          "run_id": "6c3fb8a0594d48cba942979eca6138c5",
           "producing_task_id": "diagnose",
           "type": "defect_hypothesis",
           "schema_version": 1,
           "parents": [
-            "c61be6adc16340f3a24f3ddfcafb99ba",
-            "8ebf52ed894148568c14930e390f6e84",
-            "c02cf2d4d8a0468498a003e1f69ff0f9"
+            "20640485e4484117b7a7b6027891567c",
+            "39481e7b9a98413f82abc7bb57dc607b",
+            "30de75415f154285aca686ea6fc17bff"
           ],
-          "created_at": "2026-12-13T04:06:01.588374+00:00",
+          "created_at": "2026-12-13T04:25:06.781944+00:00",
           "content": "With [[1,10],[2,3],[4,8]], assigning end=3 shrinks the union. Track the accumulated right boundary and use max(end).",
           "summary": "The current interval is compared with its neighbor, not the accumulated union.",
           "validation_status": "schema_valid"
@@ -820,9 +844,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 37,
-      "timestamp": "2026-12-13T04:06:01.604789+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 39,
+      "timestamp": "2026-12-13T04:25:06.801288+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "review",
@@ -831,9 +855,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 38,
-      "timestamp": "2026-12-13T04:06:01.608649+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 40,
+      "timestamp": "2026-12-13T04:25:06.804597+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "review",
@@ -842,13 +866,13 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 39,
-      "timestamp": "2026-12-13T04:06:01.612232+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 41,
+      "timestamp": "2026-12-13T04:25:06.808128+00:00",
       "type": "task.completed",
       "payload": {
         "task_id": "review",
-        "elapsed_ms": 323,
+        "elapsed_ms": 318,
         "model": "deterministic/mock-v1",
         "usage": null,
         "mock": true
@@ -856,23 +880,23 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 40,
-      "timestamp": "2026-12-13T04:06:01.616787+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 42,
+      "timestamp": "2026-12-13T04:25:06.811530+00:00",
       "type": "task.artifact.created",
       "payload": {
         "artifact": {
-          "id": "60a86f684b76437185704ecb81ddab9d",
-          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "id": "40f4b39b9ebe48f4b6f232a554385754",
+          "run_id": "6c3fb8a0594d48cba942979eca6138c5",
           "producing_task_id": "review",
           "type": "review_finding",
           "schema_version": 1,
           "parents": [
-            "c61be6adc16340f3a24f3ddfcafb99ba",
-            "8ebf52ed894148568c14930e390f6e84",
-            "c02cf2d4d8a0468498a003e1f69ff0f9"
+            "20640485e4484117b7a7b6027891567c",
+            "39481e7b9a98413f82abc7bb57dc607b",
+            "30de75415f154285aca686ea6fc17bff"
           ],
-          "created_at": "2026-12-13T04:06:01.616754+00:00",
+          "created_at": "2026-12-13T04:25:06.811504+00:00",
           "content": "The strict < comparison separates touching intervals. In-place sort and sharing intervals[0] violate input immutability and independent ownership. Every returned pair must be newly allocated.",
           "summary": "Boundary and ownership requirements need independent checks.",
           "validation_status": "schema_valid"
@@ -881,69 +905,69 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 41,
-      "timestamp": "2026-12-13T04:06:01.623757+00:00",
-      "type": "artifact.transferred",
-      "payload": {
-        "source_task": "input",
-        "destination_task": "implement",
-        "artifact_id": "c61be6adc16340f3a24f3ddfcafb99ba"
-      }
-    },
-    {
-      "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 42,
-      "timestamp": "2026-12-13T04:06:01.627342+00:00",
-      "type": "artifact.transferred",
-      "payload": {
-        "source_task": "input",
-        "destination_task": "implement",
-        "artifact_id": "8ebf52ed894148568c14930e390f6e84"
-      }
-    },
-    {
-      "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
       "sequence": 43,
-      "timestamp": "2026-12-13T04:06:01.630762+00:00",
+      "timestamp": "2026-12-13T04:25:06.815037+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "implement",
+        "artifact_id": "20640485e4484117b7a7b6027891567c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 44,
+      "timestamp": "2026-12-13T04:25:06.819040+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "implement",
+        "artifact_id": "39481e7b9a98413f82abc7bb57dc607b"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 45,
+      "timestamp": "2026-12-13T04:25:06.824165+00:00",
       "type": "artifact.transferred",
       "payload": {
         "source_task": "planner",
         "destination_task": "implement",
-        "artifact_id": "c02cf2d4d8a0468498a003e1f69ff0f9"
+        "artifact_id": "30de75415f154285aca686ea6fc17bff"
       }
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 44,
-      "timestamp": "2026-12-13T04:06:01.636581+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 46,
+      "timestamp": "2026-12-13T04:25:06.828413+00:00",
       "type": "artifact.transferred",
       "payload": {
         "source_task": "diagnose",
         "destination_task": "implement",
-        "artifact_id": "5319fde7ad294221971c5a796c2fee4a"
+        "artifact_id": "09302090bce5423f84a846fcc5542f8a"
       }
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 45,
-      "timestamp": "2026-12-13T04:06:01.640038+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 47,
+      "timestamp": "2026-12-13T04:25:06.836085+00:00",
       "type": "artifact.transferred",
       "payload": {
         "source_task": "review",
         "destination_task": "implement",
-        "artifact_id": "60a86f684b76437185704ecb81ddab9d"
+        "artifact_id": "40f4b39b9ebe48f4b6f232a554385754"
       }
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 46,
-      "timestamp": "2026-12-13T04:06:01.644051+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 48,
+      "timestamp": "2026-12-13T04:25:06.850093+00:00",
       "type": "task.queued",
       "payload": {
         "task_id": "implement"
@@ -951,9 +975,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 47,
-      "timestamp": "2026-12-13T04:06:01.647469+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 49,
+      "timestamp": "2026-12-13T04:25:06.862912+00:00",
       "type": "budget.updated",
       "payload": {
         "calls": 0,
@@ -964,9 +988,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 48,
-      "timestamp": "2026-12-13T04:06:01.651099+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 50,
+      "timestamp": "2026-12-13T04:25:06.867159+00:00",
       "type": "task.started",
       "payload": {
         "task_id": "implement"
@@ -974,9 +998,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 49,
-      "timestamp": "2026-12-13T04:06:01.962567+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 51,
+      "timestamp": "2026-12-13T04:25:07.173931+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "implement",
@@ -985,9 +1009,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 50,
-      "timestamp": "2026-12-13T04:06:01.966716+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 52,
+      "timestamp": "2026-12-13T04:25:07.185139+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "implement",
@@ -996,13 +1020,13 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 51,
-      "timestamp": "2026-12-13T04:06:01.970512+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 53,
+      "timestamp": "2026-12-13T04:25:07.199281+00:00",
       "type": "task.completed",
       "payload": {
         "task_id": "implement",
-        "elapsed_ms": 323,
+        "elapsed_ms": 336,
         "model": "deterministic/mock-v1",
         "usage": null,
         "mock": true
@@ -1010,25 +1034,25 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 52,
-      "timestamp": "2026-12-13T04:06:01.973797+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 54,
+      "timestamp": "2026-12-13T04:25:07.206466+00:00",
       "type": "task.artifact.created",
       "payload": {
         "artifact": {
-          "id": "064d0a302d7a4e2f88681b0846353efb",
-          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "id": "59d328d8b1d24ddd9163f593b80572fd",
+          "run_id": "6c3fb8a0594d48cba942979eca6138c5",
           "producing_task_id": "implement",
           "type": "code_revision",
           "schema_version": 1,
           "parents": [
-            "c61be6adc16340f3a24f3ddfcafb99ba",
-            "8ebf52ed894148568c14930e390f6e84",
-            "c02cf2d4d8a0468498a003e1f69ff0f9",
-            "5319fde7ad294221971c5a796c2fee4a",
-            "60a86f684b76437185704ecb81ddab9d"
+            "20640485e4484117b7a7b6027891567c",
+            "39481e7b9a98413f82abc7bb57dc607b",
+            "30de75415f154285aca686ea6fc17bff",
+            "09302090bce5423f84a846fcc5542f8a",
+            "40f4b39b9ebe48f4b6f232a554385754"
           ],
-          "created_at": "2026-12-13T04:06:01.973766+00:00",
+          "created_at": "2026-12-13T04:25:07.206421+00:00",
           "content": "def merge_intervals(intervals):\n    \"\"\"Merge overlapping and touching reservations.\"\"\"\n    if not intervals:\n        return []\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
           "summary": "Repair nested coverage and touching boundaries; submit for verification.",
           "validation_status": "schema_valid"
@@ -1037,27 +1061,27 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 53,
-      "timestamp": "2026-12-13T04:06:01.984771+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 55,
+      "timestamp": "2026-12-13T04:25:07.222023+00:00",
       "type": "revision.created",
       "payload": {
-        "artifact_id": "064d0a302d7a4e2f88681b0846353efb",
+        "artifact_id": "59d328d8b1d24ddd9163f593b80572fd",
         "task_id": "implement",
         "parents": [
-          "c61be6adc16340f3a24f3ddfcafb99ba",
-          "8ebf52ed894148568c14930e390f6e84",
-          "c02cf2d4d8a0468498a003e1f69ff0f9",
-          "5319fde7ad294221971c5a796c2fee4a",
-          "60a86f684b76437185704ecb81ddab9d"
+          "20640485e4484117b7a7b6027891567c",
+          "39481e7b9a98413f82abc7bb57dc607b",
+          "30de75415f154285aca686ea6fc17bff",
+          "09302090bce5423f84a846fcc5542f8a",
+          "40f4b39b9ebe48f4b6f232a554385754"
         ]
       }
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 54,
-      "timestamp": "2026-12-13T04:06:01.989691+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 56,
+      "timestamp": "2026-12-13T04:25:07.227939+00:00",
       "type": "task.created",
       "payload": {
         "task_id": "verify-1",
@@ -1070,9 +1094,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 55,
-      "timestamp": "2026-12-13T04:06:01.994565+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 57,
+      "timestamp": "2026-12-13T04:25:07.234721+00:00",
       "type": "task.started",
       "payload": {
         "task_id": "verify-1"
@@ -1080,13 +1104,13 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 56,
-      "timestamp": "2026-12-13T04:06:02.000405+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 58,
+      "timestamp": "2026-12-13T04:25:07.239749+00:00",
       "type": "evaluation.requested",
       "payload": {
         "task_id": "verify-1",
-        "artifact_id": "064d0a302d7a4e2f88681b0846353efb",
+        "artifact_id": "59d328d8b1d24ddd9163f593b80572fd",
         "source": "def merge_intervals(intervals):\n    \"\"\"Merge overlapping and touching reservations.\"\"\"\n    if not intervals:\n        return []\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
         "experiment_id": "interval-union",
         "cases": [
@@ -1285,22 +1309,22 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 57,
-      "timestamp": "2026-12-13T04:06:02.416368+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 59,
+      "timestamp": "2026-12-13T04:25:07.649497+00:00",
       "type": "task.artifact.created",
       "payload": {
         "artifact": {
-          "id": "94275cb6b21b45059e5630ddd09b163d",
-          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "id": "0c149e705a2c4d65beba5d000c67e05c",
+          "run_id": "6c3fb8a0594d48cba942979eca6138c5",
           "producing_task_id": "verify-1",
           "type": "evaluation_result",
           "schema_version": 1,
           "parents": [
-            "064d0a302d7a4e2f88681b0846353efb"
+            "59d328d8b1d24ddd9163f593b80572fd"
           ],
-          "created_at": "2026-12-13T04:06:02.416329+00:00",
-          "content": "{\"artifact_id\":\"064d0a302d7a4e2f88681b0846353efb\",\"cases\":[{\"id\":\"empty\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"single\",\"status\":\"failed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"nested\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"touching\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"unsorted\",\"status\":\"failed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"negative\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"disjoint\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"duplicates\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"}],\"environment\":\"deterministic_test\"}",
+          "created_at": "2026-12-13T04:25:07.649457+00:00",
+          "content": "{\"artifact_id\":\"59d328d8b1d24ddd9163f593b80572fd\",\"cases\":[{\"id\":\"empty\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"single\",\"status\":\"failed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"nested\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"touching\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"unsorted\",\"status\":\"failed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"negative\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"disjoint\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"duplicates\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"}],\"environment\":\"deterministic_test\"}",
           "summary": "Deterministic test receipt; not computational evidence.",
           "validation_status": "schema_valid"
         }
@@ -1308,15 +1332,15 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 58,
-      "timestamp": "2026-12-13T04:06:02.423466+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 60,
+      "timestamp": "2026-12-13T04:25:07.653855+00:00",
       "type": "evaluation.completed",
       "payload": {
         "task_id": "verify-1",
-        "artifact_id": "064d0a302d7a4e2f88681b0846353efb",
+        "artifact_id": "59d328d8b1d24ddd9163f593b80572fd",
         "report": {
-          "artifact_id": "064d0a302d7a4e2f88681b0846353efb",
+          "artifact_id": "59d328d8b1d24ddd9163f593b80572fd",
           "cases": [
             {
               "id": "empty",
@@ -1367,9 +1391,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 59,
-      "timestamp": "2026-12-13T04:06:02.429652+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 61,
+      "timestamp": "2026-12-13T04:25:07.657648+00:00",
       "type": "task.completed",
       "payload": {
         "task_id": "verify-1",
@@ -1379,20 +1403,20 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 60,
-      "timestamp": "2026-12-13T04:06:02.434545+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 62,
+      "timestamp": "2026-12-13T04:25:07.671839+00:00",
       "type": "revision.requested",
       "payload": {
-        "parent_artifact_id": "064d0a302d7a4e2f88681b0846353efb",
-        "evaluation_artifact_id": "94275cb6b21b45059e5630ddd09b163d"
+        "parent_artifact_id": "59d328d8b1d24ddd9163f593b80572fd",
+        "evaluation_artifact_id": "0c149e705a2c4d65beba5d000c67e05c"
       }
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 61,
-      "timestamp": "2026-12-13T04:06:02.438536+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 63,
+      "timestamp": "2026-12-13T04:25:07.693332+00:00",
       "type": "task.created",
       "payload": {
         "task_id": "revision-1",
@@ -1400,14 +1424,63 @@
         "objective": "Repair only the defects identified by the fixed evaluation suite.",
         "dependencies": [
           "verify-1"
-        ]
+        ],
+        "revision_of": "implement"
       }
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 62,
-      "timestamp": "2026-12-13T04:06:02.442382+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 64,
+      "timestamp": "2026-12-13T04:25:07.697709+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "revision-1",
+        "artifact_id": "20640485e4484117b7a7b6027891567c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 65,
+      "timestamp": "2026-12-13T04:25:07.715928+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "revision-1",
+        "artifact_id": "39481e7b9a98413f82abc7bb57dc607b"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 66,
+      "timestamp": "2026-12-13T04:25:07.720320+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "implement",
+        "destination_task": "revision-1",
+        "artifact_id": "59d328d8b1d24ddd9163f593b80572fd"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 67,
+      "timestamp": "2026-12-13T04:25:07.732524+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "verify-1",
+        "destination_task": "revision-1",
+        "artifact_id": "0c149e705a2c4d65beba5d000c67e05c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 68,
+      "timestamp": "2026-12-13T04:25:07.736142+00:00",
       "type": "task.queued",
       "payload": {
         "task_id": "revision-1"
@@ -1415,9 +1488,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 63,
-      "timestamp": "2026-12-13T04:06:02.446444+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 69,
+      "timestamp": "2026-12-13T04:25:07.739628+00:00",
       "type": "budget.updated",
       "payload": {
         "calls": 0,
@@ -1428,9 +1501,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 64,
-      "timestamp": "2026-12-13T04:06:02.450270+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 70,
+      "timestamp": "2026-12-13T04:25:07.743291+00:00",
       "type": "task.started",
       "payload": {
         "task_id": "revision-1"
@@ -1438,9 +1511,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 65,
-      "timestamp": "2026-12-13T04:06:02.755743+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 71,
+      "timestamp": "2026-12-13T04:25:08.053172+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "revision-1",
@@ -1449,9 +1522,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 66,
-      "timestamp": "2026-12-13T04:06:02.771135+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 72,
+      "timestamp": "2026-12-13T04:25:08.056767+00:00",
       "type": "task.output.delta",
       "payload": {
         "task_id": "revision-1",
@@ -1460,13 +1533,13 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 67,
-      "timestamp": "2026-12-13T04:06:02.776218+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 73,
+      "timestamp": "2026-12-13T04:25:08.059389+00:00",
       "type": "task.completed",
       "payload": {
         "task_id": "revision-1",
-        "elapsed_ms": 330,
+        "elapsed_ms": 320,
         "model": "deterministic/mock-v1",
         "usage": null,
         "mock": true
@@ -1474,22 +1547,22 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 68,
-      "timestamp": "2026-12-13T04:06:02.784271+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 74,
+      "timestamp": "2026-12-13T04:25:08.061835+00:00",
       "type": "task.artifact.created",
       "payload": {
         "artifact": {
-          "id": "0e9165d6346a4d08afb280c1f85769ed",
-          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "id": "1c8bf7abe8e242a8b54c2eddc7d93da6",
+          "run_id": "6c3fb8a0594d48cba942979eca6138c5",
           "producing_task_id": "revision-1",
           "type": "code_revision",
           "schema_version": 1,
           "parents": [
-            "064d0a302d7a4e2f88681b0846353efb",
-            "94275cb6b21b45059e5630ddd09b163d"
+            "59d328d8b1d24ddd9163f593b80572fd",
+            "0c149e705a2c4d65beba5d000c67e05c"
           ],
-          "created_at": "2026-12-13T04:06:02.784237+00:00",
+          "created_at": "2026-12-13T04:25:08.061815+00:00",
           "content": "def merge_intervals(intervals):\n    \"\"\"Return an independent union without mutating the input.\"\"\"\n    merged = []\n    for start, end in sorted(intervals, key=lambda pair: pair[0]):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
           "summary": "Allocate independent intervals and preserve the full union.",
           "validation_status": "schema_valid"
@@ -1498,24 +1571,24 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 69,
-      "timestamp": "2026-12-13T04:06:02.788480+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 75,
+      "timestamp": "2026-12-13T04:25:08.064503+00:00",
       "type": "revision.created",
       "payload": {
-        "artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+        "artifact_id": "1c8bf7abe8e242a8b54c2eddc7d93da6",
         "task_id": "revision-1",
         "parents": [
-          "064d0a302d7a4e2f88681b0846353efb",
-          "94275cb6b21b45059e5630ddd09b163d"
+          "59d328d8b1d24ddd9163f593b80572fd",
+          "0c149e705a2c4d65beba5d000c67e05c"
         ]
       }
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 70,
-      "timestamp": "2026-12-13T04:06:02.792516+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 76,
+      "timestamp": "2026-12-13T04:25:08.067007+00:00",
       "type": "task.created",
       "payload": {
         "task_id": "verify-2",
@@ -1528,9 +1601,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 71,
-      "timestamp": "2026-12-13T04:06:02.796917+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 77,
+      "timestamp": "2026-12-13T04:25:08.069811+00:00",
       "type": "task.started",
       "payload": {
         "task_id": "verify-2"
@@ -1538,13 +1611,13 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 72,
-      "timestamp": "2026-12-13T04:06:02.806833+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 78,
+      "timestamp": "2026-12-13T04:25:08.072316+00:00",
       "type": "evaluation.requested",
       "payload": {
         "task_id": "verify-2",
-        "artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+        "artifact_id": "1c8bf7abe8e242a8b54c2eddc7d93da6",
         "source": "def merge_intervals(intervals):\n    \"\"\"Return an independent union without mutating the input.\"\"\"\n    merged = []\n    for start, end in sorted(intervals, key=lambda pair: pair[0]):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
         "experiment_id": "interval-union",
         "cases": [
@@ -1743,22 +1816,22 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 73,
-      "timestamp": "2026-12-13T04:06:03.224228+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 79,
+      "timestamp": "2026-12-13T04:25:08.484746+00:00",
       "type": "task.artifact.created",
       "payload": {
         "artifact": {
-          "id": "ac30927690854c01b5d14dfc9acb2331",
-          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "id": "76ac7fb1947941ca9b644c76c58f2596",
+          "run_id": "6c3fb8a0594d48cba942979eca6138c5",
           "producing_task_id": "verify-2",
           "type": "evaluation_result",
           "schema_version": 1,
           "parents": [
-            "0e9165d6346a4d08afb280c1f85769ed"
+            "1c8bf7abe8e242a8b54c2eddc7d93da6"
           ],
-          "created_at": "2026-12-13T04:06:03.224190+00:00",
-          "content": "{\"artifact_id\":\"0e9165d6346a4d08afb280c1f85769ed\",\"cases\":[{\"id\":\"empty\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"single\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"nested\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"touching\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"unsorted\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"negative\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"disjoint\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"duplicates\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"}],\"environment\":\"deterministic_test\"}",
+          "created_at": "2026-12-13T04:25:08.484704+00:00",
+          "content": "{\"artifact_id\":\"1c8bf7abe8e242a8b54c2eddc7d93da6\",\"cases\":[{\"id\":\"empty\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"single\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"nested\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"touching\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"unsorted\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"negative\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"disjoint\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"duplicates\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"}],\"environment\":\"deterministic_test\"}",
           "summary": "Deterministic test receipt; not computational evidence.",
           "validation_status": "schema_valid"
         }
@@ -1766,15 +1839,15 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 74,
-      "timestamp": "2026-12-13T04:06:03.260006+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 80,
+      "timestamp": "2026-12-13T04:25:08.489297+00:00",
       "type": "evaluation.completed",
       "payload": {
         "task_id": "verify-2",
-        "artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+        "artifact_id": "1c8bf7abe8e242a8b54c2eddc7d93da6",
         "report": {
-          "artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+          "artifact_id": "1c8bf7abe8e242a8b54c2eddc7d93da6",
           "cases": [
             {
               "id": "empty",
@@ -1825,9 +1898,9 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 75,
-      "timestamp": "2026-12-13T04:06:03.276586+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 81,
+      "timestamp": "2026-12-13T04:25:08.495583+00:00",
       "type": "task.completed",
       "payload": {
         "task_id": "verify-2",
@@ -1837,13 +1910,13 @@
     },
     {
       "schema_version": 1,
-      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
-      "sequence": 76,
-      "timestamp": "2026-12-13T04:06:03.286901+00:00",
+      "run_id": "6c3fb8a0594d48cba942979eca6138c5",
+      "sequence": 82,
+      "timestamp": "2026-12-13T04:25:08.501137+00:00",
       "type": "run.completed",
       "payload": {
         "outcome": "fixture_completed",
-        "final_artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+        "final_artifact_id": "1c8bf7abe8e242a8b54c2eddc7d93da6",
         "calls": 0,
         "attempts": 5
       }

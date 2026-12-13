@@ -168,6 +168,14 @@ def test_strict_schema():
     with pytest.raises(ValidationError): TaskSpec(id='a',role='shell',objective='x',expected_artifact='analysis',validation='x')
 
 
+def test_event_payload_and_artifact_immutability():
+    from app.contracts import Event
+    with pytest.raises(ValidationError): Event(run_id='r',sequence=1,type='task.started',payload={})
+    with pytest.raises(ValidationError): Event(run_id='r',sequence=1,type='invented',payload={})
+    artifact=Artifact(run_id='r',producing_task_id='input',type='original_source',content='original')
+    with pytest.raises(ValidationError): artifact.content='changed'
+
+
 async def test_evaluation_rejects_missing_cases(settings, experiment):
     run = make_run(settings, experiment)
     future = asyncio.get_running_loop().create_future()

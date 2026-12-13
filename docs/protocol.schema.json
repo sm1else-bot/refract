@@ -1,0 +1,1553 @@
+{
+  "Event": {
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      },
+      "sequence": {
+        "title": "Sequence",
+        "type": "integer"
+      },
+      "timestamp": {
+        "title": "Timestamp",
+        "type": "string"
+      },
+      "type": {
+        "title": "Type",
+        "type": "string"
+      },
+      "payload": {
+        "title": "Payload",
+        "type": "object"
+      }
+    },
+    "required": [
+      "run_id",
+      "sequence",
+      "type",
+      "payload"
+    ],
+    "title": "Event",
+    "type": "object"
+  },
+  "Artifact": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      },
+      "producing_task_id": {
+        "title": "Producing Task Id",
+        "type": "string"
+      },
+      "type": {
+        "enum": [
+          "original_source",
+          "specification",
+          "execution_plan",
+          "analysis",
+          "defect_hypothesis",
+          "patch",
+          "code_revision",
+          "test_suite",
+          "counterexample",
+          "review_finding",
+          "evaluation_result",
+          "benchmark_result",
+          "final_explanation"
+        ],
+        "title": "Type",
+        "type": "string"
+      },
+      "schema_version": {
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "parents": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Parents",
+        "type": "array"
+      },
+      "created_at": {
+        "title": "Created At",
+        "type": "string"
+      },
+      "content": {
+        "title": "Content",
+        "type": "string"
+      },
+      "summary": {
+        "default": "",
+        "title": "Summary",
+        "type": "string"
+      },
+      "validation_status": {
+        "default": "schema_valid",
+        "enum": [
+          "schema_valid",
+          "browser_reported_pass",
+          "browser_reported_fail",
+          "unverified"
+        ],
+        "title": "Validation Status",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id",
+      "producing_task_id",
+      "type",
+      "content"
+    ],
+    "title": "Artifact",
+    "type": "object"
+  },
+  "Plan": {
+    "$defs": {
+      "TaskSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "architect",
+              "programmer",
+              "debugger",
+              "optimizer",
+              "reviewer",
+              "adversary",
+              "test_engineer",
+              "documentarian"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "objective": {
+            "maxLength": 1600,
+            "minLength": 1,
+            "title": "Objective",
+            "type": "string"
+          },
+          "dependencies": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Dependencies",
+            "type": "array"
+          },
+          "expected_artifact": {
+            "enum": [
+              "original_source",
+              "specification",
+              "execution_plan",
+              "analysis",
+              "defect_hypothesis",
+              "patch",
+              "code_revision",
+              "test_suite",
+              "counterexample",
+              "review_finding",
+              "evaluation_result",
+              "benchmark_result",
+              "final_explanation"
+            ],
+            "title": "Expected Artifact",
+            "type": "string"
+          },
+          "validation": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Validation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "objective",
+          "expected_artifact",
+          "validation"
+        ],
+        "title": "TaskSpec",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "tasks": {
+        "items": {
+          "$ref": "#/$defs/TaskSpec"
+        },
+        "maxItems": 6,
+        "minItems": 1,
+        "title": "Tasks",
+        "type": "array"
+      },
+      "completion_criteria": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Completion Criteria",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tasks",
+      "completion_criteria"
+    ],
+    "title": "Plan",
+    "type": "object"
+  },
+  "TaskOutput": {
+    "additionalProperties": false,
+    "properties": {
+      "artifact_type": {
+        "enum": [
+          "original_source",
+          "specification",
+          "execution_plan",
+          "analysis",
+          "defect_hypothesis",
+          "patch",
+          "code_revision",
+          "test_suite",
+          "counterexample",
+          "review_finding",
+          "evaluation_result",
+          "benchmark_result",
+          "final_explanation"
+        ],
+        "title": "Artifact Type",
+        "type": "string"
+      },
+      "summary": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Summary",
+        "type": "string"
+      },
+      "content": {
+        "maxLength": 20000,
+        "minLength": 1,
+        "title": "Content",
+        "type": "string"
+      }
+    },
+    "required": [
+      "artifact_type",
+      "summary",
+      "content"
+    ],
+    "title": "TaskOutput",
+    "type": "object"
+  },
+  "EvaluationReport": {
+    "$defs": {
+      "EvaluationCase": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed",
+              "runtime_error",
+              "syntax_error",
+              "timeout",
+              "unsupported_dependency",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "detail": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "EvaluationCase",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "artifact_id": {
+        "title": "Artifact Id",
+        "type": "string"
+      },
+      "cases": {
+        "items": {
+          "$ref": "#/$defs/EvaluationCase"
+        },
+        "maxItems": 100,
+        "title": "Cases",
+        "type": "array"
+      },
+      "environment": {
+        "enum": [
+          "isolated_browser",
+          "deterministic_test"
+        ],
+        "title": "Environment",
+        "type": "string"
+      }
+    },
+    "required": [
+      "artifact_id",
+      "cases",
+      "environment"
+    ],
+    "title": "EvaluationReport",
+    "type": "object"
+  },
+  "Experiment": {
+    "$defs": {
+      "Case": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "args": {
+            "items": {},
+            "title": "Args",
+            "type": "array"
+          },
+          "expected": {
+            "title": "Expected"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "args",
+          "expected"
+        ],
+        "title": "Case",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "version": {
+        "title": "Version",
+        "type": "string"
+      },
+      "category": {
+        "enum": [
+          "debugging",
+          "optimization",
+          "synthesis",
+          "adversarial_review"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
+      "title": {
+        "title": "Title",
+        "type": "string"
+      },
+      "description": {
+        "title": "Description",
+        "type": "string"
+      },
+      "difficulty": {
+        "title": "Difficulty",
+        "type": "string"
+      },
+      "language": {
+        "const": "python",
+        "default": "python",
+        "title": "Language",
+        "type": "string"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      },
+      "specification": {
+        "title": "Specification",
+        "type": "string"
+      },
+      "requirements": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Requirements",
+        "type": "array"
+      },
+      "expected_behavior": {
+        "title": "Expected Behavior",
+        "type": "string"
+      },
+      "public_examples": {
+        "items": {
+          "$ref": "#/$defs/Case"
+        },
+        "title": "Public Examples",
+        "type": "array"
+      },
+      "evaluation_cases": {
+        "items": {
+          "$ref": "#/$defs/Case"
+        },
+        "title": "Evaluation Cases",
+        "type": "array"
+      },
+      "entrypoint": {
+        "title": "Entrypoint",
+        "type": "string"
+      },
+      "execution_limits": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "title": "Execution Limits",
+        "type": "object"
+      },
+      "allowed_capabilities": {
+        "items": {
+          "enum": [
+            "architect",
+            "programmer",
+            "debugger",
+            "optimizer",
+            "reviewer",
+            "adversary",
+            "test_engineer",
+            "documentarian"
+          ],
+          "type": "string"
+        },
+        "title": "Allowed Capabilities",
+        "type": "array"
+      },
+      "max_inference_budget": {
+        "title": "Max Inference Budget",
+        "type": "integer"
+      },
+      "expected_artifact_types": {
+        "items": {
+          "enum": [
+            "original_source",
+            "specification",
+            "execution_plan",
+            "analysis",
+            "defect_hypothesis",
+            "patch",
+            "code_revision",
+            "test_suite",
+            "counterexample",
+            "review_finding",
+            "evaluation_result",
+            "benchmark_result",
+            "final_explanation"
+          ],
+          "type": "string"
+        },
+        "title": "Expected Artifact Types",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "version",
+      "category",
+      "title",
+      "description",
+      "difficulty",
+      "source",
+      "specification",
+      "requirements",
+      "expected_behavior",
+      "public_examples",
+      "evaluation_cases",
+      "entrypoint",
+      "execution_limits",
+      "allowed_capabilities",
+      "max_inference_budget",
+      "expected_artifact_types"
+    ],
+    "title": "Experiment",
+    "type": "object"
+  },
+  "event_payloads": {
+    "run.created": {
+      "$defs": {
+        "Case": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "args": {
+              "items": {},
+              "title": "Args",
+              "type": "array"
+            },
+            "expected": {
+              "title": "Expected"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "args",
+            "expected"
+          ],
+          "title": "Case",
+          "type": "object"
+        },
+        "Experiment": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "version": {
+              "title": "Version",
+              "type": "string"
+            },
+            "category": {
+              "enum": [
+                "debugging",
+                "optimization",
+                "synthesis",
+                "adversarial_review"
+              ],
+              "title": "Category",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "difficulty": {
+              "title": "Difficulty",
+              "type": "string"
+            },
+            "language": {
+              "const": "python",
+              "default": "python",
+              "title": "Language",
+              "type": "string"
+            },
+            "source": {
+              "title": "Source",
+              "type": "string"
+            },
+            "specification": {
+              "title": "Specification",
+              "type": "string"
+            },
+            "requirements": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Requirements",
+              "type": "array"
+            },
+            "expected_behavior": {
+              "title": "Expected Behavior",
+              "type": "string"
+            },
+            "public_examples": {
+              "items": {
+                "$ref": "#/$defs/Case"
+              },
+              "title": "Public Examples",
+              "type": "array"
+            },
+            "evaluation_cases": {
+              "items": {
+                "$ref": "#/$defs/Case"
+              },
+              "title": "Evaluation Cases",
+              "type": "array"
+            },
+            "entrypoint": {
+              "title": "Entrypoint",
+              "type": "string"
+            },
+            "execution_limits": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "title": "Execution Limits",
+              "type": "object"
+            },
+            "allowed_capabilities": {
+              "items": {
+                "enum": [
+                  "architect",
+                  "programmer",
+                  "debugger",
+                  "optimizer",
+                  "reviewer",
+                  "adversary",
+                  "test_engineer",
+                  "documentarian"
+                ],
+                "type": "string"
+              },
+              "title": "Allowed Capabilities",
+              "type": "array"
+            },
+            "max_inference_budget": {
+              "title": "Max Inference Budget",
+              "type": "integer"
+            },
+            "expected_artifact_types": {
+              "items": {
+                "enum": [
+                  "original_source",
+                  "specification",
+                  "execution_plan",
+                  "analysis",
+                  "defect_hypothesis",
+                  "patch",
+                  "code_revision",
+                  "test_suite",
+                  "counterexample",
+                  "review_finding",
+                  "evaluation_result",
+                  "benchmark_result",
+                  "final_explanation"
+                ],
+                "type": "string"
+              },
+              "title": "Expected Artifact Types",
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "category",
+            "title",
+            "description",
+            "difficulty",
+            "source",
+            "specification",
+            "requirements",
+            "expected_behavior",
+            "public_examples",
+            "evaluation_cases",
+            "entrypoint",
+            "execution_limits",
+            "allowed_capabilities",
+            "max_inference_budget",
+            "expected_artifact_types"
+          ],
+          "title": "Experiment",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "experiment": {
+          "$ref": "#/$defs/Experiment"
+        },
+        "mock": {
+          "title": "Mock",
+          "type": "boolean"
+        },
+        "policy_version": {
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "inference_budget": {
+          "title": "Inference Budget",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "experiment",
+        "mock",
+        "policy_version",
+        "prompt_version",
+        "inference_budget"
+      ],
+      "title": "Created",
+      "type": "object"
+    },
+    "run.started": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Empty",
+      "type": "object"
+    },
+    "plan.proposed": {
+      "$defs": {
+        "Plan": {
+          "additionalProperties": false,
+          "properties": {
+            "tasks": {
+              "items": {
+                "$ref": "#/$defs/TaskSpec"
+              },
+              "maxItems": 6,
+              "minItems": 1,
+              "title": "Tasks",
+              "type": "array"
+            },
+            "completion_criteria": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "Completion Criteria",
+              "type": "string"
+            }
+          },
+          "required": [
+            "tasks",
+            "completion_criteria"
+          ],
+          "title": "Plan",
+          "type": "object"
+        },
+        "TaskSpec": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "role": {
+              "enum": [
+                "architect",
+                "programmer",
+                "debugger",
+                "optimizer",
+                "reviewer",
+                "adversary",
+                "test_engineer",
+                "documentarian"
+              ],
+              "title": "Role",
+              "type": "string"
+            },
+            "objective": {
+              "maxLength": 1600,
+              "minLength": 1,
+              "title": "Objective",
+              "type": "string"
+            },
+            "dependencies": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Dependencies",
+              "type": "array"
+            },
+            "expected_artifact": {
+              "enum": [
+                "original_source",
+                "specification",
+                "execution_plan",
+                "analysis",
+                "defect_hypothesis",
+                "patch",
+                "code_revision",
+                "test_suite",
+                "counterexample",
+                "review_finding",
+                "evaluation_result",
+                "benchmark_result",
+                "final_explanation"
+              ],
+              "title": "Expected Artifact",
+              "type": "string"
+            },
+            "validation": {
+              "maxLength": 600,
+              "minLength": 1,
+              "title": "Validation",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "role",
+            "objective",
+            "expected_artifact",
+            "validation"
+          ],
+          "title": "TaskSpec",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        }
+      },
+      "required": [
+        "plan"
+      ],
+      "title": "PlanPayload",
+      "type": "object"
+    },
+    "plan.validated": {
+      "$defs": {
+        "Plan": {
+          "additionalProperties": false,
+          "properties": {
+            "tasks": {
+              "items": {
+                "$ref": "#/$defs/TaskSpec"
+              },
+              "maxItems": 6,
+              "minItems": 1,
+              "title": "Tasks",
+              "type": "array"
+            },
+            "completion_criteria": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "Completion Criteria",
+              "type": "string"
+            }
+          },
+          "required": [
+            "tasks",
+            "completion_criteria"
+          ],
+          "title": "Plan",
+          "type": "object"
+        },
+        "TaskSpec": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "role": {
+              "enum": [
+                "architect",
+                "programmer",
+                "debugger",
+                "optimizer",
+                "reviewer",
+                "adversary",
+                "test_engineer",
+                "documentarian"
+              ],
+              "title": "Role",
+              "type": "string"
+            },
+            "objective": {
+              "maxLength": 1600,
+              "minLength": 1,
+              "title": "Objective",
+              "type": "string"
+            },
+            "dependencies": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Dependencies",
+              "type": "array"
+            },
+            "expected_artifact": {
+              "enum": [
+                "original_source",
+                "specification",
+                "execution_plan",
+                "analysis",
+                "defect_hypothesis",
+                "patch",
+                "code_revision",
+                "test_suite",
+                "counterexample",
+                "review_finding",
+                "evaluation_result",
+                "benchmark_result",
+                "final_explanation"
+              ],
+              "title": "Expected Artifact",
+              "type": "string"
+            },
+            "validation": {
+              "maxLength": 600,
+              "minLength": 1,
+              "title": "Validation",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "role",
+            "objective",
+            "expected_artifact",
+            "validation"
+          ],
+          "title": "TaskSpec",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        }
+      },
+      "required": [
+        "plan"
+      ],
+      "title": "PlanPayload",
+      "type": "object"
+    },
+    "task.created": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "objective": {
+          "title": "Objective",
+          "type": "string"
+        },
+        "dependencies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        },
+        "retry_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retry Of"
+        },
+        "revision_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision Of"
+        }
+      },
+      "required": [
+        "task_id",
+        "role",
+        "objective",
+        "dependencies"
+      ],
+      "title": "TaskCreated",
+      "type": "object"
+    },
+    "task.queued": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "title": "TaskIdentity",
+      "type": "object"
+    },
+    "task.started": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "title": "TaskIdentity",
+      "type": "object"
+    },
+    "task.output.delta": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 48000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "text"
+      ],
+      "title": "Delta",
+      "type": "object"
+    },
+    "task.completed": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elapsed Ms"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usage"
+        },
+        "mock": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mock"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "title": "TaskCompleted",
+      "type": "object"
+    },
+    "task.failed": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "error": {
+          "title": "Error",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "error"
+      ],
+      "title": "TaskFailed",
+      "type": "object"
+    },
+    "task.cancelled": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "title": "TaskIdentity",
+      "type": "object"
+    },
+    "task.artifact.created": {
+      "$defs": {
+        "Artifact": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "run_id": {
+              "title": "Run Id",
+              "type": "string"
+            },
+            "producing_task_id": {
+              "title": "Producing Task Id",
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "original_source",
+                "specification",
+                "execution_plan",
+                "analysis",
+                "defect_hypothesis",
+                "patch",
+                "code_revision",
+                "test_suite",
+                "counterexample",
+                "review_finding",
+                "evaluation_result",
+                "benchmark_result",
+                "final_explanation"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "schema_version": {
+              "default": 1,
+              "title": "Schema Version",
+              "type": "integer"
+            },
+            "parents": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Parents",
+              "type": "array"
+            },
+            "created_at": {
+              "title": "Created At",
+              "type": "string"
+            },
+            "content": {
+              "title": "Content",
+              "type": "string"
+            },
+            "summary": {
+              "default": "",
+              "title": "Summary",
+              "type": "string"
+            },
+            "validation_status": {
+              "default": "schema_valid",
+              "enum": [
+                "schema_valid",
+                "browser_reported_pass",
+                "browser_reported_fail",
+                "unverified"
+              ],
+              "title": "Validation Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "run_id",
+            "producing_task_id",
+            "type",
+            "content"
+          ],
+          "title": "Artifact",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/Artifact"
+        }
+      },
+      "required": [
+        "artifact"
+      ],
+      "title": "ArtifactPayload",
+      "type": "object"
+    },
+    "artifact.transferred": {
+      "additionalProperties": false,
+      "properties": {
+        "source_task": {
+          "title": "Source Task",
+          "type": "string"
+        },
+        "destination_task": {
+          "title": "Destination Task",
+          "type": "string"
+        },
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_task",
+        "destination_task",
+        "artifact_id"
+      ],
+      "title": "Transfer",
+      "type": "object"
+    },
+    "revision.created": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "parents": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Parents",
+          "type": "array"
+        }
+      },
+      "required": [
+        "task_id",
+        "artifact_id",
+        "parents"
+      ],
+      "title": "RevisionCreated",
+      "type": "object"
+    },
+    "revision.requested": {
+      "additionalProperties": false,
+      "properties": {
+        "parent_artifact_id": {
+          "title": "Parent Artifact Id",
+          "type": "string"
+        },
+        "evaluation_artifact_id": {
+          "title": "Evaluation Artifact Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parent_artifact_id",
+        "evaluation_artifact_id"
+      ],
+      "title": "RevisionRequested",
+      "type": "object"
+    },
+    "evaluation.requested": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "experiment_id": {
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "cases": {
+          "items": {
+            "type": "object"
+          },
+          "title": "Cases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "task_id",
+        "artifact_id",
+        "source",
+        "experiment_id",
+        "cases"
+      ],
+      "title": "EvaluationRequested",
+      "type": "object"
+    },
+    "evaluation.completed": {
+      "$defs": {
+        "EvaluationCase": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "passed",
+                "failed",
+                "runtime_error",
+                "syntax_error",
+                "timeout",
+                "unsupported_dependency",
+                "unavailable"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "detail": {
+              "default": "",
+              "maxLength": 2000,
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "status"
+          ],
+          "title": "EvaluationCase",
+          "type": "object"
+        },
+        "EvaluationReport": {
+          "additionalProperties": false,
+          "properties": {
+            "artifact_id": {
+              "title": "Artifact Id",
+              "type": "string"
+            },
+            "cases": {
+              "items": {
+                "$ref": "#/$defs/EvaluationCase"
+              },
+              "maxItems": 100,
+              "title": "Cases",
+              "type": "array"
+            },
+            "environment": {
+              "enum": [
+                "isolated_browser",
+                "deterministic_test"
+              ],
+              "title": "Environment",
+              "type": "string"
+            }
+          },
+          "required": [
+            "artifact_id",
+            "cases",
+            "environment"
+          ],
+          "title": "EvaluationReport",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/$defs/EvaluationReport"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "trust": {
+          "title": "Trust",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "artifact_id",
+        "report",
+        "passed",
+        "trust"
+      ],
+      "title": "EvaluationCompleted",
+      "type": "object"
+    },
+    "budget.updated": {
+      "additionalProperties": false,
+      "properties": {
+        "calls": {
+          "title": "Calls",
+          "type": "integer"
+        },
+        "attempts": {
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "limit": {
+          "title": "Limit",
+          "type": "integer"
+        },
+        "mock": {
+          "title": "Mock",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "calls",
+        "attempts",
+        "limit",
+        "mock"
+      ],
+      "title": "Budget",
+      "type": "object"
+    },
+    "run.completed": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        },
+        "final_artifact_id": {
+          "title": "Final Artifact Id",
+          "type": "string"
+        },
+        "calls": {
+          "title": "Calls",
+          "type": "integer"
+        },
+        "attempts": {
+          "title": "Attempts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "outcome",
+        "final_artifact_id",
+        "calls",
+        "attempts"
+      ],
+      "title": "Completed",
+      "type": "object"
+    },
+    "run.failed": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "title": "Error",
+          "type": "string"
+        },
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "error",
+        "outcome"
+      ],
+      "title": "Failed",
+      "type": "object"
+    },
+    "run.cancelled": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "title": "Outcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "title": "Cancelled",
+      "type": "object"
+    }
+  }
+}

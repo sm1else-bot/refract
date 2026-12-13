@@ -64,7 +64,17 @@ class OpenRouter:
             'provider': {'max_price': {'prompt': 0, 'completion': 0}, 'allow_fallbacks': False},
         }
         if self.structured:
-            request['response_format'] = {'type': 'json_schema', 'json_schema': {'name': schema.__name__, 'strict': True, 'schema': schema.model_json_schema()}}
+            def strict_schema(value):
+                if isinstance(value, dict):
+                    result = {key:strict_schema(item) for key,item in value.items() if key != 'default'}
+                    if result.get('type') == 'object':
+                        result['additionalProperties'] = False
+                        result['required'] = list(result.get('properties', {}))
+                    return result
+                if isinstance(value, list):
+                    return [strict_schema(item) for item in value]
+                return value
+            request['response_format'] = {'type': 'json_schema', 'json_schema': {'name': schema.__name__, 'strict': True, 'schema': strict_schema(schema.model_json_schema())}}
         chunks, usage, actual, finished, done = [], None, None, False, False
         try:
             async with self.client.stream('POST', f'{self.settings.openrouter_base_url}/chat/completions', headers={'Authorization': f'Bearer {self.settings.openrouter_api_key}'}, json=request) as response:

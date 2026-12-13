@@ -1,0 +1,2 @@
+# Root discovery file for Railway's native Python builder.
+-r backend/requirements.lock

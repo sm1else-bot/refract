@@ -16,8 +16,9 @@ from .experiments import load_experiments, ROOT
 from .persistence import Ledger, LimitExceeded
 from .inference.mock import MockProvider
 from .inference.provider import OpenRouter
+from .logging_config import configure_logging
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s %(levelname)s %(message)s')
+configure_logging()
 
 
 def create_app(settings: Settings | None = None, provider=None):
@@ -43,9 +44,18 @@ def create_app(settings: Settings | None = None, provider=None):
     @app.middleware('http')
     async def boundaries(request: Request, call_next):
         origin = request.headers.get('origin')
+        allowed_origins = {settings.public_origin}
+        if settings.environment != 'production':
+            allowed_origins.add(str(request.base_url).rstrip('/'))
         # Vite proxies development requests. Production needs no CORS middleware.
-        if request.url.path.startswith('/api/') and origin and origin != settings.public_origin:
+        if request.url.path.startswith('/api/') and origin and origin not in allowed_origins:
             return JSONResponse({'detail':'Origin not allowed'}, status_code=403)
+        if request.url.path.startswith('/api/runs'):
+            peer = hashlib.sha256((request.client.host if request.client else 'unknown').encode()).hexdigest()
+            try:
+                ledger.endpoint(peer)
+            except LimitExceeded as exc:
+                return JSONResponse({'detail':str(exc)}, status_code=429, headers={'Retry-After':'60'})
         if request.method in {'POST','PUT','PATCH'}:
             content_length = request.headers.get('content-length')
             if content_length and (not content_length.isdigit() or int(content_length) > 32768):
@@ -141,6 +151,7 @@ def create_app(settings: Settings | None = None, provider=None):
                     after = event.sequence
                 if run.terminal or await request.is_disconnected():
                     return
+                heartbeat = False
                 async with run.changed:
                     # Recheck under the condition lock to avoid a lost wakeup.
                     if len(run.events) > after:
@@ -148,7 +159,9 @@ def create_app(settings: Settings | None = None, provider=None):
                     try:
                         await asyncio.wait_for(run.changed.wait(), timeout=10)
                     except TimeoutError:
-                        yield ': heartbeat\n\n'
+                        heartbeat = True
+                if heartbeat:
+                    yield ': heartbeat\n\n'
         return StreamingResponse(stream(), media_type='text/event-stream', headers={'Cache-Control':'no-cache', 'X-Accel-Buffering':'no'})
 
     @app.post('/api/runs/{run_id}/cancel')
@@ -176,7 +189,7 @@ def create_app(settings: Settings | None = None, provider=None):
 
     @app.get('/{path:path}')
     async def frontend(path: str):
-        if path == 'api' or path.startswith(('api/','assets/','runtime/')) or '.' in path or not (dist / 'index.html').exists():
+        if path in {'api','docs','redoc'} or path.startswith(('api/','assets/','runtime/')) or '.' in path or not (dist / 'index.html').exists():
             raise HTTPException(404, 'Resource not found')
         return FileResponse(dist / 'index.html')
     return app

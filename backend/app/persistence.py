@@ -23,6 +23,7 @@ class Ledger:
                 CREATE TABLE IF NOT EXISTS admissions (id TEXT PRIMARY KEY, ip TEXT NOT NULL, visitor TEXT NOT NULL, created REAL NOT NULL, active INTEGER NOT NULL);
                 CREATE INDEX IF NOT EXISTS admissions_created ON admissions(created);
                 CREATE TABLE IF NOT EXISTS events (run_id TEXT, sequence INTEGER, body TEXT NOT NULL, PRIMARY KEY(run_id,sequence));
+                CREATE TABLE IF NOT EXISTS endpoint_limits (peer TEXT, minute INTEGER, requests INTEGER NOT NULL, PRIMARY KEY(peer,minute));
             ''')
 
     @contextmanager
@@ -62,6 +63,19 @@ class Ledger:
     def release(self, run_id: str):
         with self.connection() as db:
             db.execute('UPDATE admissions SET active=0 WHERE id=?', (run_id,))
+
+    def endpoint(self, peer: str, allowance: int = 120):
+        """All execution transport requests, including failed admission attempts."""
+        minute = int(time.time() // 60)
+        with self.connection() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.execute('DELETE FROM endpoint_limits WHERE minute<?', (minute-2,))
+            row = db.execute('SELECT requests FROM endpoint_limits WHERE peer=? AND minute=?', (peer, minute)).fetchone()
+            if row and row[0] >= allowance:
+                db.rollback()
+                raise LimitExceeded('Request rate exceeded. Please try again shortly.')
+            db.execute('INSERT INTO endpoint_limits VALUES (?,?,1) ON CONFLICT(peer,minute) DO UPDATE SET requests=requests+1', (peer,minute))
+            db.commit()
 
     def record(self, event):
         with self.connection() as db:

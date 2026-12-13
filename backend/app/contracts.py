@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from typing import Any, Literal
 from uuid import uuid4
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 def uid() -> str:
@@ -42,12 +42,13 @@ class TaskOutput(Strict):
 
 
 class Artifact(Strict):
+    model_config = ConfigDict(extra='forbid', frozen=True)
     id: str = Field(default_factory=uid)
     run_id: str
     producing_task_id: str
     type: ArtifactType
     schema_version: int = 1
-    parents: list[str] = Field(default_factory=list)
+    parents: tuple[str, ...] = ()
     created_at: str = Field(default_factory=now)
     content: str
     summary: str = ''
@@ -61,6 +62,15 @@ class Event(Strict):
     timestamp: str = Field(default_factory=now)
     type: str
     payload: dict[str, Any]
+
+    @model_validator(mode='after')
+    def validate_payload(self):
+        from .event_payloads import PAYLOADS
+        contract = PAYLOADS.get(self.type)
+        if not contract:
+            raise ValueError('Unknown event type')
+        contract.model_validate(self.payload)
+        return self
 
 
 class Case(Strict):

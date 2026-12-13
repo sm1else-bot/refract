@@ -1,6 +1,6 @@
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import model_validator
+from pydantic import model_validator, Field
 
 
 class Settings(BaseSettings):
@@ -11,15 +11,15 @@ class Settings(BaseSettings):
     openrouter_model: str = ''
     openrouter_base_url: str = 'https://openrouter.ai/api/v1'
     database_path: str = 'data/refract.sqlite'
-    max_model_calls_per_run: int = 8
-    max_daily_model_calls: int = 600
-    max_concurrent_model_calls: int = 3
-    max_concurrent_runs: int = 3
-    max_run_duration_seconds: int = 180
-    max_runs_per_hour: int = 3
-    max_retries: int = 1
+    max_model_calls_per_run: int = Field(default=8, gt=0, le=32)
+    max_daily_model_calls: int = Field(default=600, gt=0)
+    max_concurrent_model_calls: int = Field(default=3, gt=0, le=16)
+    max_concurrent_runs: int = Field(default=3, gt=0, le=32)
+    max_run_duration_seconds: int = Field(default=180, gt=0, le=900)
+    max_runs_per_hour: int = Field(default=3, gt=0)
+    max_retries: int = Field(default=1, ge=0, le=2)
     development_verification: bool = True
-    public_origin: str = 'http://localhost:5173'
+    public_origin: str = 'http://127.0.0.1:5173'
     turnstile_secret: str = ''
     turnstile_site_key: str = ''
     frontend_dist: str = str(Path(__file__).resolve().parents[2] / 'frontend' / 'dist')
@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     def production_guard(self):
         if self.llm_provider not in {'mock', 'openrouter'}:
             raise ValueError('Unsupported inference provider')
+        if self.llm_provider == 'openrouter' and (not self.openrouter_model or not self.openrouter_api_key):
+            raise ValueError('OpenRouter requires an explicit model and API key')
         if self.environment == 'production':
             if self.development_verification:
                 raise ValueError('Production forbids development verification')

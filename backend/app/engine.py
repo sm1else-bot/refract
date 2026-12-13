@@ -153,9 +153,16 @@ class Run:
                 source = await self.artifact('input', 'original_source', self.experiment.source, summary='Immutable original source')
                 specification = await self.artifact('input', 'specification', self.experiment.specification)
                 await self.emit('task.completed', task_id='input')
-                plan, planner_id = await self.invoke('planner', 'planner', 'Select specialists and construct a bounded execution graph.', ['input'], {'experiment':self.experiment.model_dump(), 'remaining_calls':self.max_calls-1}, Plan)
+                await self.task_created('planner', 'planner', 'Select specialists and construct a bounded execution graph.', ['input'])
+                for artifact in (source, specification):
+                    await self.emit('artifact.transferred', source_task='input', destination_task='planner', artifact_id=artifact.id)
+                plan, planner_id = await self.invoke('planner', 'planner', 'Select specialists and construct a bounded execution graph.', ['input'], {'experiment':self.experiment.model_dump(), 'remaining_calls':self.max_calls-1}, Plan, precreated=True)
                 await self.emit('plan.proposed', plan=plan.model_dump())
-                validate_plan(plan, self.experiment.allowed_capabilities, self.max_calls-self.attempts)
+                try:
+                    validate_plan(plan, self.experiment.allowed_capabilities, self.max_calls-self.attempts)
+                except ValueError:
+                    await self.emit('task.failed', task_id=planner_id, error='plan_policy_rejected')
+                    raise
                 plan_artifact = await self.artifact(planner_id, 'execution_plan', plan.model_dump_json(), [source.id, specification.id])
                 await self.emit('plan.validated', plan=plan.model_dump())
                 for task in plan.tasks:
@@ -180,7 +187,10 @@ class Run:
                         break
                     task_id = f'revision-{revision+1}'
                     await self.emit('revision.requested', parent_artifact_id=candidate.id, evaluation_artifact_id=evaluation.id)
-                    result, producer = await self.invoke(task_id, 'programmer', 'Repair only the defects identified by the fixed evaluation suite.', [verify_task], {'revision':True, 'artifacts':[source.model_dump(), specification.model_dump(), candidate.model_dump(), evaluation.model_dump()]}, TaskOutput)
+                    await self.task_created(task_id, 'programmer', 'Repair only the defects identified by the fixed evaluation suite.', [verify_task], revision_of=candidate.producing_task_id)
+                    for artifact in (source, specification, candidate, evaluation):
+                        await self.emit('artifact.transferred', source_task=artifact.producing_task_id, destination_task=task_id, artifact_id=artifact.id)
+                    result, producer = await self.invoke(task_id, 'programmer', 'Repair only the defects identified by the fixed evaluation suite.', [verify_task], {'revision':True, 'artifacts':[source.model_dump(), specification.model_dump(), candidate.model_dump(), evaluation.model_dump()]}, TaskOutput, precreated=True)
                     if result.artifact_type != 'code_revision':
                         raise ValueError('Revision did not produce code')
                     candidate = await self.artifact(producer, 'code_revision', result.content, [candidate.id, evaluation.id], result.summary)
@@ -205,4 +215,10 @@ class Run:
     async def cancel(self):
         if self.job and not self.job.done():
             self.job.cancel()
-            await self.job
+            try:
+                await self.job
+            except asyncio.CancelledError:
+                # A Task cancelled before its first timeslice never enters execute().
+                if not self.terminal:
+                    await self.emit('run.cancelled', outcome='cancelled')
+                self.ledger.release(self.id)
