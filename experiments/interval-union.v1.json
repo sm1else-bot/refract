@@ -1,0 +1,29 @@
+{
+  "id": "interval-union",
+  "version": "1.0.0",
+  "category": "debugging",
+  "title": "The disappearing interval",
+  "description": "A scheduling utility passes ordinary examples, then loses coverage when reservations nest. Trace the fault, preserve the caller's data, and repair the union.",
+  "difficulty": "Intermediate",
+  "language": "python",
+  "source": "def merge_intervals(intervals):\n    \"\"\"Return the union of half-open reservation intervals.\"\"\"\n    if not intervals:\n        return []\n\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n\n    for index in range(1, len(intervals)):\n        start, end = intervals[index]\n        previous_end = intervals[index - 1][1]\n\n        if start < previous_end:\n            merged[-1][1] = end\n        else:\n            merged.append(intervals[index])\n\n    return merged\n",
+  "specification": "Implement merge_intervals(intervals). Each interval is a two-element list [start, end] with integer endpoints and start < end. Return sorted, disjoint intervals covering exactly the same union. Merge overlapping AND touching intervals. Preserve the input list and every nested list. Return independent interval lists, including for a single interval. Empty input returns []. Negative endpoints are valid.",
+  "requirements": ["Preserve the complete covered range through nested intervals", "Merge touching boundaries", "Accept unsorted intervals and negative endpoints", "Never mutate or alias the caller's lists"],
+  "expected_behavior": "A canonical, independently allocated interval union with no lost coverage.",
+  "public_examples": [{"id":"nested","label":"Nested coverage","args":[[[1,10],[2,3],[4,8]]],"expected":[[1,10]]},{"id":"touching","label":"Touching boundaries","args":[[[1,3],[3,5]]],"expected":[[1,5]]}],
+  "evaluation_cases": [
+    {"id":"empty","label":"Empty input","args":[[]],"expected":[]},
+    {"id":"single","label":"Independent single interval","args":[[[2,4]]],"expected":[[2,4]]},
+    {"id":"nested","label":"Nested coverage","args":[[[1,10],[2,3],[4,8]]],"expected":[[1,10]]},
+    {"id":"touching","label":"Touching boundaries","args":[[[1,3],[3,5]]],"expected":[[1,5]]},
+    {"id":"unsorted","label":"Unsorted reservations","args":[[[8,10],[1,4],[3,9]]],"expected":[[1,10]]},
+    {"id":"negative","label":"Negative endpoints","args":[[[-8,-3],[-4,1],[5,7]]],"expected":[[-8,1],[5,7]]},
+    {"id":"disjoint","label":"Separated intervals","args":[[[1,2],[5,6],[9,11]]],"expected":[[1,2],[5,6],[9,11]]},
+    {"id":"duplicates","label":"Duplicate intervals","args":[[[1,5],[1,5],[2,3]]],"expected":[[1,5]]}
+  ],
+  "entrypoint": "merge_intervals",
+  "execution_limits": {"timeout_ms": 5000, "max_output_chars": 10000},
+  "allowed_capabilities": ["architect","debugger","reviewer","programmer","adversary","test_engineer","documentarian"],
+  "max_inference_budget": 8,
+  "expected_artifact_types": ["defect_hypothesis","review_finding","code_revision","evaluation_result","final_explanation"]
+}

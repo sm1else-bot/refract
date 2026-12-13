@@ -1,0 +1,185 @@
+import asyncio
+import hashlib
+import json
+import logging
+import secrets
+from contextlib import asynccontextmanager
+from pathlib import Path
+import httpx
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from .config import Settings
+from .contracts import RunRequest, EvaluationReport
+from .engine import Run
+from .experiments import load_experiments, ROOT
+from .persistence import Ledger, LimitExceeded
+from .inference.mock import MockProvider
+from .inference.provider import OpenRouter
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s %(name)s %(levelname)s %(message)s')
+
+
+def create_app(settings: Settings | None = None, provider=None):
+    settings = settings or Settings()
+    ledger = Ledger(settings.database_path)
+    experiments = load_experiments()
+    inference = provider or (MockProvider(delay=.4) if settings.llm_provider == 'mock' else OpenRouter(settings))
+    runs: dict[str, Run] = {}
+    slots = asyncio.Semaphore(settings.max_concurrent_model_calls)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        if isinstance(inference, OpenRouter):
+            await inference.eligible()
+        yield
+        await asyncio.gather(*(r.cancel() for r in runs.values()))
+        if isinstance(inference, OpenRouter):
+            await inference.close()
+
+    app = FastAPI(title='REFRACT Laboratory', lifespan=lifespan, docs_url=None if settings.environment == 'production' else '/docs', redoc_url=None, openapi_url=None if settings.environment == 'production' else '/openapi.json')
+    app.state.runs, app.state.ledger = runs, ledger
+
+    @app.middleware('http')
+    async def boundaries(request: Request, call_next):
+        origin = request.headers.get('origin')
+        # Vite proxies development requests. Production needs no CORS middleware.
+        if request.url.path.startswith('/api/') and origin and origin != settings.public_origin:
+            return JSONResponse({'detail':'Origin not allowed'}, status_code=403)
+        if request.method in {'POST','PUT','PATCH'}:
+            content_length = request.headers.get('content-length')
+            if content_length and (not content_length.isdigit() or int(content_length) > 32768):
+                return JSONResponse({'detail':'Request body too large'}, status_code=413)
+            body = bytearray()
+            async for chunk in request.stream():
+                body.extend(chunk)
+                if len(body) > 32768:
+                    return JSONResponse({'detail':'Request body too large'}, status_code=413)
+            request._body = bytes(body)
+        response = await call_next(request)
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+        response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self' blob:; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+        if request.url.path.startswith('/api/'):
+            response.headers['Cache-Control'] = 'no-store'
+        return response
+
+    def owned(run_id, request):
+        run = runs.get(run_id)
+        if not run or not secrets.compare_digest(run.owner, request.cookies.get('refract_session','')):
+            raise HTTPException(404, 'Run not found')
+        return run
+
+    @app.get('/api/health')
+    async def health():
+        return {'status':'ok'}
+
+    @app.get('/api/config')
+    async def config():
+        return {'mode':'development_fixture' if inference.is_mock else 'live', 'turnstile_site_key':settings.turnstile_site_key, 'evaluation_enabled':False}
+
+    @app.get('/api/experiments')
+    async def list_experiments():
+        return [e.model_dump() for e in experiments.values()]
+
+    @app.get('/api/recordings/flagship')
+    async def recording():
+        path = ROOT / 'fixtures' / 'flagship.events.json'
+        if not path.exists():
+            raise HTTPException(404, 'No captured execution available')
+        return json.loads(path.read_text(encoding='utf-8'))
+
+    @app.post('/api/runs', status_code=201)
+    async def start_run(body: RunRequest, request: Request):
+        experiment = experiments.get(body.experiment_id)
+        if not experiment:
+            raise HTTPException(404, 'Unknown experiment')
+        if not (settings.environment != 'production' and settings.development_verification):
+            async with httpx.AsyncClient(timeout=10) as client:
+                try:
+                    result = await client.post('https://challenges.cloudflare.com/turnstile/v0/siteverify', data={'secret':settings.turnstile_secret, 'response':body.turnstile_token})
+                    result.raise_for_status()
+                    verification = result.json()
+                except (httpx.HTTPError, ValueError):
+                    raise HTTPException(503, 'Verification service unavailable')
+                from urllib.parse import urlparse
+                if not verification.get('success') or verification.get('hostname') != urlparse(settings.public_origin).hostname or verification.get('action') != 'run':
+                    raise HTTPException(403, 'Verification required')
+        owner = request.cookies.get('refract_session') or secrets.token_urlsafe(32)
+        # Request.client is the direct peer. Forwarded headers are not read here.
+        ip = hashlib.sha256((request.client.host if request.client else 'unknown').encode()).hexdigest()
+        run = Run(experiment, owner, ledger, settings, inference, slots)
+        try:
+            ledger.admit(run.id, ip, hashlib.sha256(owner.encode()).hexdigest(), settings.max_runs_per_hour, settings.max_concurrent_runs, settings.max_run_duration_seconds)
+        except LimitExceeded as exc:
+            raise HTTPException(429, str(exc))
+        for key in list(runs):
+            if len(runs) < 100:
+                break
+            if runs[key].terminal:
+                del runs[key]
+        runs[run.id] = run
+        run.job = asyncio.create_task(run.execute())
+        response = JSONResponse({'run_id':run.id}, status_code=201)
+        response.set_cookie('refract_session', owner, httponly=True, secure=settings.environment == 'production', samesite='strict', max_age=3600)
+        return response
+
+    @app.get('/api/runs/{run_id}/events')
+    async def events(run_id: str, request: Request):
+        run = owned(run_id, request)
+        try:
+            after = max(0, int(request.headers.get('last-event-id','0')))
+        except ValueError:
+            raise HTTPException(400, 'Invalid event cursor')
+
+        async def stream():
+            nonlocal after
+            while True:
+                for event in run.events[after:]:
+                    yield f'id: {event.sequence}\ndata: {event.model_dump_json()}\n\n'
+                    after = event.sequence
+                if run.terminal or await request.is_disconnected():
+                    return
+                async with run.changed:
+                    # Recheck under the condition lock to avoid a lost wakeup.
+                    if len(run.events) > after:
+                        continue
+                    try:
+                        await asyncio.wait_for(run.changed.wait(), timeout=10)
+                    except TimeoutError:
+                        yield ': heartbeat\n\n'
+        return StreamingResponse(stream(), media_type='text/event-stream', headers={'Cache-Control':'no-cache', 'X-Accel-Buffering':'no'})
+
+    @app.post('/api/runs/{run_id}/cancel')
+    async def cancel(run_id: str, request: Request):
+        await owned(run_id, request).cancel()
+        return {'status':'cancelled'}
+
+    @app.post('/api/runs/{run_id}/evaluation')
+    async def evaluation(run_id: str, body: EvaluationReport, request: Request):
+        run = owned(run_id, request)
+        try:
+            run.submit_evaluation(body)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc))
+        return {'status':'accepted'}
+
+    # Exact API miss handler precedes SPA fallback, including /api itself.
+    @app.api_route('/api/{path:path}', methods=['GET','POST','PUT','DELETE','PATCH','OPTIONS'])
+    async def missing_api(path: str):
+        raise HTTPException(404, 'API route not found')
+
+    dist = Path(settings.frontend_dist)
+    if (dist / 'assets').is_dir():
+        app.mount('/assets', StaticFiles(directory=dist / 'assets'), name='assets')
+
+    @app.get('/{path:path}')
+    async def frontend(path: str):
+        if path == 'api' or path.startswith(('api/','assets/','runtime/')) or '.' in path or not (dist / 'index.html').exists():
+            raise HTTPException(404, 'Resource not found')
+        return FileResponse(dist / 'index.html')
+    return app
+
+
+app = create_app()

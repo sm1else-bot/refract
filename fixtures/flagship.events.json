@@ -1,0 +1,1852 @@
+{
+  "schema_version": 1,
+  "kind": "deterministic_fixture",
+  "title": "Adaptive revision \u00b7 engine fixture",
+  "description": "Captured from the real orchestration engine using mock inference and test-double evaluation receipts. Not a recorded LLM execution or computational verification.",
+  "events": [
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 1,
+      "timestamp": "2026-12-13T04:06:00.779087+00:00",
+      "type": "run.created",
+      "payload": {
+        "experiment": {
+          "id": "interval-union",
+          "version": "1.0.0",
+          "category": "debugging",
+          "title": "The disappearing interval",
+          "description": "A scheduling utility passes ordinary examples, then loses coverage when reservations nest. Trace the fault, preserve the caller's data, and repair the union.",
+          "difficulty": "Intermediate",
+          "language": "python",
+          "source": "def merge_intervals(intervals):\n    \"\"\"Return the union of half-open reservation intervals.\"\"\"\n    if not intervals:\n        return []\n\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n\n    for index in range(1, len(intervals)):\n        start, end = intervals[index]\n        previous_end = intervals[index - 1][1]\n\n        if start < previous_end:\n            merged[-1][1] = end\n        else:\n            merged.append(intervals[index])\n\n    return merged\n",
+          "specification": "Implement merge_intervals(intervals). Each interval is a two-element list [start, end] with integer endpoints and start < end. Return sorted, disjoint intervals covering exactly the same union. Merge overlapping AND touching intervals. Preserve the input list and every nested list. Return independent interval lists, including for a single interval. Empty input returns []. Negative endpoints are valid.",
+          "requirements": [
+            "Preserve the complete covered range through nested intervals",
+            "Merge touching boundaries",
+            "Accept unsorted intervals and negative endpoints",
+            "Never mutate or alias the caller's lists"
+          ],
+          "expected_behavior": "A canonical, independently allocated interval union with no lost coverage.",
+          "public_examples": [
+            {
+              "id": "nested",
+              "label": "Nested coverage",
+              "args": [
+                [
+                  [
+                    1,
+                    10
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    8
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  10
+                ]
+              ]
+            },
+            {
+              "id": "touching",
+              "label": "Touching boundaries",
+              "args": [
+                [
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  5
+                ]
+              ]
+            }
+          ],
+          "evaluation_cases": [
+            {
+              "id": "empty",
+              "label": "Empty input",
+              "args": [
+                []
+              ],
+              "expected": []
+            },
+            {
+              "id": "single",
+              "label": "Independent single interval",
+              "args": [
+                [
+                  [
+                    2,
+                    4
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  2,
+                  4
+                ]
+              ]
+            },
+            {
+              "id": "nested",
+              "label": "Nested coverage",
+              "args": [
+                [
+                  [
+                    1,
+                    10
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    8
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  10
+                ]
+              ]
+            },
+            {
+              "id": "touching",
+              "label": "Touching boundaries",
+              "args": [
+                [
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  5
+                ]
+              ]
+            },
+            {
+              "id": "unsorted",
+              "label": "Unsorted reservations",
+              "args": [
+                [
+                  [
+                    8,
+                    10
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    3,
+                    9
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  10
+                ]
+              ]
+            },
+            {
+              "id": "negative",
+              "label": "Negative endpoints",
+              "args": [
+                [
+                  [
+                    -8,
+                    -3
+                  ],
+                  [
+                    -4,
+                    1
+                  ],
+                  [
+                    5,
+                    7
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  -8,
+                  1
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            },
+            {
+              "id": "disjoint",
+              "label": "Separated intervals",
+              "args": [
+                [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    5,
+                    6
+                  ],
+                  [
+                    9,
+                    11
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  9,
+                  11
+                ]
+              ]
+            },
+            {
+              "id": "duplicates",
+              "label": "Duplicate intervals",
+              "args": [
+                [
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ]
+              ],
+              "expected": [
+                [
+                  1,
+                  5
+                ]
+              ]
+            }
+          ],
+          "entrypoint": "merge_intervals",
+          "execution_limits": {
+            "timeout_ms": 5000,
+            "max_output_chars": 10000
+          },
+          "allowed_capabilities": [
+            "architect",
+            "debugger",
+            "reviewer",
+            "programmer",
+            "adversary",
+            "test_engineer",
+            "documentarian"
+          ],
+          "max_inference_budget": 8,
+          "expected_artifact_types": [
+            "defect_hypothesis",
+            "review_finding",
+            "code_revision",
+            "evaluation_result",
+            "final_explanation"
+          ]
+        },
+        "mock": true,
+        "policy_version": "adaptive-v1",
+        "prompt_version": "contracts-v1",
+        "inference_budget": 8
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 2,
+      "timestamp": "2026-12-13T04:06:00.783089+00:00",
+      "type": "run.started",
+      "payload": {}
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 3,
+      "timestamp": "2026-12-13T04:06:00.787016+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "input",
+        "role": "experiment",
+        "objective": "Original source and acceptance criteria",
+        "dependencies": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 4,
+      "timestamp": "2026-12-13T04:06:00.790391+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "c61be6adc16340f3a24f3ddfcafb99ba",
+          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "producing_task_id": "input",
+          "type": "original_source",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T04:06:00.790355+00:00",
+          "content": "def merge_intervals(intervals):\n    \"\"\"Return the union of half-open reservation intervals.\"\"\"\n    if not intervals:\n        return []\n\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n\n    for index in range(1, len(intervals)):\n        start, end = intervals[index]\n        previous_end = intervals[index - 1][1]\n\n        if start < previous_end:\n            merged[-1][1] = end\n        else:\n            merged.append(intervals[index])\n\n    return merged\n",
+          "summary": "Immutable original source",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 5,
+      "timestamp": "2026-12-13T04:06:00.794323+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "8ebf52ed894148568c14930e390f6e84",
+          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "producing_task_id": "input",
+          "type": "specification",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T04:06:00.794296+00:00",
+          "content": "Implement merge_intervals(intervals). Each interval is a two-element list [start, end] with integer endpoints and start < end. Return sorted, disjoint intervals covering exactly the same union. Merge overlapping AND touching intervals. Preserve the input list and every nested list. Return independent interval lists, including for a single interval. Empty input returns []. Negative endpoints are valid.",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 6,
+      "timestamp": "2026-12-13T04:06:00.797858+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "input"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 7,
+      "timestamp": "2026-12-13T04:06:00.801524+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "planner",
+        "role": "planner",
+        "objective": "Select specialists and construct a bounded execution graph.",
+        "dependencies": [
+          "input"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 8,
+      "timestamp": "2026-12-13T04:06:00.805127+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 9,
+      "timestamp": "2026-12-13T04:06:00.808658+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 0,
+        "attempts": 1,
+        "limit": 8,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 10,
+      "timestamp": "2026-12-13T04:06:00.812223+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 11,
+      "timestamp": "2026-12-13T04:06:01.139594+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "{\"tasks\": [{\"id\": \"diagnose\", \"role\": \"debugger\", \"objective\": \"Trace lost coverage through nested intervals.\", \"depende"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 12,
+      "timestamp": "2026-12-13T04:06:01.149725+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "ncies\": [], \"expected_artifact\": \"defect_hypothesis\", \"validation\": \"Identify a concrete failing input.\"}, {\"id\": \"review\", \"role\": \"reviewer\", \"objective\": \"Independently audit boundaries and input ownership.\", \"dependencies\": [], \"expected_artifact\": \"review_finding\", \"validation\": \"Check all functional requirements.\"}, {\"id\": \"implement\", \"role\": \"programmer\", \"objective\": \"Reconcile the findings into a targeted correction.\", \"dependencies\": [\"diagnose\", \"review\"], \"expected_artifact\": \"code_revision\", \"validation\": \"Run the predefined browser evaluation suite.\"}], \"completion_criteria\": \"E"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 13,
+      "timestamp": "2026-12-13T04:06:01.156667+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "valuate the final candidate against all predefined acceptance cases.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 14,
+      "timestamp": "2026-12-13T04:06:01.163562+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "planner",
+        "elapsed_ms": 355,
+        "model": "deterministic/mock-v1",
+        "usage": null,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 15,
+      "timestamp": "2026-12-13T04:06:01.201692+00:00",
+      "type": "plan.proposed",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "diagnose",
+              "role": "debugger",
+              "objective": "Trace lost coverage through nested intervals.",
+              "dependencies": [],
+              "expected_artifact": "defect_hypothesis",
+              "validation": "Identify a concrete failing input."
+            },
+            {
+              "id": "review",
+              "role": "reviewer",
+              "objective": "Independently audit boundaries and input ownership.",
+              "dependencies": [],
+              "expected_artifact": "review_finding",
+              "validation": "Check all functional requirements."
+            },
+            {
+              "id": "implement",
+              "role": "programmer",
+              "objective": "Reconcile the findings into a targeted correction.",
+              "dependencies": [
+                "diagnose",
+                "review"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "Run the predefined browser evaluation suite."
+            }
+          ],
+          "completion_criteria": "Evaluate the final candidate against all predefined acceptance cases."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 16,
+      "timestamp": "2026-12-13T04:06:01.219355+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "c02cf2d4d8a0468498a003e1f69ff0f9",
+          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "producing_task_id": "planner",
+          "type": "execution_plan",
+          "schema_version": 1,
+          "parents": [
+            "c61be6adc16340f3a24f3ddfcafb99ba",
+            "8ebf52ed894148568c14930e390f6e84"
+          ],
+          "created_at": "2026-12-13T04:06:01.219319+00:00",
+          "content": "{\"tasks\":[{\"id\":\"diagnose\",\"role\":\"debugger\",\"objective\":\"Trace lost coverage through nested intervals.\",\"dependencies\":[],\"expected_artifact\":\"defect_hypothesis\",\"validation\":\"Identify a concrete failing input.\"},{\"id\":\"review\",\"role\":\"reviewer\",\"objective\":\"Independently audit boundaries and input ownership.\",\"dependencies\":[],\"expected_artifact\":\"review_finding\",\"validation\":\"Check all functional requirements.\"},{\"id\":\"implement\",\"role\":\"programmer\",\"objective\":\"Reconcile the findings into a targeted correction.\",\"dependencies\":[\"diagnose\",\"review\"],\"expected_artifact\":\"code_revision\",\"validation\":\"Run the predefined browser evaluation suite.\"}],\"completion_criteria\":\"Evaluate the final candidate against all predefined acceptance cases.\"}",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 17,
+      "timestamp": "2026-12-13T04:06:01.231898+00:00",
+      "type": "plan.validated",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "diagnose",
+              "role": "debugger",
+              "objective": "Trace lost coverage through nested intervals.",
+              "dependencies": [],
+              "expected_artifact": "defect_hypothesis",
+              "validation": "Identify a concrete failing input."
+            },
+            {
+              "id": "review",
+              "role": "reviewer",
+              "objective": "Independently audit boundaries and input ownership.",
+              "dependencies": [],
+              "expected_artifact": "review_finding",
+              "validation": "Check all functional requirements."
+            },
+            {
+              "id": "implement",
+              "role": "programmer",
+              "objective": "Reconcile the findings into a targeted correction.",
+              "dependencies": [
+                "diagnose",
+                "review"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "Run the predefined browser evaluation suite."
+            }
+          ],
+          "completion_criteria": "Evaluate the final candidate against all predefined acceptance cases."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 18,
+      "timestamp": "2026-12-13T04:06:01.237500+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "diagnose",
+        "role": "debugger",
+        "objective": "Trace lost coverage through nested intervals.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 19,
+      "timestamp": "2026-12-13T04:06:01.240530+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "review",
+        "role": "reviewer",
+        "objective": "Independently audit boundaries and input ownership.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 20,
+      "timestamp": "2026-12-13T04:06:01.243225+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "implement",
+        "role": "programmer",
+        "objective": "Reconcile the findings into a targeted correction.",
+        "dependencies": [
+          "diagnose",
+          "review"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 21,
+      "timestamp": "2026-12-13T04:06:01.245975+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "diagnose",
+        "artifact_id": "c61be6adc16340f3a24f3ddfcafb99ba"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 22,
+      "timestamp": "2026-12-13T04:06:01.249169+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "diagnose",
+        "artifact_id": "8ebf52ed894148568c14930e390f6e84"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 23,
+      "timestamp": "2026-12-13T04:06:01.251882+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "diagnose",
+        "artifact_id": "c02cf2d4d8a0468498a003e1f69ff0f9"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 24,
+      "timestamp": "2026-12-13T04:06:01.255797+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "diagnose"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 25,
+      "timestamp": "2026-12-13T04:06:01.260814+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 0,
+        "attempts": 2,
+        "limit": 8,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 26,
+      "timestamp": "2026-12-13T04:06:01.264701+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "diagnose"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 27,
+      "timestamp": "2026-12-13T04:06:01.268238+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "review",
+        "artifact_id": "c61be6adc16340f3a24f3ddfcafb99ba"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 28,
+      "timestamp": "2026-12-13T04:06:01.273253+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "review",
+        "artifact_id": "8ebf52ed894148568c14930e390f6e84"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 29,
+      "timestamp": "2026-12-13T04:06:01.276529+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "review",
+        "artifact_id": "c02cf2d4d8a0468498a003e1f69ff0f9"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 30,
+      "timestamp": "2026-12-13T04:06:01.285607+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "review"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 31,
+      "timestamp": "2026-12-13T04:06:01.289036+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 0,
+        "attempts": 3,
+        "limit": 8,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 32,
+      "timestamp": "2026-12-13T04:06:01.292409+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "review"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 33,
+      "timestamp": "2026-12-13T04:06:01.574727+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "diagnose",
+        "text": "{\"artifact_type\": \"defect_hypothesis\", \"summary\": \"The current interval is compared with its neighbor, not the accumulat"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 34,
+      "timestamp": "2026-12-13T04:06:01.580428+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "diagnose",
+        "text": "ed union.\", \"content\": \"With [[1,10],[2,3],[4,8]], assigning end=3 shrinks the union. Track the accumulated right boundary and use max(end).\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 35,
+      "timestamp": "2026-12-13T04:06:01.584188+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "diagnose",
+        "elapsed_ms": 323,
+        "model": "deterministic/mock-v1",
+        "usage": null,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 36,
+      "timestamp": "2026-12-13T04:06:01.588407+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "5319fde7ad294221971c5a796c2fee4a",
+          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "producing_task_id": "diagnose",
+          "type": "defect_hypothesis",
+          "schema_version": 1,
+          "parents": [
+            "c61be6adc16340f3a24f3ddfcafb99ba",
+            "8ebf52ed894148568c14930e390f6e84",
+            "c02cf2d4d8a0468498a003e1f69ff0f9"
+          ],
+          "created_at": "2026-12-13T04:06:01.588374+00:00",
+          "content": "With [[1,10],[2,3],[4,8]], assigning end=3 shrinks the union. Track the accumulated right boundary and use max(end).",
+          "summary": "The current interval is compared with its neighbor, not the accumulated union.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 37,
+      "timestamp": "2026-12-13T04:06:01.604789+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "review",
+        "text": "{\"artifact_type\": \"review_finding\", \"summary\": \"Boundary and ownership requirements need independent checks.\", \"content\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 38,
+      "timestamp": "2026-12-13T04:06:01.608649+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "review",
+        "text": ": \"The strict < comparison separates touching intervals. In-place sort and sharing intervals[0] violate input immutability and independent ownership. Every returned pair must be newly allocated.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 39,
+      "timestamp": "2026-12-13T04:06:01.612232+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "review",
+        "elapsed_ms": 323,
+        "model": "deterministic/mock-v1",
+        "usage": null,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 40,
+      "timestamp": "2026-12-13T04:06:01.616787+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "60a86f684b76437185704ecb81ddab9d",
+          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "producing_task_id": "review",
+          "type": "review_finding",
+          "schema_version": 1,
+          "parents": [
+            "c61be6adc16340f3a24f3ddfcafb99ba",
+            "8ebf52ed894148568c14930e390f6e84",
+            "c02cf2d4d8a0468498a003e1f69ff0f9"
+          ],
+          "created_at": "2026-12-13T04:06:01.616754+00:00",
+          "content": "The strict < comparison separates touching intervals. In-place sort and sharing intervals[0] violate input immutability and independent ownership. Every returned pair must be newly allocated.",
+          "summary": "Boundary and ownership requirements need independent checks.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 41,
+      "timestamp": "2026-12-13T04:06:01.623757+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "implement",
+        "artifact_id": "c61be6adc16340f3a24f3ddfcafb99ba"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 42,
+      "timestamp": "2026-12-13T04:06:01.627342+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "implement",
+        "artifact_id": "8ebf52ed894148568c14930e390f6e84"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 43,
+      "timestamp": "2026-12-13T04:06:01.630762+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "implement",
+        "artifact_id": "c02cf2d4d8a0468498a003e1f69ff0f9"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 44,
+      "timestamp": "2026-12-13T04:06:01.636581+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "diagnose",
+        "destination_task": "implement",
+        "artifact_id": "5319fde7ad294221971c5a796c2fee4a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 45,
+      "timestamp": "2026-12-13T04:06:01.640038+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "review",
+        "destination_task": "implement",
+        "artifact_id": "60a86f684b76437185704ecb81ddab9d"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 46,
+      "timestamp": "2026-12-13T04:06:01.644051+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "implement"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 47,
+      "timestamp": "2026-12-13T04:06:01.647469+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 0,
+        "attempts": 4,
+        "limit": 8,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 48,
+      "timestamp": "2026-12-13T04:06:01.651099+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "implement"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 49,
+      "timestamp": "2026-12-13T04:06:01.962567+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "implement",
+        "text": "{\"artifact_type\": \"code_revision\", \"summary\": \"Repair nested coverage and touching boundaries; submit for verification.\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 50,
+      "timestamp": "2026-12-13T04:06:01.966716+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "implement",
+        "text": ", \"content\": \"def merge_intervals(intervals):\\n    \\\"\\\"\\\"Merge overlapping and touching reservations.\\\"\\\"\\\"\\n    if not intervals:\\n        return []\\n    intervals.sort(key=lambda pair: pair[0])\\n    merged = [intervals[0]]\\n    for start, end in intervals[1:]:\\n        if start <= merged[-1][1]:\\n            merged[-1][1] = max(merged[-1][1], end)\\n        else:\\n            merged.append([start, end])\\n    return merged\\n\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 51,
+      "timestamp": "2026-12-13T04:06:01.970512+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "implement",
+        "elapsed_ms": 323,
+        "model": "deterministic/mock-v1",
+        "usage": null,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 52,
+      "timestamp": "2026-12-13T04:06:01.973797+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "064d0a302d7a4e2f88681b0846353efb",
+          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "producing_task_id": "implement",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "c61be6adc16340f3a24f3ddfcafb99ba",
+            "8ebf52ed894148568c14930e390f6e84",
+            "c02cf2d4d8a0468498a003e1f69ff0f9",
+            "5319fde7ad294221971c5a796c2fee4a",
+            "60a86f684b76437185704ecb81ddab9d"
+          ],
+          "created_at": "2026-12-13T04:06:01.973766+00:00",
+          "content": "def merge_intervals(intervals):\n    \"\"\"Merge overlapping and touching reservations.\"\"\"\n    if not intervals:\n        return []\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+          "summary": "Repair nested coverage and touching boundaries; submit for verification.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 53,
+      "timestamp": "2026-12-13T04:06:01.984771+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "064d0a302d7a4e2f88681b0846353efb",
+        "task_id": "implement",
+        "parents": [
+          "c61be6adc16340f3a24f3ddfcafb99ba",
+          "8ebf52ed894148568c14930e390f6e84",
+          "c02cf2d4d8a0468498a003e1f69ff0f9",
+          "5319fde7ad294221971c5a796c2fee4a",
+          "60a86f684b76437185704ecb81ddab9d"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 54,
+      "timestamp": "2026-12-13T04:06:01.989691+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "verify-1",
+        "role": "verification",
+        "objective": "Evaluate the candidate against fixed acceptance criteria.",
+        "dependencies": [
+          "implement"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 55,
+      "timestamp": "2026-12-13T04:06:01.994565+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "verify-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 56,
+      "timestamp": "2026-12-13T04:06:02.000405+00:00",
+      "type": "evaluation.requested",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "064d0a302d7a4e2f88681b0846353efb",
+        "source": "def merge_intervals(intervals):\n    \"\"\"Merge overlapping and touching reservations.\"\"\"\n    if not intervals:\n        return []\n    intervals.sort(key=lambda pair: pair[0])\n    merged = [intervals[0]]\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+        "experiment_id": "interval-union",
+        "cases": [
+          {
+            "id": "empty",
+            "label": "Empty input",
+            "args": [
+              []
+            ],
+            "expected": []
+          },
+          {
+            "id": "single",
+            "label": "Independent single interval",
+            "args": [
+              [
+                [
+                  2,
+                  4
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                2,
+                4
+              ]
+            ]
+          },
+          {
+            "id": "nested",
+            "label": "Nested coverage",
+            "args": [
+              [
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  8
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                10
+              ]
+            ]
+          },
+          {
+            "id": "touching",
+            "label": "Touching boundaries",
+            "args": [
+              [
+                [
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  5
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                5
+              ]
+            ]
+          },
+          {
+            "id": "unsorted",
+            "label": "Unsorted reservations",
+            "args": [
+              [
+                [
+                  8,
+                  10
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  3,
+                  9
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                10
+              ]
+            ]
+          },
+          {
+            "id": "negative",
+            "label": "Negative endpoints",
+            "args": [
+              [
+                [
+                  -8,
+                  -3
+                ],
+                [
+                  -4,
+                  1
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                -8,
+                1
+              ],
+              [
+                5,
+                7
+              ]
+            ]
+          },
+          {
+            "id": "disjoint",
+            "label": "Separated intervals",
+            "args": [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  9,
+                  11
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                2
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                9,
+                11
+              ]
+            ]
+          },
+          {
+            "id": "duplicates",
+            "label": "Duplicate intervals",
+            "args": [
+              [
+                [
+                  1,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 57,
+      "timestamp": "2026-12-13T04:06:02.416368+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "94275cb6b21b45059e5630ddd09b163d",
+          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "producing_task_id": "verify-1",
+          "type": "evaluation_result",
+          "schema_version": 1,
+          "parents": [
+            "064d0a302d7a4e2f88681b0846353efb"
+          ],
+          "created_at": "2026-12-13T04:06:02.416329+00:00",
+          "content": "{\"artifact_id\":\"064d0a302d7a4e2f88681b0846353efb\",\"cases\":[{\"id\":\"empty\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"single\",\"status\":\"failed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"nested\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"touching\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"unsorted\",\"status\":\"failed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"negative\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"disjoint\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"duplicates\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"}],\"environment\":\"deterministic_test\"}",
+          "summary": "Deterministic test receipt; not computational evidence.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 58,
+      "timestamp": "2026-12-13T04:06:02.423466+00:00",
+      "type": "evaluation.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "064d0a302d7a4e2f88681b0846353efb",
+        "report": {
+          "artifact_id": "064d0a302d7a4e2f88681b0846353efb",
+          "cases": [
+            {
+              "id": "empty",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "single",
+              "status": "failed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "nested",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "touching",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "unsorted",
+              "status": "failed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "negative",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "disjoint",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "duplicates",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            }
+          ],
+          "environment": "deterministic_test"
+        },
+        "passed": false,
+        "trust": "test_fixture"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 59,
+      "timestamp": "2026-12-13T04:06:02.429652+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "model": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 60,
+      "timestamp": "2026-12-13T04:06:02.434545+00:00",
+      "type": "revision.requested",
+      "payload": {
+        "parent_artifact_id": "064d0a302d7a4e2f88681b0846353efb",
+        "evaluation_artifact_id": "94275cb6b21b45059e5630ddd09b163d"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 61,
+      "timestamp": "2026-12-13T04:06:02.438536+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "revision-1",
+        "role": "programmer",
+        "objective": "Repair only the defects identified by the fixed evaluation suite.",
+        "dependencies": [
+          "verify-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 62,
+      "timestamp": "2026-12-13T04:06:02.442382+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "revision-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 63,
+      "timestamp": "2026-12-13T04:06:02.446444+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 0,
+        "attempts": 5,
+        "limit": 8,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 64,
+      "timestamp": "2026-12-13T04:06:02.450270+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "revision-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 65,
+      "timestamp": "2026-12-13T04:06:02.755743+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "revision-1",
+        "text": "{\"artifact_type\": \"code_revision\", \"summary\": \"Allocate independent intervals and preserve the full union.\", \"content\": "
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 66,
+      "timestamp": "2026-12-13T04:06:02.771135+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "revision-1",
+        "text": "\"def merge_intervals(intervals):\\n    \\\"\\\"\\\"Return an independent union without mutating the input.\\\"\\\"\\\"\\n    merged = []\\n    for start, end in sorted(intervals, key=lambda pair: pair[0]):\\n        if merged and start <= merged[-1][1]:\\n            merged[-1][1] = max(merged[-1][1], end)\\n        else:\\n            merged.append([start, end])\\n    return merged\\n\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 67,
+      "timestamp": "2026-12-13T04:06:02.776218+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "revision-1",
+        "elapsed_ms": 330,
+        "model": "deterministic/mock-v1",
+        "usage": null,
+        "mock": true
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 68,
+      "timestamp": "2026-12-13T04:06:02.784271+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "0e9165d6346a4d08afb280c1f85769ed",
+          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "producing_task_id": "revision-1",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "064d0a302d7a4e2f88681b0846353efb",
+            "94275cb6b21b45059e5630ddd09b163d"
+          ],
+          "created_at": "2026-12-13T04:06:02.784237+00:00",
+          "content": "def merge_intervals(intervals):\n    \"\"\"Return an independent union without mutating the input.\"\"\"\n    merged = []\n    for start, end in sorted(intervals, key=lambda pair: pair[0]):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+          "summary": "Allocate independent intervals and preserve the full union.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 69,
+      "timestamp": "2026-12-13T04:06:02.788480+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+        "task_id": "revision-1",
+        "parents": [
+          "064d0a302d7a4e2f88681b0846353efb",
+          "94275cb6b21b45059e5630ddd09b163d"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 70,
+      "timestamp": "2026-12-13T04:06:02.792516+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "verify-2",
+        "role": "verification",
+        "objective": "Evaluate the candidate against fixed acceptance criteria.",
+        "dependencies": [
+          "revision-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 71,
+      "timestamp": "2026-12-13T04:06:02.796917+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "verify-2"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 72,
+      "timestamp": "2026-12-13T04:06:02.806833+00:00",
+      "type": "evaluation.requested",
+      "payload": {
+        "task_id": "verify-2",
+        "artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+        "source": "def merge_intervals(intervals):\n    \"\"\"Return an independent union without mutating the input.\"\"\"\n    merged = []\n    for start, end in sorted(intervals, key=lambda pair: pair[0]):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+        "experiment_id": "interval-union",
+        "cases": [
+          {
+            "id": "empty",
+            "label": "Empty input",
+            "args": [
+              []
+            ],
+            "expected": []
+          },
+          {
+            "id": "single",
+            "label": "Independent single interval",
+            "args": [
+              [
+                [
+                  2,
+                  4
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                2,
+                4
+              ]
+            ]
+          },
+          {
+            "id": "nested",
+            "label": "Nested coverage",
+            "args": [
+              [
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  8
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                10
+              ]
+            ]
+          },
+          {
+            "id": "touching",
+            "label": "Touching boundaries",
+            "args": [
+              [
+                [
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  5
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                5
+              ]
+            ]
+          },
+          {
+            "id": "unsorted",
+            "label": "Unsorted reservations",
+            "args": [
+              [
+                [
+                  8,
+                  10
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  3,
+                  9
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                10
+              ]
+            ]
+          },
+          {
+            "id": "negative",
+            "label": "Negative endpoints",
+            "args": [
+              [
+                [
+                  -8,
+                  -3
+                ],
+                [
+                  -4,
+                  1
+                ],
+                [
+                  5,
+                  7
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                -8,
+                1
+              ],
+              [
+                5,
+                7
+              ]
+            ]
+          },
+          {
+            "id": "disjoint",
+            "label": "Separated intervals",
+            "args": [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  9,
+                  11
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                2
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                9,
+                11
+              ]
+            ]
+          },
+          {
+            "id": "duplicates",
+            "label": "Duplicate intervals",
+            "args": [
+              [
+                [
+                  1,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 73,
+      "timestamp": "2026-12-13T04:06:03.224228+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "ac30927690854c01b5d14dfc9acb2331",
+          "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+          "producing_task_id": "verify-2",
+          "type": "evaluation_result",
+          "schema_version": 1,
+          "parents": [
+            "0e9165d6346a4d08afb280c1f85769ed"
+          ],
+          "created_at": "2026-12-13T04:06:03.224190+00:00",
+          "content": "{\"artifact_id\":\"0e9165d6346a4d08afb280c1f85769ed\",\"cases\":[{\"id\":\"empty\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"single\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"nested\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"touching\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"unsorted\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"negative\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"disjoint\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"},{\"id\":\"duplicates\",\"status\":\"passed\",\"detail\":\"Test-double receipt. No Python was executed.\"}],\"environment\":\"deterministic_test\"}",
+          "summary": "Deterministic test receipt; not computational evidence.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 74,
+      "timestamp": "2026-12-13T04:06:03.260006+00:00",
+      "type": "evaluation.completed",
+      "payload": {
+        "task_id": "verify-2",
+        "artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+        "report": {
+          "artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+          "cases": [
+            {
+              "id": "empty",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "single",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "nested",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "touching",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "unsorted",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "negative",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "disjoint",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            },
+            {
+              "id": "duplicates",
+              "status": "passed",
+              "detail": "Test-double receipt. No Python was executed."
+            }
+          ],
+          "environment": "deterministic_test"
+        },
+        "passed": true,
+        "trust": "test_fixture"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 75,
+      "timestamp": "2026-12-13T04:06:03.276586+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "verify-2",
+        "model": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "a7cc86432a464119b68b4fb7f8a9dd2d",
+      "sequence": 76,
+      "timestamp": "2026-12-13T04:06:03.286901+00:00",
+      "type": "run.completed",
+      "payload": {
+        "outcome": "fixture_completed",
+        "final_artifact_id": "0e9165d6346a4d08afb280c1f85769ed",
+        "calls": 0,
+        "attempts": 5
+      }
+    }
+  ]
+}
