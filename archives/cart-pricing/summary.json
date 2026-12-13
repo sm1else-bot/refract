@@ -1,0 +1,19 @@
+{
+  "id": "cart-pricing",
+  "language": "typescript",
+  "title": "Price a shopping basket",
+  "description": "Integer money, repeated SKUs and correctly rounded discounts.",
+  "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+  "outcome": "browser_reported_pass",
+  "calls": 3,
+  "tokens": 6321,
+  "checks": 7,
+  "passed": 7,
+  "baseline_passed": 2,
+  "revisions": 1,
+  "event_count": 83,
+  "model": "codestral-2508",
+  "started_at": "2026-12-13T21:51:53.509333+00:00",
+  "finished_at": "2026-12-13T21:51:59.603470+00:00",
+  "sha256": "080f87a861aa8251283b33bbb7eb37f1763040d42807cbba4a7d05957acba787"
+}

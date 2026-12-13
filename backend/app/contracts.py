@@ -87,7 +87,7 @@ class Experiment(Strict):
     title: str
     description: str
     difficulty: str
-    language: Literal['python'] = 'python'
+    language: Literal['python', 'javascript', 'typescript', 'sql', 'lua'] = 'python'
     source: str
     specification: str
     requirements: list[str]

@@ -104,7 +104,7 @@ class Run:
         inputs = context(task, originals, self.outputs)
         for artifact in inputs:
             await self.emit('artifact.transferred', source_task=artifact.producing_task_id, destination_task=task.id, artifact_id=artifact.id)
-        result, producer = await self.invoke(task.id, task.role, task.objective, task.dependencies, {'objective':task.objective, 'artifacts':[a.model_dump() for a in inputs], 'expected_artifact':task.expected_artifact}, TaskOutput, precreated=True)
+        result, producer = await self.invoke(task.id, task.role, task.objective, task.dependencies, {'language':self.experiment.language, 'entrypoint':self.experiment.entrypoint, 'objective':task.objective, 'artifacts':[a.model_dump() for a in inputs], 'expected_artifact':task.expected_artifact}, TaskOutput, precreated=True)
         if result.artifact_type != task.expected_artifact:
             await self.emit('task.failed', task_id=producer, error='artifact_contract_mismatch')
             raise ValueError('Artifact contract mismatch')
@@ -191,7 +191,7 @@ class Run:
                     await self.task_created(task_id, 'programmer', 'Repair only the defects identified by the fixed evaluation suite.', [verify_task], revision_of=candidate.producing_task_id)
                     for artifact in (source, specification, candidate, evaluation):
                         await self.emit('artifact.transferred', source_task=artifact.producing_task_id, destination_task=task_id, artifact_id=artifact.id)
-                    result, producer = await self.invoke(task_id, 'programmer', 'Repair only the defects identified by the fixed evaluation suite.', [verify_task], {'revision':True, 'artifacts':[source.model_dump(), specification.model_dump(), candidate.model_dump(), evaluation.model_dump()]}, TaskOutput, precreated=True)
+                    result, producer = await self.invoke(task_id, 'programmer', 'Repair only the defects identified by the fixed evaluation suite.', [verify_task], {'language':self.experiment.language, 'entrypoint':self.experiment.entrypoint, 'revision':True, 'artifacts':[source.model_dump(), specification.model_dump(), candidate.model_dump(), evaluation.model_dump()]}, TaskOutput, precreated=True)
                     if result.artifact_type != 'code_revision':
                         raise ValueError('Revision did not produce code')
                     candidate = await self.artifact(producer, 'code_revision', result.content, [candidate.id, evaluation.id], result.summary)

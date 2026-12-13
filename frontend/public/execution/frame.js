@@ -10,6 +10,6 @@ addEventListener('message', async (event) => {
     worker.onmessage = e => port.postMessage(e.data);
     worker.onerror = () => port.postMessage({type:'error', detail:'Python worker failed'});
     port.onmessage = e => worker.postMessage(e.data);
-    worker.postMessage({type:'initialize', base: event.data.base});
+    worker.postMessage({type:'initialize', base: event.data.base, language: event.data.language});
   } catch (e) { port.postMessage({type:'error',detail:String(e.message)}); }
 });

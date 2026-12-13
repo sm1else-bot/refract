@@ -1,0 +1,252 @@
+{
+  "id": "lru-cache",
+  "version": "1",
+  "category": "optimization",
+  "title": "Repair an LRU cache",
+  "description": "Cache recency, replacement and falsey values under an operation stream.",
+  "difficulty": "Intermediate",
+  "language": "javascript",
+  "source": "function solve(capacity, operations) {\n  const cache = new Map();\n  const output = [];\n  for (const [operation, key, value] of operations) {\n    if (operation === 'put') {\n      cache.set(key, value);\n      if (cache.size > capacity) cache.delete(cache.keys().next().value);\n    } else {\n      output.push(cache.get(key) || -1);\n    }\n  }\n  return output;\n}\n",
+  "specification": "Process [\"put\",key,value] and [\"get\",key] operations with an O(1) least-recently-used cache.\nBoth get hits and writes refresh recency. Evict the least recently used key on overflow.\nReturn values for get operations only; missing keys return -1. Preserve stored false, zero and empty strings. A zero-capacity cache stores nothing.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+  "requirements": [
+    "Process [\"put\",key,value] and [\"get\",key] operations with an O(1) least-recently-used cache.",
+    "Both get hits and writes refresh recency. Evict the least recently used key on overflow.",
+    "Return values for get operations only; missing keys return -1. Preserve stored false, zero and empty strings. A zero-capacity cache stores nothing."
+  ],
+  "expected_behavior": "Process [\"put\",key,value] and [\"get\",key] operations with an O(1) least-recently-used cache.\nBoth get hits and writes refresh recency. Evict the least recently used key on overflow.\nReturn values for get operations only; missing keys return -1. Preserve stored false, zero and empty strings. A zero-capacity cache stores nothing.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Reads refresh recency",
+      "args": [
+        2,
+        [
+          [
+            "put",
+            "a",
+            1
+          ],
+          [
+            "put",
+            "b",
+            2
+          ],
+          [
+            "get",
+            "a"
+          ],
+          [
+            "put",
+            "c",
+            3
+          ],
+          [
+            "get",
+            "b"
+          ],
+          [
+            "get",
+            "a"
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        -1,
+        1
+      ]
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Reads refresh recency",
+      "args": [
+        2,
+        [
+          [
+            "put",
+            "a",
+            1
+          ],
+          [
+            "put",
+            "b",
+            2
+          ],
+          [
+            "get",
+            "a"
+          ],
+          [
+            "put",
+            "c",
+            3
+          ],
+          [
+            "get",
+            "b"
+          ],
+          [
+            "get",
+            "a"
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "id": "case-2",
+      "label": "Falsey values",
+      "args": [
+        3,
+        [
+          [
+            "put",
+            "a",
+            0
+          ],
+          [
+            "put",
+            "b",
+            false
+          ],
+          [
+            "put",
+            "c",
+            ""
+          ],
+          [
+            "get",
+            "a"
+          ],
+          [
+            "get",
+            "b"
+          ],
+          [
+            "get",
+            "c"
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        false,
+        ""
+      ]
+    },
+    {
+      "id": "case-3",
+      "label": "Overwrite refreshes",
+      "args": [
+        2,
+        [
+          [
+            "put",
+            "a",
+            1
+          ],
+          [
+            "put",
+            "b",
+            2
+          ],
+          [
+            "put",
+            "a",
+            9
+          ],
+          [
+            "put",
+            "c",
+            3
+          ],
+          [
+            "get",
+            "a"
+          ],
+          [
+            "get",
+            "b"
+          ]
+        ]
+      ],
+      "expected": [
+        9,
+        -1
+      ]
+    },
+    {
+      "id": "case-4",
+      "label": "Zero capacity",
+      "args": [
+        0,
+        [
+          [
+            "put",
+            "a",
+            1
+          ],
+          [
+            "get",
+            "a"
+          ]
+        ]
+      ],
+      "expected": [
+        -1
+      ]
+    },
+    {
+      "id": "case-5",
+      "label": "No operations",
+      "args": [
+        2,
+        []
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-6",
+      "label": "Cache miss",
+      "args": [
+        1,
+        [
+          [
+            "get",
+            "absent"
+          ]
+        ]
+      ],
+      "expected": [
+        -1
+      ]
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "architect",
+    "programmer",
+    "optimizer",
+    "test_engineer",
+    "reviewer",
+    "documentarian"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

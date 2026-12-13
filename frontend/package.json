@@ -18,8 +18,10 @@
     "@lucide/svelte": "1.91.0",
     "@xyflow/svelte": "2.1.0",
     "diff": "9.0.0",
+    "fengari-web": "0.1.4",
     "monaco-editor": "0.58.0",
     "pyodide": "0.28.3",
+    "sql.js": "1.17.0",
     "svelte": "5.61.0"
   },
   "devDependencies": {

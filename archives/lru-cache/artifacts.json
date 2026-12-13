@@ -1,0 +1,88 @@
+[
+  {
+    "id": "c653669763574683bc2fe1123df28aaa",
+    "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+    "producing_task_id": "input",
+    "type": "original_source",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:51:38.213212+00:00",
+    "content": "function solve(capacity, operations) {\n  const cache = new Map();\n  const output = [];\n  for (const [operation, key, value] of operations) {\n    if (operation === 'put') {\n      cache.set(key, value);\n      if (cache.size > capacity) cache.delete(cache.keys().next().value);\n    } else {\n      output.push(cache.get(key) || -1);\n    }\n  }\n  return output;\n}\n",
+    "summary": "Immutable original source",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "2474fd73e3144c07a6e678c5ddaadfe5",
+    "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+    "producing_task_id": "input",
+    "type": "specification",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:51:38.216680+00:00",
+    "content": "Process [\"put\",key,value] and [\"get\",key] operations with an O(1) least-recently-used cache.\nBoth get hits and writes refresh recency. Evict the least recently used key on overflow.\nReturn values for get operations only; missing keys return -1. Preserve stored false, zero and empty strings. A zero-capacity cache stores nothing.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "4781a21da2844cb4b79413be328ee3c6",
+    "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+    "producing_task_id": "planner",
+    "type": "execution_plan",
+    "schema_version": 1,
+    "parents": [
+      "c653669763574683bc2fe1123df28aaa",
+      "2474fd73e3144c07a6e678c5ddaadfe5"
+    ],
+    "created_at": "2026-12-13T21:51:39.819226+00:00",
+    "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the LRU cache implementation and identify potential issues or areas for improvement.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should include a review of the current implementation, identification of potential issues, and suggestions for improvement.\"},{\"id\":\"optimizer-1\",\"role\":\"optimizer\",\"objective\":\"Optimize the LRU cache implementation to ensure O(1) time complexity for both put and get operations.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The code revision should include the complete corrected source, no Markdown fences, and should preserve the solve entrypoint. The implementation should ensure O(1) time complexity for both put and get operations.\"}],\"completion_criteria\":\"The LRU cache implementation should be optimized to ensure O(1) time complexity for both put and get operations, and the analysis should identify potential issues or areas for improvement.\"}",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "72afd2befe1345f5949407401b96f107",
+    "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+    "producing_task_id": "architect-1",
+    "type": "analysis",
+    "schema_version": 1,
+    "parents": [
+      "c653669763574683bc2fe1123df28aaa",
+      "2474fd73e3144c07a6e678c5ddaadfe5",
+      "4781a21da2844cb4b79413be328ee3c6"
+    ],
+    "created_at": "2026-12-13T21:51:41.839577+00:00",
+    "content": "The current implementation of the LRU cache uses a Map to store key-value pairs, which provides O(1) time complexity for both get and put operations. However, the eviction of the least recently used key is not efficient as it requires O(n) time complexity. The current implementation uses the keys().next().value method to get the least recently used key, which is not efficient for large caches. The analysis suggests using a combination of a Map and a doubly linked list to achieve O(1) time complexity for both get and put operations. The Map will be used to store the key-value pairs, and the doubly linked list will be used to keep track of the order of the keys based on their recency. This way, the least recently used key can be accessed in O(1) time complexity, and the eviction can be done in O(1) time complexity as well.",
+    "summary": "The current LRU cache implementation uses a Map to store key-value pairs, which provides O(1) time complexity for get and put operations. However, the eviction of the least recently used key is not efficient as it requires O(n) time complexity. The analysis suggests using a combination of a Map and a doubly linked list to achieve O(1) time complexity for both get and put operations.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "fee865b999d746509c43ddb0a020f813",
+    "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+    "producing_task_id": "optimizer-1",
+    "type": "code_revision",
+    "schema_version": 1,
+    "parents": [
+      "c653669763574683bc2fe1123df28aaa",
+      "2474fd73e3144c07a6e678c5ddaadfe5",
+      "4781a21da2844cb4b79413be328ee3c6",
+      "72afd2befe1345f5949407401b96f107"
+    ],
+    "created_at": "2026-12-13T21:51:44.034138+00:00",
+    "content": "function solve(capacity, operations) {\n  const cache = new Map();\n  const output = [];\n  const head = {};\n  const tail = {};\n  head.next = tail;\n  tail.prev = head;\n\n  function addToHead(node) {\n    node.prev = head;\n    node.next = head.next;\n    head.next.prev = node;\n    head.next = node;\n  }\n\n  function removeNode(node) {\n    node.prev.next = node.next;\n    node.next.prev = node.prev;\n  }\n\n  for (const [operation, key, value] of operations) {\n    if (operation === 'put') {\n      if (cache.has(key)) {\n        const node = cache.get(key);\n        node.value = value;\n        removeNode(node);\n        addToHead(node);\n      } else {\n        const node = { key, value };\n        cache.set(key, node);\n        addToHead(node);\n        if (cache.size > capacity) {\n          const lruNode = tail.prev;\n          removeNode(lruNode);\n          cache.delete(lruNode.key);\n        }\n      }\n    } else {\n      if (cache.has(key)) {\n        const node = cache.get(key);\n        removeNode(node);\n        addToHead(node);\n        output.push(node.value);\n      } else {\n        output.push(-1);\n      }\n    }\n  }\n  return output;\n}",
+    "summary": "Optimized LRU cache implementation using a Map and a doubly linked list to ensure O(1) time complexity for both put and get operations.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "94c439d06fbd4d79b278cc7a83206324",
+    "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+    "producing_task_id": "verify-1",
+    "type": "evaluation_result",
+    "schema_version": 1,
+    "parents": [
+      "fee865b999d746509c43ddb0a020f813"
+    ],
+    "created_at": "2026-12-13T21:51:44.139223+00:00",
+    "content": "{\"artifact_id\":\"fee865b999d746509c43ddb0a020f813\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+    "summary": "Browser-reported evaluation; not independently trusted.",
+    "validation_status": "schema_valid"
+  }
+]

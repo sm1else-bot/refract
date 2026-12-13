@@ -1,0 +1,38 @@
+[
+  {
+    "artifact_id": "27014dfa3d6e45749a0b41d9e859f014",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  }
+]

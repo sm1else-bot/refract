@@ -17,11 +17,11 @@ export function evaluate(source: string, experiment: Experiment): Promise<Evalua
       if(data.type === 'ready') {
         clearTimeout(timer);
         timer = setTimeout(() => fail('timeout','Execution exceeded the time limit; worker terminated.'),experiment.execution_limits.timeout_ms ?? 5000);
-        channel.port1.postMessage({type:'evaluate',source,entrypoint:experiment.entrypoint,cases:experiment.evaluation_cases});
+        channel.port1.postMessage({type:'evaluate',language:experiment.language,source,entrypoint:experiment.entrypoint,cases:experiment.evaluation_cases});
       } else if(data.type === 'result') finish(data.cases);
       else if(data.type === 'error') fail('unavailable',data.detail);
     };
-    frame.onload = () => frame.contentWindow?.postMessage({type:'initialize',base:location.origin},'*',[channel.port2]);
+    frame.onload = () => frame.contentWindow?.postMessage({type:'initialize',base:location.origin,language:experiment.language},'*',[channel.port2]);
     document.body.append(frame);
   });
 }

@@ -39,7 +39,7 @@
   let manualScrollUntil = 0;
   let previousRun = '';
   let objectiveOpen = $state(false);
-  let provenanceOpen = $state(false);
+
   let copied = $state(false);
   let lab = $derived(session.lab);
   let stages = $derived(pipelineStages(lab));
@@ -78,9 +78,10 @@
                   ? 'Replay complete'
                   : session.cursor === 0
                     ? 'Ready to run'
+                    : session.recording && session.cursor >= session.recording.events.length ? (lab.outcome === 'browser_reported_pass' ? 'All checks passed' : lab.outcome === 'failed_verification' ? 'Checks failed' : readable(lab.outcome))
                     : session.mode === 'recorded'
                       ? 'Recording paused'
-                      : readable(lab.outcome || lab.status),
+                      : lab.outcome === 'browser_reported_pass' ? 'All checks passed' : readable(lab.outcome || lab.status),
   );
   let provenance = $derived(
     session.mode === 'recorded'
@@ -198,7 +199,7 @@
     </a>
     <span class="p-toolbar-divider"></span>
     <div class="p-experiment-selector">
-      <label for="primary-experiment">EXPERIMENT</label><select
+      <label for="primary-experiment">PROGRAM</label><select
         id="primary-experiment"
         aria-label="Experiment"
         disabled={session.isRunning}
@@ -225,25 +226,8 @@
     >
       <Network size={14} />Execution Lab <ArrowUpRight size={12} />
     </a>
-    <button
-      class="p-provenance"
-      onclick={() => (provenanceOpen = !provenanceOpen)}
-      aria-expanded={provenanceOpen}
-    >
-      <i></i>{provenance}<ChevronDown size={11} />
-    </button>
+    <a class="p-provenance" href="https://github.com/sm1else-bot/refract" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={12} /></a>
   </header>
-  {#if provenanceOpen}<div class="p-provenance-note">
-      <ShieldCheck size={14} />
-      <p>
-        {session.config.mode === 'development_fixture'
-          ? 'Mock inference. Python execution unavailable.'
-          : 'Live inference. Evaluations are browser-reported.'}
-      </p>
-      <button aria-label="Close provenance" onclick={() => (provenanceOpen = false)}>
-        <X size={14} />
-      </button>
-    </div>{/if}
   {#if session.error}<div class="p-error" role="alert">
       <span>{session.error}</span><button
         aria-label="Dismiss error"
@@ -280,7 +264,7 @@
           </ul>{/if}
       </div>
       <div class="p-file-toolbar">
-        <span class="p-file-name"><FileCode2 size={13} />{session.experiment?.id === 'code-refactoring' ? 'analysis.py' : 'interval_union.py'}</span>
+        <span class="p-file-name"><FileCode2 size={13} />{(session.experiment?.id ?? 'source').replaceAll('-', '_')}.{({python:'py',javascript:'js',typescript:'ts',sql:'sql',lua:'lua'} as Record<string,string>)[session.experiment?.language ?? 'python']}</span>
         <div class="p-revision-segment">
           <button
             class:p-selected={session.sourceSelection === 'original'}
@@ -312,6 +296,7 @@
       <div class="p-primary-editor" data-displayed-revision={revision?.id ?? 'original'}>
         {#if CodeEditor}<CodeEditor
             source={session.source}
+            language={session.experiment?.language}
             original={parent?.content ?? session.originalSource}
             {active}
             dark
@@ -340,7 +325,7 @@
       <div class="p-source-controls">
         <div class="p-language">
           <span class="p-python-dot"></span><select aria-label="Programming language">
-            <option>Python</option>
+            <option>{session.experiment?.language ?? 'python'}</option>
           </select>
         </div>
         <button class="p-reset" onclick={() => session.resetSource()} disabled={session.isRunning}>
@@ -357,7 +342,7 @@
           >
             <Play size={13} fill="currentColor" />{session.starting
               ? 'Starting…'
-              : 'Run Pipeline'}<ArrowRight size={15} />
+              : session.config.mode === 'archive' ? (session.playing ? 'Pause Recording' : 'Play Recording') : 'Run Pipeline'}<ArrowRight size={15} />
           </button>{/if}
       </div>
     </section>
@@ -411,7 +396,7 @@
       >
         {#if !tasks.length}<div class="p-idle">
             <GitBranch size={23} strokeWidth={1.1} />
-            <h3>No execution started.</h3>
+            <h3>{session.config.mode === 'archive' ? 'Recording ready.' : 'No execution started.'}</h3>
             <button
               onclick={() => {
                 session.restart();
@@ -461,7 +446,7 @@
               </div>
             </div>{/each}
           {#if ['completed', 'failed', 'cancelled'].includes(lab.status)}<div class="p-run-outcome">
-              <span class="p-outcome-mark"><Check size={14} /></span>
+              <span class="p-outcome-mark">{#if lab.outcome === 'failed_verification' || lab.status === 'failed'}<X size={14} />{:else}<Check size={14} />{/if}</span>
               <div><strong>{status}</strong></div>
             </div>{/if}
         {/if}
@@ -477,7 +462,7 @@
           {lab.mock || session.config.mode === 'development_fixture'
             ? 'Mock inference'
             : (model ??
-              'Provider pending')}{#if hasVerification && latestEvaluation?.environment === 'deterministic_test'}<i>
+              session.config.model ?? 'Codestral')}{#if hasVerification && latestEvaluation?.environment === 'deterministic_test'}<i>
               ·
             </i>test-double evaluation{/if}
         </span>

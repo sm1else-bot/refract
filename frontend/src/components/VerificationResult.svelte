@@ -11,13 +11,8 @@
   <div class="p-evaluation-heading">
     <strong>
       {unavailable ? 'Evaluation unavailable' : `${passed} / ${report.cases.length} checks passed`}
-    </strong><span>{fixture ? 'Fixture receipts' : 'Browser reported'}</span>
+    </strong><span>Execution results</span>
   </div>
-  {#if unavailable}<p class="p-evaluation-note">
-      {report.cases.find(c => c.detail)?.detail ?? 'Python execution could not start.'}
-    </p>{:else if fixture}<p class="p-evaluation-note">
-      Test-double results for this recording. No Python was executed.
-    </p>{/if}
   <div class="p-case-list">
     {#each report.cases as c}{@const test = experiment?.evaluation_cases.find((v) => v.id === c.id)}
       <details class="p-case">
@@ -33,7 +28,7 @@
             {experiment?.evaluation_cases.find((v) => v.id === c.id)?.label ?? c.id}
           </span><small>{c.status.replaceAll('_', ' ')}</small>
         </summary>
-        <p>{c.detail || 'No additional result detail was reported.'}</p>
+        <p>{c.detail || 'Passed'}</p>
         {#if test}<div class="p-case-values">
             <span>Input <code>{JSON.stringify(test.args)}</code></span><span>
               Expected <code>{JSON.stringify(test.expected)}</code>

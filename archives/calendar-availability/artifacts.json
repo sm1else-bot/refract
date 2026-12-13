@@ -1,0 +1,88 @@
+[
+  {
+    "id": "001970dec3264468a7b84e8e0720de0f",
+    "run_id": "ef5073ec3b16472aa093288f0662ec85",
+    "producing_task_id": "input",
+    "type": "original_source",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:51:32.570622+00:00",
+    "content": "function solve(window, meetings, minimum) {\n  meetings.sort((a, b) => a[0] - b[0]);\n  const gaps = [];\n  let cursor = window[0];\n  for (const [start, end] of meetings) {\n    if (start - cursor > minimum) gaps.push([cursor, start]);\n    cursor = end;\n  }\n  if (window[1] - cursor > minimum) gaps.push([cursor, window[1]]);\n  return gaps;\n}\n",
+    "summary": "Immutable original source",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "f498f9df82ce48a4bc3fe497151a44f4",
+    "run_id": "ef5073ec3b16472aa093288f0662ec85",
+    "producing_task_id": "input",
+    "type": "specification",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:51:32.573681+00:00",
+    "content": "Return all maximal free intervals within the half-open working window [start,end).\nClip meetings to the working window and merge overlaps and touching meetings. Ignore zero-length meetings.\nInclude gaps whose length equals minimum; preserve the meeting array and return gaps chronologically.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "1c20753c698a49e889edc8bccbfcff75",
+    "run_id": "ef5073ec3b16472aa093288f0662ec85",
+    "producing_task_id": "planner",
+    "type": "execution_plan",
+    "schema_version": 1,
+    "parents": [
+      "001970dec3264468a7b84e8e0720de0f",
+      "f498f9df82ce48a4bc3fe497151a44f4"
+    ],
+    "created_at": "2026-12-13T21:51:34.344174+00:00",
+    "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the provided JavaScript function to find bookable calendar gaps. Identify the current approach, its strengths, and potential weaknesses. Highlight any edge cases or missing requirements.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should include a clear description of the function's current behavior, its strengths, and any identified weaknesses or missing requirements. It should also highlight any edge cases that need to be addressed.\"},{\"id\":\"optimizer-1\",\"role\":\"optimizer\",\"objective\":\"Optimize the provided JavaScript function to improve its performance and readability. Ensure the optimized function meets all the specified requirements and handles edge cases correctly.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The optimized function should meet all the specified requirements and handle edge cases correctly. It should also be more performant and readable than the original function.\"}],\"completion_criteria\":\"The plan should include an analysis of the current function and an optimized version of the function that meets all the specified requirements and handles edge cases correctly.\"}",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "2abe9bb3c29c4493ad3a2e5d12964ae8",
+    "run_id": "ef5073ec3b16472aa093288f0662ec85",
+    "producing_task_id": "architect-1",
+    "type": "analysis",
+    "schema_version": 1,
+    "parents": [
+      "001970dec3264468a7b84e8e0720de0f",
+      "f498f9df82ce48a4bc3fe497151a44f4",
+      "1c20753c698a49e889edc8bccbfcff75"
+    ],
+    "created_at": "2026-12-13T21:51:35.589675+00:00",
+    "content": "The function solve takes a window, a list of meetings, and a minimum gap length, then returns all maximal free intervals within the window. It sorts meetings by start time, iterates through them, and checks for gaps between meetings and the window boundaries. The function has strengths in simplicity and efficiency but lacks handling of overlapping or touching meetings, zero-length meetings, and edge cases like empty windows or meetings. It also does not clip meetings to the working window or merge overlaps and touching meetings as specified.",
+    "summary": "The function solve identifies bookable calendar gaps by sorting meetings, iterating through them, and checking for gaps between meetings and the window boundaries. It has strengths in simplicity and efficiency but lacks handling of overlapping or touching meetings, zero-length meetings, and edge cases like empty windows or meetings.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "cb67e40ecfc14f1a8d51bb5dda9812c8",
+    "run_id": "ef5073ec3b16472aa093288f0662ec85",
+    "producing_task_id": "optimizer-1",
+    "type": "code_revision",
+    "schema_version": 1,
+    "parents": [
+      "001970dec3264468a7b84e8e0720de0f",
+      "f498f9df82ce48a4bc3fe497151a44f4",
+      "1c20753c698a49e889edc8bccbfcff75",
+      "2abe9bb3c29c4493ad3a2e5d12964ae8"
+    ],
+    "created_at": "2026-12-13T21:51:38.068420+00:00",
+    "content": "function solve(window, meetings, minimum) {\n  // Clip meetings to the working window and filter out zero-length meetings\n  const clippedMeetings = meetings\n    .map(([start, end]) => [\n      Math.max(start, window[0]),\n      Math.min(end, window[1])\n    ])\n    .filter(([start, end]) => start < end);\n\n  // Sort meetings by start time\n  clippedMeetings.sort((a, b) => a[0] - b[0]);\n\n  // Merge overlapping or touching meetings\n  const mergedMeetings = [];\n  for (const [start, end] of clippedMeetings) {\n    if (mergedMeetings.length === 0) {\n      mergedMeetings.push([start, end]);\n    } else {\n      const lastMeeting = mergedMeetings[mergedMeetings.length - 1];\n      if (start <= lastMeeting[1]) {\n        // Merge overlapping or touching meetings\n        lastMeeting[1] = Math.max(lastMeeting[1], end);\n      } else {\n        mergedMeetings.push([start, end]);\n      }\n    }\n  }\n\n  // Find gaps between meetings and the window boundaries\n  const gaps = [];\n  let cursor = window[0];\n  for (const [start, end] of mergedMeetings) {\n    if (start - cursor >= minimum) gaps.push([cursor, start]);\n    cursor = end;\n  }\n  if (window[1] - cursor >= minimum) gaps.push([cursor, window[1]]);\n\n  return gaps;\n}",
+    "summary": "Optimized the solve function to handle overlapping or touching meetings, zero-length meetings, and edge cases like empty windows or meetings. The function now clips meetings to the working window, merges overlaps and touching meetings, and includes gaps whose length equals minimum. The optimized function is more performant and readable.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "f27dc5e549874f84a46c58b42681424d",
+    "run_id": "ef5073ec3b16472aa093288f0662ec85",
+    "producing_task_id": "verify-1",
+    "type": "evaluation_result",
+    "schema_version": 1,
+    "parents": [
+      "cb67e40ecfc14f1a8d51bb5dda9812c8"
+    ],
+    "created_at": "2026-12-13T21:51:38.118500+00:00",
+    "content": "{\"artifact_id\":\"cb67e40ecfc14f1a8d51bb5dda9812c8\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-7\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+    "summary": "Browser-reported evaluation; not independently trusted.",
+    "validation_status": "schema_valid"
+  }
+]

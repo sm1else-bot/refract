@@ -1,0 +1,88 @@
+[
+  {
+    "id": "56e1c4bd1a58431691b27239e909961c",
+    "run_id": "550266b53c6440d8819ab4be5238d08c",
+    "producing_task_id": "input",
+    "type": "original_source",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:51:25.346245+00:00",
+    "content": "def solve(edges, start, target):\n    graph = {}\n    for a, b, cost in edges:\n        graph.setdefault(a, []).append((b, cost))\n    queue = [(start, 0)]\n    seen = set()\n    while queue:\n        node, cost = queue.pop(0)\n        if node == target:\n            return cost\n        if node in seen:\n            continue\n        seen.add(node)\n        for nxt, weight in graph.get(node, []):\n            queue.append((nxt, cost + weight))\n    return -1\n",
+    "summary": "Immutable original source",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "8d3b9afe7f08465abe618685ff0d09dd",
+    "run_id": "550266b53c6440d8819ab4be5238d08c",
+    "producing_task_id": "input",
+    "type": "specification",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:51:25.350481+00:00",
+    "content": "Find the minimum total cost from start to target in a directed graph with nonnegative weights.\nUse an efficient priority-queue shortest-path algorithm, not breadth-first traversal.\nReturn -1 if unreachable and 0 when start equals target; handle cycles, zero weights and parallel edges.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "7d1b29ca645c4d75b45a329ab7fa4685",
+    "run_id": "550266b53c6440d8819ab4be5238d08c",
+    "producing_task_id": "planner",
+    "type": "execution_plan",
+    "schema_version": 1,
+    "parents": [
+      "56e1c4bd1a58431691b27239e909961c",
+      "8d3b9afe7f08465abe618685ff0d09dd"
+    ],
+    "created_at": "2026-12-13T21:51:27.060474+00:00",
+    "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the provided source code and identify the key components and their interactions. Focus on the current implementation's approach to solving the problem and its potential limitations.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should clearly describe the current implementation's approach, its strengths, and any identified limitations. It should also highlight the need for a more efficient priority-queue shortest-path algorithm.\"},{\"id\":\"optimizer-1\",\"role\":\"optimizer\",\"objective\":\"Improve the current implementation by replacing the breadth-first traversal with a priority-queue shortest-path algorithm. Ensure the solution handles cycles, zero weights, and parallel edges correctly.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The code revision should implement a priority-queue shortest-path algorithm, handle cycles, zero weights, and parallel edges, and return -1 for unreachable nodes and 0 when start equals target.\"}],\"completion_criteria\":\"The plan should include an analysis of the current implementation and a code revision that addresses the identified limitations and requirements.\"}",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "c9c671a085914057808a36b8b0828df8",
+    "run_id": "550266b53c6440d8819ab4be5238d08c",
+    "producing_task_id": "architect-1",
+    "type": "analysis",
+    "schema_version": 1,
+    "parents": [
+      "56e1c4bd1a58431691b27239e909961c",
+      "8d3b9afe7f08465abe618685ff0d09dd",
+      "7d1b29ca645c4d75b45a329ab7fa4685"
+    ],
+    "created_at": "2026-12-13T21:51:29.251371+00:00",
+    "content": "The current implementation uses a breadth-first traversal approach to find the minimum cost path from start to target in a directed graph. The key components are:\n\n1. Graph construction: The graph is built using a dictionary where each node maps to a list of tuples representing connected nodes and their associated costs.\n2. Queue initialization: The queue is initialized with the start node and an initial cost of 0.\n3. Seen set: A set is used to keep track of visited nodes to avoid cycles.\n4. Queue processing: Nodes are processed in the order they are added to the queue, and their neighbors are enqueued with updated costs.\n\nThe current approach has several limitations:\n\n1. Inefficiency: Breadth-first traversal is not optimal for finding the minimum cost path in graphs with nonnegative weights. It may explore unnecessary paths.\n2. Cycle handling: The implementation uses a seen set to avoid cycles, but it does not handle all cases of cycles correctly, especially those with zero weights.\n3. Zero weights and parallel edges: The current implementation does not explicitly handle zero weights or parallel edges, which can lead to incorrect results.\n\nThe solution should be revised to use a priority-queue shortest-path algorithm, such as Dijkstra's algorithm, to ensure efficiency and correctness. The revised implementation should handle cycles, zero weights, and parallel edges properly.",
+    "summary": "The current implementation uses breadth-first traversal to find the minimum cost path, which is inefficient for graphs with nonnegative weights. It lacks proper handling of cycles, zero weights, and parallel edges. The solution should be revised to use a priority-queue shortest-path algorithm.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "32efd93550074d318e232b426619e264",
+    "run_id": "550266b53c6440d8819ab4be5238d08c",
+    "producing_task_id": "optimizer-1",
+    "type": "code_revision",
+    "schema_version": 1,
+    "parents": [
+      "56e1c4bd1a58431691b27239e909961c",
+      "8d3b9afe7f08465abe618685ff0d09dd",
+      "7d1b29ca645c4d75b45a329ab7fa4685",
+      "c9c671a085914057808a36b8b0828df8"
+    ],
+    "created_at": "2026-12-13T21:51:31.233625+00:00",
+    "content": "import heapq\n\ndef solve(edges, start, target):\n    \"\"\"Find the minimum total cost from start to target in a directed graph with nonnegative weights.\n\n    Args:\n        edges: List of tuples representing directed edges as (source, destination, cost).\n        start: Starting node.\n        target: Target node.\n\n    Returns:\n        int: Minimum cost from start to target, or -1 if unreachable.\n    \"\"\"\n    if start == target:\n        return 0\n\n    graph = {}\n    for a, b, cost in edges:\n        graph.setdefault(a, []).append((b, cost))\n\n    heap = [(0, start)]\n    seen = set()\n\n    while heap:\n        cost, node = heapq.heappop(heap)\n        if node == target:\n            return cost\n        if node in seen:\n            continue\n        seen.add(node)\n        for nxt, weight in graph.get(node, []):\n            if nxt not in seen:\n                heapq.heappush(heap, (cost + weight, nxt))\n\n    return -1",
+    "summary": "Revised implementation using Dijkstra's algorithm with a priority queue to find the minimum cost path in a directed graph with nonnegative weights. Handles cycles, zero weights, and parallel edges correctly.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "802047cb1ab547c59b883bdf188016a6",
+    "run_id": "550266b53c6440d8819ab4be5238d08c",
+    "producing_task_id": "verify-1",
+    "type": "evaluation_result",
+    "schema_version": 1,
+    "parents": [
+      "32efd93550074d318e232b426619e264"
+    ],
+    "created_at": "2026-12-13T21:51:32.485460+00:00",
+    "content": "{\"artifact_id\":\"32efd93550074d318e232b426619e264\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+    "summary": "Browser-reported evaluation; not independently trusted.",
+    "validation_status": "schema_valid"
+  }
+]

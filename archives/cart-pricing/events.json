@@ -1,0 +1,1524 @@
+{
+  "schema_version": 1,
+  "kind": "captured_execution",
+  "title": "Price a shopping basket",
+  "description": "Integer money, repeated SKUs and correctly rounded discounts.",
+  "events": [
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 1,
+      "timestamp": "2026-12-13T21:51:53.509333+00:00",
+      "type": "run.created",
+      "payload": {
+        "experiment": {
+          "id": "cart-pricing",
+          "version": "1",
+          "category": "debugging",
+          "title": "Price a shopping basket",
+          "description": "Integer money, repeated SKUs and correctly rounded discounts.",
+          "difficulty": "Intermediate",
+          "language": "typescript",
+          "source": "type Line = { sku: string; quantity: number; unitCents: number };\nfunction solve(lines: Line[], discounts: Record<string, number>): [string, number][] {\n  const totals: Record<string, number> = {};\n  for (const line of lines) {\n    totals[line.sku] = line.unitCents * line.quantity * (1 - (discounts[line.sku] || 0) / 100);\n  }\n  return Object.entries(totals) as [string, number][];\n}\n",
+          "specification": "Group basket lines by SKU and sum their integer-cent subtotals before applying discounts.\nDiscounts are integer percentages in [0,100], keyed by SKU; absent means zero. Round half cents upward once per SKU.\nIgnore zero-quantity lines; return [sku,totalCents] pairs sorted by SKU. Include fully discounted positive-quantity SKUs as zero. Use explicit TypeScript types.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "requirements": [
+            "Group basket lines by SKU and sum their integer-cent subtotals before applying discounts.",
+            "Discounts are integer percentages in [0,100], keyed by SKU; absent means zero. Round half cents upward once per SKU.",
+            "Ignore zero-quantity lines; return [sku,totalCents] pairs sorted by SKU. Include fully discounted positive-quantity SKUs as zero. Use explicit TypeScript types."
+          ],
+          "expected_behavior": "Group basket lines by SKU and sum their integer-cent subtotals before applying discounts.\nDiscounts are integer percentages in [0,100], keyed by SKU; absent means zero. Round half cents upward once per SKU.\nIgnore zero-quantity lines; return [sku,totalCents] pairs sorted by SKU. Include fully discounted positive-quantity SKUs as zero. Use explicit TypeScript types.",
+          "public_examples": [
+            {
+              "id": "case-1",
+              "label": "Repeated SKU",
+              "args": [
+                [
+                  {
+                    "sku": "a",
+                    "quantity": 2,
+                    "unitCents": 100
+                  },
+                  {
+                    "sku": "a",
+                    "quantity": 1,
+                    "unitCents": 50
+                  }
+                ],
+                {}
+              ],
+              "expected": [
+                [
+                  "a",
+                  250
+                ]
+              ]
+            }
+          ],
+          "evaluation_cases": [
+            {
+              "id": "case-1",
+              "label": "Repeated SKU",
+              "args": [
+                [
+                  {
+                    "sku": "a",
+                    "quantity": 2,
+                    "unitCents": 100
+                  },
+                  {
+                    "sku": "a",
+                    "quantity": 1,
+                    "unitCents": 50
+                  }
+                ],
+                {}
+              ],
+              "expected": [
+                [
+                  "a",
+                  250
+                ]
+              ]
+            },
+            {
+              "id": "case-2",
+              "label": "Half-cent rounding",
+              "args": [
+                [
+                  {
+                    "sku": "a",
+                    "quantity": 1,
+                    "unitCents": 101
+                  }
+                ],
+                {
+                  "a": 50
+                }
+              ],
+              "expected": [
+                [
+                  "a",
+                  51
+                ]
+              ]
+            },
+            {
+              "id": "case-3",
+              "label": "Round after grouping",
+              "args": [
+                [
+                  {
+                    "sku": "a",
+                    "quantity": 1,
+                    "unitCents": 1
+                  },
+                  {
+                    "sku": "a",
+                    "quantity": 1,
+                    "unitCents": 1
+                  }
+                ],
+                {
+                  "a": 50
+                }
+              ],
+              "expected": [
+                [
+                  "a",
+                  1
+                ]
+              ]
+            },
+            {
+              "id": "case-4",
+              "label": "Sorted products",
+              "args": [
+                [
+                  {
+                    "sku": "z",
+                    "quantity": 1,
+                    "unitCents": 10
+                  },
+                  {
+                    "sku": "a",
+                    "quantity": 1,
+                    "unitCents": 20
+                  }
+                ],
+                {}
+              ],
+              "expected": [
+                [
+                  "a",
+                  20
+                ],
+                [
+                  "z",
+                  10
+                ]
+              ]
+            },
+            {
+              "id": "case-5",
+              "label": "Zero quantity",
+              "args": [
+                [
+                  {
+                    "sku": "a",
+                    "quantity": 0,
+                    "unitCents": 500
+                  }
+                ],
+                {}
+              ],
+              "expected": []
+            },
+            {
+              "id": "case-6",
+              "label": "Full discount",
+              "args": [
+                [
+                  {
+                    "sku": "a",
+                    "quantity": 1,
+                    "unitCents": 100
+                  }
+                ],
+                {
+                  "a": 100
+                }
+              ],
+              "expected": [
+                [
+                  "a",
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "case-7",
+              "label": "Empty basket",
+              "args": [
+                [],
+                {}
+              ],
+              "expected": []
+            }
+          ],
+          "entrypoint": "solve",
+          "execution_limits": {
+            "timeout_ms": 5000,
+            "max_output_chars": 10000
+          },
+          "allowed_capabilities": [
+            "architect",
+            "programmer",
+            "optimizer",
+            "test_engineer",
+            "reviewer",
+            "documentarian"
+          ],
+          "max_inference_budget": 8,
+          "expected_artifact_types": [
+            "analysis",
+            "code_revision",
+            "test_suite",
+            "final_explanation",
+            "evaluation_result"
+          ]
+        },
+        "mock": false,
+        "policy_version": "adaptive-v1",
+        "prompt_version": "contracts-v1",
+        "inference_budget": 8
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 2,
+      "timestamp": "2026-12-13T21:51:53.514925+00:00",
+      "type": "run.started",
+      "payload": {}
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 3,
+      "timestamp": "2026-12-13T21:51:53.518745+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "input",
+        "role": "experiment",
+        "objective": "Original source and acceptance criteria",
+        "dependencies": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 4,
+      "timestamp": "2026-12-13T21:51:53.522913+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "8880f8144fd6474b8c582785ef05ca88",
+          "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+          "producing_task_id": "input",
+          "type": "original_source",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:53.522879+00:00",
+          "content": "type Line = { sku: string; quantity: number; unitCents: number };\nfunction solve(lines: Line[], discounts: Record<string, number>): [string, number][] {\n  const totals: Record<string, number> = {};\n  for (const line of lines) {\n    totals[line.sku] = line.unitCents * line.quantity * (1 - (discounts[line.sku] || 0) / 100);\n  }\n  return Object.entries(totals) as [string, number][];\n}\n",
+          "summary": "Immutable original source",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 5,
+      "timestamp": "2026-12-13T21:51:53.526543+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "b1f3e1d62c0349c48a491e1628762548",
+          "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+          "producing_task_id": "input",
+          "type": "specification",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:53.526514+00:00",
+          "content": "Group basket lines by SKU and sum their integer-cent subtotals before applying discounts.\nDiscounts are integer percentages in [0,100], keyed by SKU; absent means zero. Round half cents upward once per SKU.\nIgnore zero-quantity lines; return [sku,totalCents] pairs sorted by SKU. Include fully discounted positive-quantity SKUs as zero. Use explicit TypeScript types.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 6,
+      "timestamp": "2026-12-13T21:51:53.530092+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "input"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 7,
+      "timestamp": "2026-12-13T21:51:53.533661+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "planner",
+        "role": "planner",
+        "objective": "Select specialists and construct a bounded execution graph.",
+        "dependencies": [
+          "input"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 8,
+      "timestamp": "2026-12-13T21:51:53.537421+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "8880f8144fd6474b8c582785ef05ca88"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 9,
+      "timestamp": "2026-12-13T21:51:53.541152+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "b1f3e1d62c0349c48a491e1628762548"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 10,
+      "timestamp": "2026-12-13T21:51:53.544746+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 11,
+      "timestamp": "2026-12-13T21:51:53.551603+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 1,
+        "attempts": 1,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 12,
+      "timestamp": "2026-12-13T21:51:53.555020+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 13,
+      "timestamp": "2026-12-13T21:51:54.324785+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 14,
+      "timestamp": "2026-12-13T21:51:54.429462+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "tasks\": [{\"id\": \"architect-1\", \"role\": \"architect\", \"objective\": \""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 15,
+      "timestamp": "2026-12-13T21:51:54.538930+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "Analyze the provided TypeScript code for the shopping basket pricing problem. Identify potential issues, inefficiencies, or areas for"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 16,
+      "timestamp": "2026-12-13T21:51:54.649969+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " improvement. Focus on grouping lines by SKU, summing subtotals, applying discounts, and rounding half cents upward.\", \"dependencies"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 17,
+      "timestamp": "2026-12-13T21:51:54.762346+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\": [], \"expected_artifact\": \"analysis\", \"validation\": \"The analysis should include a clear summary of the code's current behavior"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 18,
+      "timestamp": "2026-12-13T21:51:54.872855+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": ", potential issues, and suggestions for improvement. It should be concise and focused on the problem requirements.\"}, {\"id\": \"optimizer"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 19,
+      "timestamp": "2026-12-13T21:51:54.995080+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "-1\", \"role\": \"optimizer\", \"objective\": \"Improve the provided TypeScript code for the shopping basket pricing"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 20,
+      "timestamp": "2026-12-13T21:51:55.100321+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " problem based on the analysis from architect-1. Focus on optimizing the code for better performance, readability, and adherence to the problem"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 21,
+      "timestamp": "2026-12-13T21:51:55.229617+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " requirements. Ensure the code groups lines by SKU, sums subtotals, applies discounts, and rounds half cents upward.\","
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 22,
+      "timestamp": "2026-12-13T21:51:55.341058+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " \"dependencies\": [\"architect-1\"], \"expected_artifact\": \"code_revision\", \"validation\": \"The code revision should include the complete corrected source"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 23,
+      "timestamp": "2026-12-13T21:51:55.447009+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": ", no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation."
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 24,
+      "timestamp": "2026-12-13T21:51:55.553383+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.\"}], \"completion"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 25,
+      "timestamp": "2026-12-13T21:51:55.663487+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "_criteria\": \"The plan should include an architect to analyze the code and an optimizer to improve the code based on the analysis. The"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 26,
+      "timestamp": "2026-12-13T21:51:55.745812+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " tasks should be completed within the remaining budget and should not exceed the maximum number of tasks.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 27,
+      "timestamp": "2026-12-13T21:51:55.750317+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "planner",
+        "elapsed_ms": 2202,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1981,
+          "total_tokens": 2318,
+          "completion_tokens": 337,
+          "prompt_tokens_details": {
+            "cached_tokens": 740
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 28,
+      "timestamp": "2026-12-13T21:51:55.753032+00:00",
+      "type": "plan.proposed",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the provided TypeScript code for the shopping basket pricing problem. Identify potential issues, inefficiencies, or areas for improvement. Focus on grouping lines by SKU, summing subtotals, applying discounts, and rounding half cents upward.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should include a clear summary of the code's current behavior, potential issues, and suggestions for improvement. It should be concise and focused on the problem requirements."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Improve the provided TypeScript code for the shopping basket pricing problem based on the analysis from architect-1. Focus on optimizing the code for better performance, readability, and adherence to the problem requirements. Ensure the code groups lines by SKU, sums subtotals, applies discounts, and rounds half cents upward.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The code revision should include the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible."
+            }
+          ],
+          "completion_criteria": "The plan should include an architect to analyze the code and an optimizer to improve the code based on the analysis. The tasks should be completed within the remaining budget and should not exceed the maximum number of tasks."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 29,
+      "timestamp": "2026-12-13T21:51:55.755937+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "3f1bc0952155426c9ba1a05fd000a146",
+          "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+          "producing_task_id": "planner",
+          "type": "execution_plan",
+          "schema_version": 1,
+          "parents": [
+            "8880f8144fd6474b8c582785ef05ca88",
+            "b1f3e1d62c0349c48a491e1628762548"
+          ],
+          "created_at": "2026-12-13T21:51:55.755920+00:00",
+          "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the provided TypeScript code for the shopping basket pricing problem. Identify potential issues, inefficiencies, or areas for improvement. Focus on grouping lines by SKU, summing subtotals, applying discounts, and rounding half cents upward.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should include a clear summary of the code's current behavior, potential issues, and suggestions for improvement. It should be concise and focused on the problem requirements.\"},{\"id\":\"optimizer-1\",\"role\":\"optimizer\",\"objective\":\"Improve the provided TypeScript code for the shopping basket pricing problem based on the analysis from architect-1. Focus on optimizing the code for better performance, readability, and adherence to the problem requirements. Ensure the code groups lines by SKU, sums subtotals, applies discounts, and rounds half cents upward.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The code revision should include the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.\"}],\"completion_criteria\":\"The plan should include an architect to analyze the code and an optimizer to improve the code based on the analysis. The tasks should be completed within the remaining budget and should not exceed the maximum number of tasks.\"}",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 30,
+      "timestamp": "2026-12-13T21:51:55.758858+00:00",
+      "type": "plan.validated",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the provided TypeScript code for the shopping basket pricing problem. Identify potential issues, inefficiencies, or areas for improvement. Focus on grouping lines by SKU, summing subtotals, applying discounts, and rounding half cents upward.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should include a clear summary of the code's current behavior, potential issues, and suggestions for improvement. It should be concise and focused on the problem requirements."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Improve the provided TypeScript code for the shopping basket pricing problem based on the analysis from architect-1. Focus on optimizing the code for better performance, readability, and adherence to the problem requirements. Ensure the code groups lines by SKU, sums subtotals, applies discounts, and rounds half cents upward.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The code revision should include the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible."
+            }
+          ],
+          "completion_criteria": "The plan should include an architect to analyze the code and an optimizer to improve the code based on the analysis. The tasks should be completed within the remaining budget and should not exceed the maximum number of tasks."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 31,
+      "timestamp": "2026-12-13T21:51:55.761552+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "architect-1",
+        "role": "architect",
+        "objective": "Analyze the provided TypeScript code for the shopping basket pricing problem. Identify potential issues, inefficiencies, or areas for improvement. Focus on grouping lines by SKU, summing subtotals, applying discounts, and rounding half cents upward.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 32,
+      "timestamp": "2026-12-13T21:51:55.764437+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "optimizer-1",
+        "role": "optimizer",
+        "objective": "Improve the provided TypeScript code for the shopping basket pricing problem based on the analysis from architect-1. Focus on optimizing the code for better performance, readability, and adherence to the problem requirements. Ensure the code groups lines by SKU, sums subtotals, applies discounts, and rounds half cents upward.",
+        "dependencies": [
+          "architect-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 33,
+      "timestamp": "2026-12-13T21:51:55.767230+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "8880f8144fd6474b8c582785ef05ca88"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 34,
+      "timestamp": "2026-12-13T21:51:55.769903+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "b1f3e1d62c0349c48a491e1628762548"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 35,
+      "timestamp": "2026-12-13T21:51:55.772536+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "architect-1",
+        "artifact_id": "3f1bc0952155426c9ba1a05fd000a146"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 36,
+      "timestamp": "2026-12-13T21:51:55.775376+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 37,
+      "timestamp": "2026-12-13T21:51:55.782135+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 2,
+        "attempts": 2,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 38,
+      "timestamp": "2026-12-13T21:51:55.785492+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 39,
+      "timestamp": "2026-12-13T21:51:56.232980+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 40,
+      "timestamp": "2026-12-13T21:51:56.355076+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "artifact_type\": \"analysis\", \"summary\": \"The provided TypeScript code groups lines by SKU, sums subtotals, applies discounts"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 41,
+      "timestamp": "2026-12-13T21:51:56.466899+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": ", and rounds half cents upward. However, it does not handle zero-quantity lines, does not sort the output by SKU, and does"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 42,
+      "timestamp": "2026-12-13T21:51:56.579717+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " not include fully discounted positive-quantity SKUs as zero. The code also lacks documentation and does not handle edge cases such as negative"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 43,
+      "timestamp": "2026-12-13T21:51:56.689631+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " quantities or unit prices.\", \"content\": \"The provided TypeScript code groups lines by SKU, sums subtotals, applies discounts"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 44,
+      "timestamp": "2026-12-13T21:51:56.800682+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": ", and rounds half cents upward. However, it does not handle zero-quantity lines, does not sort the output by SKU"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 45,
+      "timestamp": "2026-12-13T21:51:56.913228+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": ", and does not include fully discounted positive-quantity SKUs as zero. The code also lacks documentation and does not handle edge cases"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 46,
+      "timestamp": "2026-12-13T21:51:57.025654+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " such as negative quantities or unit prices. The code should be revised to meet the problem requirements and to improve its readability and robustness.\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 47,
+      "timestamp": "2026-12-13T21:51:57.033081+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 48,
+      "timestamp": "2026-12-13T21:51:57.037312+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "architect-1",
+        "elapsed_ms": 1258,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1484,
+          "total_tokens": 1675,
+          "completion_tokens": 191,
+          "prompt_tokens_details": {
+            "cached_tokens": 228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 49,
+      "timestamp": "2026-12-13T21:51:57.041707+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "6a3d75b7230c4778b0673b219e2bc559",
+          "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+          "producing_task_id": "architect-1",
+          "type": "analysis",
+          "schema_version": 1,
+          "parents": [
+            "8880f8144fd6474b8c582785ef05ca88",
+            "b1f3e1d62c0349c48a491e1628762548",
+            "3f1bc0952155426c9ba1a05fd000a146"
+          ],
+          "created_at": "2026-12-13T21:51:57.041633+00:00",
+          "content": "The provided TypeScript code groups lines by SKU, sums subtotals, applies discounts, and rounds half cents upward. However, it does not handle zero-quantity lines, does not sort the output by SKU, and does not include fully discounted positive-quantity SKUs as zero. The code also lacks documentation and does not handle edge cases such as negative quantities or unit prices. The code should be revised to meet the problem requirements and to improve its readability and robustness.",
+          "summary": "The provided TypeScript code groups lines by SKU, sums subtotals, applies discounts, and rounds half cents upward. However, it does not handle zero-quantity lines, does not sort the output by SKU, and does not include fully discounted positive-quantity SKUs as zero. The code also lacks documentation and does not handle edge cases such as negative quantities or unit prices.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 50,
+      "timestamp": "2026-12-13T21:51:57.046590+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "8880f8144fd6474b8c582785ef05ca88"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 51,
+      "timestamp": "2026-12-13T21:51:57.050945+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "b1f3e1d62c0349c48a491e1628762548"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 52,
+      "timestamp": "2026-12-13T21:51:57.055252+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "optimizer-1",
+        "artifact_id": "3f1bc0952155426c9ba1a05fd000a146"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 53,
+      "timestamp": "2026-12-13T21:51:57.059440+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "architect-1",
+        "destination_task": "optimizer-1",
+        "artifact_id": "6a3d75b7230c4778b0673b219e2bc559"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 54,
+      "timestamp": "2026-12-13T21:51:57.063994+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 55,
+      "timestamp": "2026-12-13T21:51:57.072021+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 3,
+        "attempts": 3,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 56,
+      "timestamp": "2026-12-13T21:51:57.076570+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 57,
+      "timestamp": "2026-12-13T21:51:57.557950+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 58,
+      "timestamp": "2026-12-13T21:51:57.666033+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "artifact_type\": \"code_revision\", \"summary\": \"Improved TypeScript code for the shopping basket pricing problem. Handles"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 59,
+      "timestamp": "2026-12-13T21:51:57.771367+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " zero-quantity lines, sorts output by SKU, includes fully discounted positive-quantity SKUs as zero, and adds"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 60,
+      "timestamp": "2026-12-13T21:51:57.881085+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " documentation. Preserves the solve entrypoint and uses only the standard library.\", \"content\": \"type Line = { sku: string;"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 61,
+      "timestamp": "2026-12-13T21:51:57.987292+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " quantity: number; unitCents: number };\\n\\n/**\\n * Groups basket lines by SK"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 62,
+      "timestamp": "2026-12-13T21:51:58.101931+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "U and sums their integer-cent subtotals before applying discounts.\\n * @param lines - Array of basket lines, each with SKU"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 63,
+      "timestamp": "2026-12-13T21:51:58.215292+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ", quantity, and unit price in cents.\\n * @param discounts - Object mapping SKUs to discount percentages (0-100)."
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 64,
+      "timestamp": "2026-12-13T21:51:58.326389+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "\\n * @returns Array of [sku, totalCents] pairs sorted by SKU.\\n */\\nfunction solve"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 65,
+      "timestamp": "2026-12-13T21:51:58.436531+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "(lines: Line[], discounts: Record<string, number>): [string, number][] {\\n  const totals: Record<string"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 66,
+      "timestamp": "2026-12-13T21:51:58.551420+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ", number> = {};\\n\\n  // Group lines by SKU and sum their subtotals\\n  for (const"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 67,
+      "timestamp": "2026-12-13T21:51:58.660818+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " line of lines) {\\n    if (line.quantity <= 0) continue; // Ignore zero-quantity lines\\n    const"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 68,
+      "timestamp": "2026-12-13T21:51:58.767211+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " discount = discounts[line.sku] || 0;\\n    const subtotal = line.unitCents * line"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 69,
+      "timestamp": "2026-12-13T21:51:58.871758+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ".quantity * (1 - discount / 100);\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 70,
+      "timestamp": "2026-12-13T21:51:58.977812+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "n    totals[line.sku] = (totals[line.sku] || 0) + subtotal;\\n  }\\n\\n  // Round half cents upward and"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 71,
+      "timestamp": "2026-12-13T21:51:59.087443+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " sort by SKU\\n  const result = Object.entries(totals)\\n    .map(([sku, total]) =>"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 72,
+      "timestamp": "2026-12-13T21:51:59.196456+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " [sku, Math.ceil(total)] as [string, number])\\n    .sort((a, b) => a["
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 73,
+      "timestamp": "2026-12-13T21:51:59.331424+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "0].localeCompare(b[0]));\\n\\n  return result;\\n}\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 74,
+      "timestamp": "2026-12-13T21:51:59.335356+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "optimizer-1",
+        "elapsed_ms": 2268,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1921,
+          "total_tokens": 2328,
+          "completion_tokens": 407,
+          "prompt_tokens_details": {
+            "cached_tokens": 228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 75,
+      "timestamp": "2026-12-13T21:51:59.338958+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "57eea85cf8064af2937a98daf5d08d3e",
+          "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+          "producing_task_id": "optimizer-1",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "8880f8144fd6474b8c582785ef05ca88",
+            "b1f3e1d62c0349c48a491e1628762548",
+            "3f1bc0952155426c9ba1a05fd000a146",
+            "6a3d75b7230c4778b0673b219e2bc559"
+          ],
+          "created_at": "2026-12-13T21:51:59.338933+00:00",
+          "content": "type Line = { sku: string; quantity: number; unitCents: number };\n\n/**\n * Groups basket lines by SKU and sums their integer-cent subtotals before applying discounts.\n * @param lines - Array of basket lines, each with SKU, quantity, and unit price in cents.\n * @param discounts - Object mapping SKUs to discount percentages (0-100).\n * @returns Array of [sku, totalCents] pairs sorted by SKU.\n */\nfunction solve(lines: Line[], discounts: Record<string, number>): [string, number][] {\n  const totals: Record<string, number> = {};\n\n  // Group lines by SKU and sum their subtotals\n  for (const line of lines) {\n    if (line.quantity <= 0) continue; // Ignore zero-quantity lines\n    const discount = discounts[line.sku] || 0;\n    const subtotal = line.unitCents * line.quantity * (1 - discount / 100);\n    totals[line.sku] = (totals[line.sku] || 0) + subtotal;\n  }\n\n  // Round half cents upward and sort by SKU\n  const result = Object.entries(totals)\n    .map(([sku, total]) => [sku, Math.ceil(total)] as [string, number])\n    .sort((a, b) => a[0].localeCompare(b[0]));\n\n  return result;\n}",
+          "summary": "Improved TypeScript code for the shopping basket pricing problem. Handles zero-quantity lines, sorts output by SKU, includes fully discounted positive-quantity SKUs as zero, and adds documentation. Preserves the solve entrypoint and uses only the standard library.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 76,
+      "timestamp": "2026-12-13T21:51:59.342569+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "57eea85cf8064af2937a98daf5d08d3e",
+        "task_id": "optimizer-1",
+        "parents": [
+          "8880f8144fd6474b8c582785ef05ca88",
+          "b1f3e1d62c0349c48a491e1628762548",
+          "3f1bc0952155426c9ba1a05fd000a146",
+          "6a3d75b7230c4778b0673b219e2bc559"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 77,
+      "timestamp": "2026-12-13T21:51:59.346354+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "verify-1",
+        "role": "verification",
+        "objective": "Evaluate the candidate against fixed acceptance criteria.",
+        "dependencies": [
+          "optimizer-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 78,
+      "timestamp": "2026-12-13T21:51:59.350014+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "verify-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 79,
+      "timestamp": "2026-12-13T21:51:59.353794+00:00",
+      "type": "evaluation.requested",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "57eea85cf8064af2937a98daf5d08d3e",
+        "source": "type Line = { sku: string; quantity: number; unitCents: number };\n\n/**\n * Groups basket lines by SKU and sums their integer-cent subtotals before applying discounts.\n * @param lines - Array of basket lines, each with SKU, quantity, and unit price in cents.\n * @param discounts - Object mapping SKUs to discount percentages (0-100).\n * @returns Array of [sku, totalCents] pairs sorted by SKU.\n */\nfunction solve(lines: Line[], discounts: Record<string, number>): [string, number][] {\n  const totals: Record<string, number> = {};\n\n  // Group lines by SKU and sum their subtotals\n  for (const line of lines) {\n    if (line.quantity <= 0) continue; // Ignore zero-quantity lines\n    const discount = discounts[line.sku] || 0;\n    const subtotal = line.unitCents * line.quantity * (1 - discount / 100);\n    totals[line.sku] = (totals[line.sku] || 0) + subtotal;\n  }\n\n  // Round half cents upward and sort by SKU\n  const result = Object.entries(totals)\n    .map(([sku, total]) => [sku, Math.ceil(total)] as [string, number])\n    .sort((a, b) => a[0].localeCompare(b[0]));\n\n  return result;\n}",
+        "experiment_id": "cart-pricing",
+        "cases": [
+          {
+            "id": "case-1",
+            "label": "Repeated SKU",
+            "args": [
+              [
+                {
+                  "sku": "a",
+                  "quantity": 2,
+                  "unitCents": 100
+                },
+                {
+                  "sku": "a",
+                  "quantity": 1,
+                  "unitCents": 50
+                }
+              ],
+              {}
+            ],
+            "expected": [
+              [
+                "a",
+                250
+              ]
+            ]
+          },
+          {
+            "id": "case-2",
+            "label": "Half-cent rounding",
+            "args": [
+              [
+                {
+                  "sku": "a",
+                  "quantity": 1,
+                  "unitCents": 101
+                }
+              ],
+              {
+                "a": 50
+              }
+            ],
+            "expected": [
+              [
+                "a",
+                51
+              ]
+            ]
+          },
+          {
+            "id": "case-3",
+            "label": "Round after grouping",
+            "args": [
+              [
+                {
+                  "sku": "a",
+                  "quantity": 1,
+                  "unitCents": 1
+                },
+                {
+                  "sku": "a",
+                  "quantity": 1,
+                  "unitCents": 1
+                }
+              ],
+              {
+                "a": 50
+              }
+            ],
+            "expected": [
+              [
+                "a",
+                1
+              ]
+            ]
+          },
+          {
+            "id": "case-4",
+            "label": "Sorted products",
+            "args": [
+              [
+                {
+                  "sku": "z",
+                  "quantity": 1,
+                  "unitCents": 10
+                },
+                {
+                  "sku": "a",
+                  "quantity": 1,
+                  "unitCents": 20
+                }
+              ],
+              {}
+            ],
+            "expected": [
+              [
+                "a",
+                20
+              ],
+              [
+                "z",
+                10
+              ]
+            ]
+          },
+          {
+            "id": "case-5",
+            "label": "Zero quantity",
+            "args": [
+              [
+                {
+                  "sku": "a",
+                  "quantity": 0,
+                  "unitCents": 500
+                }
+              ],
+              {}
+            ],
+            "expected": []
+          },
+          {
+            "id": "case-6",
+            "label": "Full discount",
+            "args": [
+              [
+                {
+                  "sku": "a",
+                  "quantity": 1,
+                  "unitCents": 100
+                }
+              ],
+              {
+                "a": 100
+              }
+            ],
+            "expected": [
+              [
+                "a",
+                0
+              ]
+            ]
+          },
+          {
+            "id": "case-7",
+            "label": "Empty basket",
+            "args": [
+              [],
+              {}
+            ],
+            "expected": []
+          }
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 80,
+      "timestamp": "2026-12-13T21:51:59.592255+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "2e54c68738bf4ed2a774c900e3512036",
+          "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+          "producing_task_id": "verify-1",
+          "type": "evaluation_result",
+          "schema_version": 1,
+          "parents": [
+            "57eea85cf8064af2937a98daf5d08d3e"
+          ],
+          "created_at": "2026-12-13T21:51:59.592226+00:00",
+          "content": "{\"artifact_id\":\"57eea85cf8064af2937a98daf5d08d3e\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-7\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+          "summary": "Browser-reported evaluation; not independently trusted.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 81,
+      "timestamp": "2026-12-13T21:51:59.596224+00:00",
+      "type": "evaluation.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "57eea85cf8064af2937a98daf5d08d3e",
+        "report": {
+          "artifact_id": "57eea85cf8064af2937a98daf5d08d3e",
+          "cases": [
+            {
+              "id": "case-1",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-2",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-3",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-4",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-5",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-6",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-7",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "environment": "isolated_browser"
+        },
+        "passed": true,
+        "trust": "browser_reported"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 82,
+      "timestamp": "2026-12-13T21:51:59.599844+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "model": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "6faf7defa0804e2684f9d49c73bcb09c",
+      "sequence": 83,
+      "timestamp": "2026-12-13T21:51:59.603470+00:00",
+      "type": "run.completed",
+      "payload": {
+        "outcome": "browser_reported_pass",
+        "final_artifact_id": "57eea85cf8064af2937a98daf5d08d3e",
+        "calls": 3,
+        "attempts": 3
+      }
+    }
+  ]
+}

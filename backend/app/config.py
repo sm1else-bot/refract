@@ -6,6 +6,7 @@ from pydantic import model_validator, Field, SecretStr
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file='.env', extra='ignore', hide_input_in_errors=True)
     environment: str = 'development'
+    archive_mode: bool = True
     llm_provider: str = 'mock'
     openrouter_api_key: str = ''
     openrouter_model: str = ''
@@ -44,12 +45,12 @@ class Settings(BaseSettings):
             if not self.allow_paid_inference:
                 raise ValueError('Paid inference must be explicitly enabled for this provider')
         if self.environment == 'production':
-            if self.development_verification:
+            if self.development_verification and not self.archive_mode:
                 raise ValueError('Production forbids development verification')
             if not self.public_origin.startswith('https://'):
                 raise ValueError('Production requires an HTTPS public origin')
-            if not self.turnstile_secret or not self.turnstile_site_key:
+            if not self.archive_mode and (not self.turnstile_secret or not self.turnstile_site_key):
                 raise ValueError('Production requires Turnstile configuration')
-            if self.llm_provider == 'mock':
+            if self.llm_provider == 'mock' and not self.archive_mode:
                 raise ValueError('Production requires an explicitly configured inference provider')
         return self

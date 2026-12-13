@@ -1,0 +1,88 @@
+[
+  {
+    "id": "8f643dfb09d14da094255ec9d5bdca93",
+    "run_id": "4fe6f15ddf41446cb5485238384d9451",
+    "producing_task_id": "input",
+    "type": "original_source",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:53:21.611159+00:00",
+    "content": "function solve(grid)\n    local largest = 0\n    for row = 1, #grid do\n        local count = 0\n        for col = 1, #grid[row] do\n            if grid[row][col] == 1 then count = count + 1 end\n        end\n        if count > largest then largest = count end\n    end\n    return largest\nend\n",
+    "summary": "Immutable original source",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "a62f5825c69242729c9436db6a000ade",
+    "run_id": "4fe6f15ddf41446cb5485238384d9451",
+    "producing_task_id": "input",
+    "type": "specification",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:53:21.616472+00:00",
+    "content": "Return the area of the largest four-directionally connected island in a rectangular binary grid.\nDiagonal cells are not connected. Return zero for an empty grid or water-only map.\nPreserve the input grid and use an iterative flood fill to avoid recursion depth limits.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "c04d1848ed2645f3b808aefdabb48a51",
+    "run_id": "4fe6f15ddf41446cb5485238384d9451",
+    "producing_task_id": "planner",
+    "type": "execution_plan",
+    "schema_version": 1,
+    "parents": [
+      "8f643dfb09d14da094255ec9d5bdca93",
+      "a62f5825c69242729c9436db6a000ade"
+    ],
+    "created_at": "2026-12-13T21:53:23.195616+00:00",
+    "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the problem requirements and identify the key components needed for the solution. Focus on the flood fill algorithm and handling disconnected components.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should clearly outline the approach to flood fill, handling disconnected components, and diagonal boundaries.\"},{\"id\":\"programmer-1\",\"role\":\"programmer\",\"objective\":\"Implement the flood fill algorithm to find the largest connected island in a grid. Ensure the solution handles disconnected components and diagonal boundaries correctly.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The code should correctly implement the flood fill algorithm and handle the specified requirements. The solution should be complete and ready for testing.\"}],\"completion_criteria\":\"The tasks are complete when the flood fill algorithm is correctly implemented and the solution handles disconnected components and diagonal boundaries as specified.\"}",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "0ad38c0facbb4ece96428a3e2dbaed7d",
+    "run_id": "4fe6f15ddf41446cb5485238384d9451",
+    "producing_task_id": "architect-1",
+    "type": "analysis",
+    "schema_version": 1,
+    "parents": [
+      "8f643dfb09d14da094255ec9d5bdca93",
+      "a62f5825c69242729c9436db6a000ade",
+      "c04d1848ed2645f3b808aefdabb48a51"
+    ],
+    "created_at": "2026-12-13T21:53:24.894327+00:00",
+    "content": "The problem requires implementing a flood fill algorithm to find the largest connected island in a grid. The key components include:\n\n1. **Flood Fill Algorithm**: Use an iterative approach to traverse and mark connected cells. This involves using a queue to manage the cells to be processed.\n2. **Handling Disconnected Components**: Iterate through the grid to find unvisited cells, apply the flood fill algorithm to each, and keep track of the largest area found.\n3. **Diagonal Boundaries**: Ensure that only four-directionally connected cells (up, down, left, right) are considered part of the same island.\n\nThe solution must preserve the input grid and use only the standard library. The iterative approach is chosen to avoid recursion depth limits.",
+    "summary": "The solution requires a flood fill algorithm to identify the largest connected island in a grid. The algorithm must handle disconnected components and ensure diagonal cells are not considered connected. The iterative approach is preferred to avoid recursion depth limits.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "e2ef1321fb43459eb4945ddde5de224d",
+    "run_id": "4fe6f15ddf41446cb5485238384d9451",
+    "producing_task_id": "programmer-1",
+    "type": "code_revision",
+    "schema_version": 1,
+    "parents": [
+      "8f643dfb09d14da094255ec9d5bdca93",
+      "a62f5825c69242729c9436db6a000ade",
+      "c04d1848ed2645f3b808aefdabb48a51",
+      "0ad38c0facbb4ece96428a3e2dbaed7d"
+    ],
+    "created_at": "2026-12-13T21:53:29.315549+00:00",
+    "content": "function solve(grid)\n    -- Check for empty grid or water-only map\n    if not grid or #grid == 0 or #grid[1] == 0 then return 0 end\n\n    local largest = 0\n    local rows, cols = #grid, #grid[1]\n    local visited = {}\n\n    -- Initialize visited table\n    for i = 1, rows do\n        visited[i] = {}\n        for j = 1, cols do\n            visited[i][j] = false\n        end\n    end\n\n    -- Directions for four-directional movement\n    local directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}\n\n    -- Iterate through each cell in the grid\n    for i = 1, rows do\n        for j = 1, cols do\n            if grid[i][j] == 1 and not visited[i][j] then\n                local queue = {{i, j}}\n                visited[i][j] = true\n                local count = 0\n\n                -- Process each cell in the queue\n                while #queue > 0 do\n                    local cell = table.remove(queue, 1)\n                    count = count + 1\n\n                    -- Check all four directions\n                    for _, dir in ipairs(directions) do\n                        local ni, nj = cell[1] + dir[1], cell[2] + dir[2]\n\n                        -- Check if the neighboring cell is within bounds and is land\n                        if ni >= 1 and ni <= rows and nj >= 1 and nj <= cols and grid[ni][nj] == 1 and not visited[ni][nj] then\n                            table.insert(queue, {ni, nj})\n                            visited[ni][nj] = true\n                        end\n                    end\n                end\n\n                -- Update the largest island found\n                if count > largest then largest = count end\n            end\n        end\n    end\n\n    return largest\nend\n",
+    "summary": "Implemented flood fill algorithm to find largest connected island in a grid. Handles disconnected components and diagonal boundaries correctly.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "2d8d71158cd3472099e170e704f9ea49",
+    "run_id": "4fe6f15ddf41446cb5485238384d9451",
+    "producing_task_id": "verify-1",
+    "type": "evaluation_result",
+    "schema_version": 1,
+    "parents": [
+      "e2ef1321fb43459eb4945ddde5de224d"
+    ],
+    "created_at": "2026-12-13T21:53:29.400860+00:00",
+    "content": "{\"artifact_id\":\"e2ef1321fb43459eb4945ddde5de224d\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-7\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+    "summary": "Browser-reported evaluation; not independently trusted.",
+    "validation_status": "schema_valid"
+  }
+]

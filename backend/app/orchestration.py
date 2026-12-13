@@ -3,7 +3,7 @@ from .contracts import Plan, TaskSpec, Artifact
 
 REGISTRY = {
     'architect': 'Interpret requirements and propose bounded designs.',
-    'programmer': 'Implement targeted corrections as complete Python revisions.',
+    'programmer': 'Implement targeted corrections as complete revisions in the experiment language.',
     'debugger': 'Identify root causes and testable defect hypotheses.',
     'optimizer': 'Propose algorithmic improvements preserving behavior.',
     'reviewer': 'Independently assess correctness and concrete failure risks.',

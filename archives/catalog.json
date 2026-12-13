@@ -1,0 +1,62 @@
+[
+  {
+    "id": "invoice-reconciliation",
+    "language": "python",
+    "title": "Reconcile invoice payments",
+    "description": "Currency conversion, partial payments and deterministic customer totals."
+  },
+  {
+    "id": "weighted-routing",
+    "language": "python",
+    "title": "Route a delivery network",
+    "description": "Weighted directed graphs, cheaper detours and unreachable destinations."
+  },
+  {
+    "id": "calendar-availability",
+    "language": "javascript",
+    "title": "Find bookable calendar gaps",
+    "description": "Interval clipping, overlapping meetings and minimum slot lengths."
+  },
+  {
+    "id": "lru-cache",
+    "language": "javascript",
+    "title": "Repair an LRU cache",
+    "description": "Cache recency, replacement and falsey values under an operation stream."
+  },
+  {
+    "id": "build-order",
+    "language": "typescript",
+    "title": "Order a build graph",
+    "description": "Dependency resolution, stable ordering and cycle detection."
+  },
+  {
+    "id": "cart-pricing",
+    "language": "typescript",
+    "title": "Price a shopping basket",
+    "description": "Integer money, repeated SKUs and correctly rounded discounts."
+  },
+  {
+    "id": "inventory-ledger",
+    "language": "sql",
+    "title": "Aggregate warehouse inventory",
+    "description": "Signed stock movements, SKU consolidation and low-stock filtering."
+  },
+  {
+    "id": "daily-revenue",
+    "language": "sql",
+    "title": "Calculate cumulative revenue",
+    "description": "Daily aggregation followed by a running-total window."
+  },
+  {
+    "id": "command-tokenizer",
+    "language": "lua",
+    "title": "Tokenize a command line",
+    "description": "Quoted arguments, escapes and malformed input."
+  },
+  {
+    "id": "island-survey",
+    "language": "lua",
+    "title": "Survey an island map",
+    "description": "Flood fill, disconnected components and diagonal boundaries."
+  }
+]

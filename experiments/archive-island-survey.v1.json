@@ -1,0 +1,184 @@
+{
+  "id": "island-survey",
+  "version": "1",
+  "category": "debugging",
+  "title": "Survey an island map",
+  "description": "Flood fill, disconnected components and diagonal boundaries.",
+  "difficulty": "Intermediate",
+  "language": "lua",
+  "source": "function solve(grid)\n    local largest = 0\n    for row = 1, #grid do\n        local count = 0\n        for col = 1, #grid[row] do\n            if grid[row][col] == 1 then count = count + 1 end\n        end\n        if count > largest then largest = count end\n    end\n    return largest\nend\n",
+  "specification": "Return the area of the largest four-directionally connected island in a rectangular binary grid.\nDiagonal cells are not connected. Return zero for an empty grid or water-only map.\nPreserve the input grid and use an iterative flood fill to avoid recursion depth limits.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+  "requirements": [
+    "Return the area of the largest four-directionally connected island in a rectangular binary grid.",
+    "Diagonal cells are not connected. Return zero for an empty grid or water-only map.",
+    "Preserve the input grid and use an iterative flood fill to avoid recursion depth limits."
+  ],
+  "expected_behavior": "Return the area of the largest four-directionally connected island in a rectangular binary grid.\nDiagonal cells are not connected. Return zero for an empty grid or water-only map.\nPreserve the input grid and use an iterative flood fill to avoid recursion depth limits.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Vertical island",
+      "args": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Vertical island",
+      "args": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "id": "case-2",
+      "label": "Diagonal separation",
+      "args": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "id": "case-3",
+      "label": "Multiple islands",
+      "args": [
+        [
+          [
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "id": "case-4",
+      "label": "All land",
+      "args": [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "id": "case-5",
+      "label": "Water only",
+      "args": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "id": "case-6",
+      "label": "Empty map",
+      "args": [
+        []
+      ],
+      "expected": 0
+    },
+    {
+      "id": "case-7",
+      "label": "One cell",
+      "args": [
+        [
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "architect",
+    "programmer",
+    "optimizer",
+    "test_engineer",
+    "reviewer",
+    "documentarian"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

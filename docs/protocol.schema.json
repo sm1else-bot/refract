@@ -394,8 +394,14 @@
         "type": "string"
       },
       "language": {
-        "const": "python",
         "default": "python",
+        "enum": [
+          "python",
+          "javascript",
+          "typescript",
+          "sql",
+          "lua"
+        ],
         "title": "Language",
         "type": "string"
       },
@@ -575,8 +581,14 @@
               "type": "string"
             },
             "language": {
-              "const": "python",
               "default": "python",
+              "enum": [
+                "python",
+                "javascript",
+                "typescript",
+                "sql",
+                "lua"
+              ],
               "title": "Language",
               "type": "string"
             },
@@ -1131,6 +1143,18 @@
         "error": {
           "title": "Error",
           "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
         }
       },
       "required": [

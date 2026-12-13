@@ -10,6 +10,14 @@ export class ExecutionSession {
   lab: LabState = $state.raw(emptyState());
   recording: Recording | null = $state.raw(null);
   experiments: Experiment[] = $state.raw([]);
+  archives: {id:string; title:string; language:string; passed:number; checks:number}[] = $state.raw([]);
+  archiveId = $state('');
+  async loadArchive(id: string) {
+    this.stopStream?.(); this.playing = false; this.activeRunId = '';
+    this.recording = await api<Recording>(`/api/recordings/archive/${id}`);
+    this.archiveId = id; this.selectedExperiment = id; this.mode = 'recorded';
+    this.sourceSelection = 'latest'; this.seek(1);
+  }
   config = $state<{
     mode: string;
     evaluation_enabled: boolean;
@@ -42,6 +50,7 @@ export class ExecutionSession {
   selectedExperiment = $state('');
   selectExperiment(id: string) {
     if (this.isRunning) return;
+    if (this.archives.some(a => a.id === id)) { void this.loadArchive(id); return; }
     this.selectedExperiment = id; this.lab = emptyState(); this.events = [];
     this.activeRunId = ''; this.sourceSelection = 'original'; this.mode = 'live';
   }
@@ -136,6 +145,13 @@ export class ExecutionSession {
       this.experiments = experiments;
       this.recording = recording;
       this.config = config;
+      this.archives = await api<typeof this.archives>('/api/recordings');
+      if (this.archives.length) {
+        this.experiments = experiments.filter(e => this.archives.some(a => a.id === e.id));
+        await this.loadArchive(this.archives.find(a => a.id === 'weighted-routing')?.id ?? this.archives[0].id);
+        if (end) this.seek(this.recording?.events.length ?? 0);
+        return;
+      }
       this.seek(end ? (recording?.events.length ?? 0) : 0);
       if (end) this.sourceSelection = 'original';
       if (config.mode === 'live' && !end) {
@@ -202,6 +218,7 @@ export class ExecutionSession {
     if (next !== undefined && next >= 0) this.seek(next + 1);
   }
   async runLive() {
+    if (this.config.mode === 'archive') { this.play(); return; }
     if (this.starting || this.isRunning || !this.experiment) return;
     this.cancelRequested = false;
     this.starting = true;

@@ -2,11 +2,16 @@
   import { onMount, untrack } from 'svelte';
   import * as monaco from 'monaco-editor/editor/editor.api';
   import 'monaco-editor/languages/definitions/python/register';
+  import 'monaco-editor/languages/definitions/javascript/register';
+  import 'monaco-editor/languages/definitions/typescript/register';
+  import 'monaco-editor/languages/definitions/sql/register';
+  import 'monaco-editor/languages/definitions/lua/register';
   import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
   import type { ChangeRegion } from '../lib/presentation';
 
   let {
     source,
+    language = 'python',
     original = '',
     diff = false,
     active = true,
@@ -17,6 +22,7 @@
     onChange,
   }: {
     source: string;
+    language?: string;
     original?: string;
     diff?: boolean;
     active?: boolean;
@@ -107,8 +113,8 @@
       },
     });
     if (active) monaco.editor.setTheme(dark ? 'refract-dark' : 'refract');
-    current = monaco.editor.createModel(source, 'python');
-    before = monaco.editor.createModel(original, 'python');
+    current = monaco.editor.createModel(source, language);
+    before = monaco.editor.createModel(original, language);
     editor = monaco.editor.create(host, {
       ...options,
       theme: active ? (dark ? 'refract-dark' : 'refract') : undefined,
@@ -150,6 +156,8 @@
   });
   $effect(() => {
     if (!mounted) return;
+    if (current) monaco.editor.setModelLanguage(current, language);
+    if (before) monaco.editor.setModelLanguage(before, language);
     if (current?.getValue() !== source) {
       const view = editor?.saveViewState();
       programmatic = true;
@@ -200,7 +208,7 @@
   });
 </script>
 
-<div class="editor" hidden={diff} bind:this={host} aria-label="Python source editor"></div>
+<div class="editor" hidden={diff} bind:this={host} aria-label="Source editor"></div>
 <div
   class="editor"
   hidden={!diff}

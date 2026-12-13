@@ -1,0 +1,244 @@
+{
+  "id": "calendar-availability",
+  "version": "1",
+  "category": "debugging",
+  "title": "Find bookable calendar gaps",
+  "description": "Interval clipping, overlapping meetings and minimum slot lengths.",
+  "difficulty": "Intermediate",
+  "language": "javascript",
+  "source": "function solve(window, meetings, minimum) {\n  meetings.sort((a, b) => a[0] - b[0]);\n  const gaps = [];\n  let cursor = window[0];\n  for (const [start, end] of meetings) {\n    if (start - cursor > minimum) gaps.push([cursor, start]);\n    cursor = end;\n  }\n  if (window[1] - cursor > minimum) gaps.push([cursor, window[1]]);\n  return gaps;\n}\n",
+  "specification": "Return all maximal free intervals within the half-open working window [start,end).\nClip meetings to the working window and merge overlaps and touching meetings. Ignore zero-length meetings.\nInclude gaps whose length equals minimum; preserve the meeting array and return gaps chronologically.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+  "requirements": [
+    "Return all maximal free intervals within the half-open working window [start,end).",
+    "Clip meetings to the working window and merge overlaps and touching meetings. Ignore zero-length meetings.",
+    "Include gaps whose length equals minimum; preserve the meeting array and return gaps chronologically."
+  ],
+  "expected_behavior": "Return all maximal free intervals within the half-open working window [start,end).\nClip meetings to the working window and merge overlaps and touching meetings. Ignore zero-length meetings.\nInclude gaps whose length equals minimum; preserve the meeting array and return gaps chronologically.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Exact slot length",
+      "args": [
+        [
+          0,
+          60
+        ],
+        [
+          [
+            20,
+            40
+          ]
+        ],
+        20
+      ],
+      "expected": [
+        [
+          0,
+          20
+        ],
+        [
+          40,
+          60
+        ]
+      ]
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Exact slot length",
+      "args": [
+        [
+          0,
+          60
+        ],
+        [
+          [
+            20,
+            40
+          ]
+        ],
+        20
+      ],
+      "expected": [
+        [
+          0,
+          20
+        ],
+        [
+          40,
+          60
+        ]
+      ]
+    },
+    {
+      "id": "case-2",
+      "label": "Nested meetings",
+      "args": [
+        [
+          0,
+          100
+        ],
+        [
+          [
+            10,
+            80
+          ],
+          [
+            20,
+            30
+          ]
+        ],
+        10
+      ],
+      "expected": [
+        [
+          0,
+          10
+        ],
+        [
+          80,
+          100
+        ]
+      ]
+    },
+    {
+      "id": "case-3",
+      "label": "Outside working hours",
+      "args": [
+        [
+          10,
+          50
+        ],
+        [
+          [
+            -10,
+            15
+          ],
+          [
+            45,
+            70
+          ]
+        ],
+        5
+      ],
+      "expected": [
+        [
+          15,
+          45
+        ]
+      ]
+    },
+    {
+      "id": "case-4",
+      "label": "No meetings",
+      "args": [
+        [
+          0,
+          30
+        ],
+        [],
+        10
+      ],
+      "expected": [
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    {
+      "id": "case-5",
+      "label": "Fully booked",
+      "args": [
+        [
+          0,
+          30
+        ],
+        [
+          [
+            0,
+            30
+          ]
+        ],
+        1
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-6",
+      "label": "Unsorted overlaps",
+      "args": [
+        [
+          0,
+          60
+        ],
+        [
+          [
+            30,
+            50
+          ],
+          [
+            10,
+            35
+          ]
+        ],
+        5
+      ],
+      "expected": [
+        [
+          0,
+          10
+        ],
+        [
+          50,
+          60
+        ]
+      ]
+    },
+    {
+      "id": "case-7",
+      "label": "Zero-length meeting",
+      "args": [
+        [
+          0,
+          20
+        ],
+        [
+          [
+            10,
+            10
+          ]
+        ],
+        5
+      ],
+      "expected": [
+        [
+          0,
+          20
+        ]
+      ]
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "architect",
+    "programmer",
+    "optimizer",
+    "test_engineer",
+    "reviewer",
+    "documentarian"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

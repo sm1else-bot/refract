@@ -1,0 +1,19 @@
+{
+  "id": "lru-cache",
+  "language": "javascript",
+  "title": "Repair an LRU cache",
+  "description": "Cache recency, replacement and falsey values under an operation stream.",
+  "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+  "outcome": "browser_reported_pass",
+  "calls": 3,
+  "tokens": 5875,
+  "checks": 6,
+  "passed": 6,
+  "baseline_passed": 3,
+  "revisions": 1,
+  "event_count": 81,
+  "model": "codestral-2508",
+  "started_at": "2026-12-13T21:51:38.201699+00:00",
+  "finished_at": "2026-12-13T21:51:44.151807+00:00",
+  "sha256": "a83aa989273370683168ec002d0342492dab63c985ee156aecec2add55ee380e"
+}

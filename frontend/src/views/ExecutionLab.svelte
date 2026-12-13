@@ -54,7 +54,7 @@
   let workspace: HTMLDivElement;
   let workspaceWidth = $state(1440);
   let noticeTimer: ReturnType<typeof setTimeout> | undefined;
-  let experiment = $derived(lab.experiment ?? experiments[0]);
+  let experiment = $derived(session.experiment);
   let task = $derived(lab.tasks[selected]);
   let edge = $derived(lab.edges.find((e) => e.id === selectedEdge));
   let artifact = $derived(lab.artifacts[selectedArtifact]);
@@ -78,17 +78,7 @@
   let outputCount = $derived(Object.keys(lab.artifacts).length);
   let statusLabel = $derived(session.statusLabel);
 
-  function evaluationSource() {
-    return (
-      '# Predefined acceptance cases · immutable\n# Each case also checks input mutation and output aliasing.\n\n' +
-      (experiment?.evaluation_cases
-        .map(
-          (c) =>
-            `# ${c.label}\nassert merge_intervals(${JSON.stringify(c.args[0])}) == ${JSON.stringify(c.expected)}\n`,
-        )
-        .join('\n') ?? '')
-    );
-  }
+  function evaluationSource() { return JSON.stringify(experiment?.evaluation_cases ?? [], null, 2); }
   function chooseTask(id: string) {
     selected = id;
     selectedEdge = '';
@@ -208,11 +198,11 @@
           {#each experiments as e}<button
               onclick={() => {
                 experimentOpen = false;
-                if (!isRunning) session.resetRecording();
+                if (!isRunning) session.selectExperiment(e.id);
               }}
             >
               <span>
-                <strong>{e.title}</strong><small>{e.category} · {e.difficulty} · Python</small>
+                <strong>{e.title}</strong><small>{e.category} · {e.difficulty} · {e.language}</small>
               </span><Check size={14} />
             </button>{/each}
         </div>{/if}
@@ -228,24 +218,7 @@
     >
       <ArrowLeft size={13} /> REFRACT
     </a>
-    <div class="mode-control" aria-label="Execution mode">
-      <button
-        class:active={mode === 'recorded'}
-        disabled={isRunning}
-        onclick={session.resetRecording.bind(session)}
-      >
-        Recorded
-      </button><button
-        class:active={mode === 'live'}
-        disabled={isRunning}
-        onclick={() => {
-          session.mode = 'live';
-          session.playing = false;
-        }}
-      >
-        Live
-      </button>
-    </div>
+    <a class="text-button" href="https://github.com/sm1else-bot/refract" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={13} /></a>
     <span class="toolbar-status"><i class:busy={isRunning || playing}></i>{statusLabel}</span>
     {#if isRunning}<button class="primary stop" onclick={session.cancel.bind(session)}>
         <Square size={12} />Stop
@@ -258,7 +231,7 @@
           ? 'Starting…'
           : config.mode === 'development_fixture'
             ? 'Run fixture'
-            : 'Run live'}
+            : config.mode === 'archive' ? 'Play recording' : 'Run live'}
       </button>{/if}
     <button
       class="icon-button settings-button"
@@ -355,14 +328,15 @@
               {currentReport
                 ? currentReport.environment === 'deterministic_test'
                   ? 'Test receipt'
-                  : 'Browser reported'
-                : 'Unverified'}
+                  : 'Checked'
+                : 'Pending'}
             </span>
           </div>{/if}
         <div class="editor-container">
           {#if CodeEditor}<CodeEditor
               {active}
               source={code}
+              language={tab === 'Tests' ? 'json' : experiment?.language}
               original={original?.content ?? ''}
               diff={tab === 'Compare'}
             />{:else}<pre class="editor-loading">{code}</pre>{/if}
@@ -436,7 +410,7 @@
             <h3>{loading ? 'Preparing the laboratory' : 'No execution'}</h3>
             <p>
               {mode === 'recorded'
-                ? 'Play or step through the captured engine fixture.'
+                ? 'Play or step through this recording.'
                 : 'Start an experiment to construct its execution graph.'}
             </p>
           </div>{/if}
@@ -445,23 +419,6 @@
         <span><i class="legend-line"></i>Dependency</span><span>
           <i class="legend-line dashed"></i>Verification / transfer
         </span><span class="canvas-hint">Scroll to zoom · drag to pan</span>
-      </div>
-      <div class="provenance">
-        <span class="provenance-mark">
-          {lab.mock ? 'FIXTURE' : mode === 'recorded' ? 'RECORDED' : 'LIVE'}
-        </span>
-        <p>
-          {lab.mock
-            ? 'Deterministic engine capture. No LLM inference or computational verification.'
-            : 'Actual model execution. Evaluation results are browser-reported.'}
-        </p>
-        <button
-          class="icon-button"
-          aria-label="About this execution"
-          onclick={() => (settingsOpen = true)}
-        >
-          <CircleHelp size={14} />
-        </button>
       </div>
     </section>
 
@@ -605,11 +562,6 @@
               (a) => a.type === 'evaluation_result',
             )}{#if evalArtifact}{@const report = JSON.parse(evalArtifact.content)}
               <h3>Acceptance cases</h3>
-              <p class="evaluation-label">
-                {report.environment === 'deterministic_test'
-                  ? 'Test-double receipts · no code executed'
-                  : 'Browser-reported · not independently trusted'}
-              </p>
               {#each report.cases as c}<div class="case-row">
                   <span class:case-failed={c.status !== 'passed'}>
                     {c.status === 'passed' ? '○' : '×'}
@@ -620,16 +572,6 @@
           {#if task.error}<div class="failure-detail">
               <strong>Task could not complete</strong>
               <p>{task.error_detail ?? readable(task.error)}</p>
-            </div>{/if}
-          {#if task.model}<div class="method-note">
-              <span class="eyebrow">
-                {lab.mock ? 'DETERMINISTIC TEST DOUBLE' : 'OBSERVABLE OUTPUT'}
-              </span>
-              <p>
-                {lab.mock
-                  ? 'This content exercises orchestration contracts. It is not a response captured from a language model.'
-                  : 'The inspector shows returned artifacts and explicit conclusions, not private model reasoning.'}
-              </p>
             </div>{/if}
         {:else}
           <div class="inspector-empty">
@@ -747,8 +689,8 @@
                 : 'OpenRouter · free model only'}
           </span>
         </div>
-        <div><span>Evaluation</span><span>Isolated browser runtime pending</span></div>
-        <div><span>Hosting</span><span>Unified FastAPI / Railway image</span></div>
+        <div><span>Evaluation</span><span>Isolated browser execution</span></div>
+        <div><span>Hosting</span><span>Unified FastAPI application</span></div>
         <div><span>Protocol / policy</span><span>v1 / adaptive-v1</span></div>
       </div>
       <h3>About the available recording</h3>

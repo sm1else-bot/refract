@@ -25,7 +25,7 @@ def create_app(settings: Settings | None = None, provider=None):
     settings = settings or Settings()
     ledger = Ledger(settings.database_path)
     experiments = load_experiments()
-    inference = provider or (MockProvider(delay=.4) if settings.llm_provider == 'mock' else OpenAICompatible(settings) if settings.llm_provider == 'openai_compatible' else OpenRouter(settings))
+    inference = provider or (MockProvider(delay=.4) if settings.archive_mode or settings.llm_provider == 'mock' else OpenAICompatible(settings) if settings.llm_provider == 'openai_compatible' else OpenRouter(settings))
     runs: dict[str, Run] = {}
     slots = asyncio.Semaphore(settings.max_concurrent_model_calls)
 
@@ -79,7 +79,7 @@ def create_app(settings: Settings | None = None, provider=None):
             origins = {base} if settings.environment == 'production' else {base, settings.public_origin}
             scripts = ' '.join(f'{origin}/{folder}/' for origin in origins for folder in ('execution', 'runtime'))
             connections = ' '.join(f'{origin}/runtime/ {origin}/execution/worker.js' for origin in origins)
-            response.headers['Content-Security-Policy'] = f"default-src 'none'; script-src {scripts} 'wasm-unsafe-eval'; connect-src {connections}; worker-src blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+            response.headers['Content-Security-Policy'] = f"default-src 'none'; script-src {scripts} 'unsafe-eval' 'wasm-unsafe-eval'; connect-src {connections}; worker-src blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         else:
             response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace('frame-src https:', "frame-src 'self' https:")
         if request.url.path.startswith('/api/'):
@@ -98,11 +98,25 @@ def create_app(settings: Settings | None = None, provider=None):
 
     @app.get('/api/config')
     async def config():
-        return {'mode':'development_fixture' if inference.is_mock else 'live', 'turnstile_site_key':settings.turnstile_site_key, 'evaluation_enabled':True, 'provider':settings.llm_provider, 'model':None if inference.is_mock else inference.model}
+        return {'mode':'archive' if (ROOT/'archives/manifest.json').exists() else 'development_fixture' if inference.is_mock else 'live', 'turnstile_site_key':settings.turnstile_site_key, 'evaluation_enabled':True, 'provider':settings.llm_provider, 'model':json.loads((ROOT/'archives/manifest.json').read_text(encoding='utf-8'))[0]['model'] if settings.archive_mode and (ROOT/'archives/manifest.json').exists() else None if inference.is_mock else inference.model}
 
     @app.get('/api/experiments')
     async def list_experiments():
         return [e.model_dump() for e in experiments.values()]
+
+    @app.get('/api/recordings')
+    async def recordings():
+        path = ROOT / 'archives' / 'manifest.json'
+        return json.loads(path.read_text(encoding='utf-8')) if path.exists() else []
+
+    @app.get('/api/recordings/archive/{recording_id}')
+    async def archived_recording(recording_id: str):
+        if not recording_id.replace('-', '').isalnum():
+            raise HTTPException(404, 'Recording not found')
+        path = ROOT / 'archives' / recording_id / 'events.json'
+        if not path.is_file():
+            raise HTTPException(404, 'Recording not found')
+        return FileResponse(path, media_type='application/json')
 
     @app.get('/api/recordings/flagship')
     async def recording():
@@ -113,6 +127,8 @@ def create_app(settings: Settings | None = None, provider=None):
 
     @app.post('/api/runs', status_code=201)
     async def start_run(body: RunRequest, request: Request):
+        if settings.archive_mode:
+            raise HTTPException(403, 'Recording playback mode')
         experiment = experiments.get(body.experiment_id)
         if not experiment:
             raise HTTPException(404, 'Unknown experiment')
