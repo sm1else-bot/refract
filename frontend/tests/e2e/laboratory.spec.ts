@@ -3,7 +3,7 @@ import path from 'node:path';
 
 test('inspects genuine graph tasks, edges, artifacts, revisions and comparison',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/lab');
   await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
   await expect(page.locator('.svelte-flow__node')).toHaveCount(8);
   await expect(page.locator('.monaco-editor').first()).toBeVisible();
@@ -29,7 +29,7 @@ test('inspects genuine graph tasks, edges, artifacts, revisions and comparison',
 });
 
 test('recording supports restart, stepping, scrub, speed and play/pause',async({page})=>{
-  await page.goto('/');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
+  await page.goto('/lab');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Restart recording'}).click();
   await expect(page.locator('.svelte-flow__node')).toHaveCount(0);
   await page.getByRole('button',{name:'Step to next event'}).click();
@@ -46,7 +46,7 @@ test('recording supports restart, stepping, scrub, speed and play/pause',async({
 });
 
 test('panels resize by pointer and keyboard without overflow',async({page})=>{
-  await page.goto('/');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
+  await page.goto('/lab');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
   const separator=page.getByRole('separator',{name:'Resize source panel'});
   const before=await page.locator('.source-panel').boundingBox();
   const box=(await separator.boundingBox())!;
@@ -63,7 +63,7 @@ test('panels resize by pointer and keyboard without overflow',async({page})=>{
 });
 
 test('runs the actual local engine and honestly reports evaluation unavailable',async({page})=>{
-  await page.goto('/');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
+  await page.goto('/lab');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Run fixture'}).click();
   await expect(page.getByRole('button',{name:'Stop',exact:true})).toBeVisible();
   await expect(page.locator('.toolbar-status')).toContainText('evaluation unavailable',{timeout:15000});
@@ -75,7 +75,7 @@ test('runs the actual local engine and honestly reports evaluation unavailable',
 });
 
 test('cancels an in-flight run',async({page})=>{
-  await page.goto('/');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
+  await page.goto('/lab');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Run fixture'}).click();
   await page.getByRole('button',{name:'Stop',exact:true}).click();
   await expect(page.locator('.toolbar-status')).toContainText('Cancelled');
@@ -89,7 +89,7 @@ test('renders model content as text and recovers from run admission failure',asy
     await route.fulfill({json:data});
   });
   await page.route('**/api/runs',route=>route.fulfill({status:429,json:{detail:'The laboratory is at capacity. Explore a recorded experiment.'}}));
-  await page.goto('/');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
+  await page.goto('/lab');await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
   await expect(page.locator('.output-summary')).toContainText('<img src=x');
   expect(await page.locator('.output-summary img').count()).toBe(0);
   await page.getByRole('button',{name:'Run fixture'}).click();
@@ -100,7 +100,7 @@ test('renders model content as text and recovers from run admission failure',asy
 
 for(const viewport of [{width:1440,height:900},{width:1920,height:1080},{width:1280,height:800},{width:2560,height:1440}]) {
   test(`visual inspection ${viewport.width}x${viewport.height}`,async({page})=>{
-    await page.setViewportSize(viewport);await page.goto('/');
+    await page.setViewportSize(viewport);await page.goto('/lab');
     await expect(page.getByText('Fixture ready',{exact:true})).toBeAttached();
     await expect(page.locator('.svelte-flow__node')).toHaveCount(8);
     await page.waitForTimeout(400);

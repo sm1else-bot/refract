@@ -4,7 +4,7 @@
   import 'monaco-editor/languages/definitions/python/register';
   import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 
-  let { source, original = '', diff = false }: {source: string; original?: string; diff?: boolean} = $props();
+  let { source, original = '', diff = false, active = true }: {source: string; original?: string; diff?: boolean; active?: boolean} = $props();
   let host: HTMLDivElement;
   let diffHost: HTMLDivElement;
   let editor: monaco.editor.IStandaloneCodeEditor | undefined;
@@ -29,6 +29,9 @@
     return ()=>{comparison?.setModel(null);comparison?.dispose();editor?.setModel(null);editor?.dispose();current?.dispose();before?.dispose();};
   });
 
+  $effect(()=>{
+    if(mounted&&active)monaco.editor.setTheme('refract');
+  });
   $effect(()=>{
     if(!mounted) return;
     if(current?.getValue()!==source) current?.setValue(source);

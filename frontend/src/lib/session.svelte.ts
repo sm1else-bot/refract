@@ -1,0 +1,113 @@
+import { emptyState, reconstruct, reduceEvent, revisions, readable } from './state';
+import { api, connect } from './stream';
+import type { Experiment, LabEvent, LabState, Recording } from './types';
+
+export const SESSION = Symbol('refract-execution');
+
+/** One owner for execution, transport and replay. Views only select presentations. */
+export class ExecutionSession {
+  lab:LabState = $state.raw(emptyState());
+  recording:Recording|null = $state.raw(null);
+  experiments:Experiment[] = $state.raw([]);
+  config = $state({mode:'development_fixture',evaluation_enabled:false,turnstile_site_key:''});
+  mode = $state<'recorded'|'live'>('recorded');
+  playing = $state(false);
+  cursor = $state(0);
+  speed = $state(1);
+  error = $state('');
+  connection = $state('');
+  loading = $state(true);
+  starting = $state(false);
+  sourceSelection = $state('latest');
+  events:LabEvent[] = $state.raw([]);
+  turnstileToken = '';
+  onTokenConsumed?:()=>void;
+  private stopStream?:()=>void;
+  private timer?:ReturnType<typeof setTimeout>;
+  private initialized=false;
+
+  get experiment(){return this.lab.experiment??this.experiments[0];}
+  get original(){return Object.values(this.lab.artifacts).find(a=>a.type==='original_source');}
+  get originalSource(){return this.original?.content??this.experiment?.source??'';}
+  get allRevisions(){return revisions(this.lab);}
+  get revision(){return this.sourceSelection==='original'?undefined:this.allRevisions.find(a=>a.id===this.sourceSelection)??this.allRevisions.at(-1);}
+  get source(){return this.revision?.content??this.originalSource;}
+  get isRunning(){return this.starting||this.mode==='live'&&['ready','running'].includes(this.lab.status)&&!!this.lab.runId&&!['invalid_stream','stream_unavailable'].includes(this.connection);}
+  get hasTokens(){return Object.values(this.lab.tasks).some(t=>t.usage?.total_tokens!==undefined);}
+  get tokens(){return Object.values(this.lab.tasks).reduce((n,t)=>n+(t.usage?.total_tokens??0),0);}
+  get statusLabel(){return this.loading?'Loading laboratory':this.isRunning?'Running':this.lab.status==='failed'?readable(this.lab.error):this.mode==='recorded'?this.playing?'Playing fixture':'Fixture ready':this.lab.status==='cancelled'?'Cancelled':readable(this.lab.outcome||this.lab.status);}
+
+  constructor(){
+    $effect(()=>{
+      if(this.timer)clearTimeout(this.timer);
+      if(this.playing&&this.recording&&this.cursor<this.recording.events.length){
+        const event=this.recording.events[this.cursor];
+        const previous=this.recording.events[Math.max(0,this.cursor-1)];
+        const delay=Math.min(1200,Math.max(60,Date.parse(event.timestamp)-Date.parse(previous.timestamp)))/this.speed;
+        this.timer=setTimeout(()=>this.seek(this.cursor+1),delay);
+      }else if(this.playing&&this.recording&&this.cursor>=this.recording.events.length)this.playing=false;
+      return ()=>{if(this.timer)clearTimeout(this.timer);};
+    });
+  }
+
+  async initialize(end=false){
+    if(this.initialized)return;
+    this.initialized=true;
+    try{
+      const [experiments,recording,config]=await Promise.all([api<Experiment[]>('/api/experiments'),api<Recording>('/api/recordings/flagship'),api<typeof this.config>('/api/config')]);
+      this.experiments=experiments;this.recording=recording;this.config=config;
+      this.seek(end?recording.events.length:0);
+    }catch(error){this.error=error instanceof Error?error.message:'Unable to load experiment';}
+    finally{this.loading=false;}
+  }
+  seek(value:number){
+    if(!this.recording||this.mode!=='recorded')return;
+    this.cursor=Math.max(0,Math.min(value,this.recording.events.length));
+    this.events=this.recording.events.slice(0,this.cursor);
+    this.lab=reconstruct(this.recording.events,this.cursor);
+  }
+  resetRecording(){
+    if(!this.recording||this.isRunning)return;
+    this.stopStream?.();this.mode='recorded';this.playing=false;this.connection='';this.error='';this.sourceSelection='latest';this.seek(this.recording.events.length);
+  }
+  restart(){if(this.isRunning)return;this.mode='recorded';this.playing=false;this.sourceSelection='latest';this.seek(0);}
+  resetSource(){this.sourceSelection='original';}
+  play(){
+    if(!this.recording||this.isRunning)return;
+    if(this.mode!=='recorded'){this.mode='recorded';this.seek(0);}
+    if(this.cursor>=this.recording.events.length)this.seek(0);
+    this.playing=!this.playing;
+  }
+  step(){
+    if(this.isRunning)return;
+    this.mode='recorded';this.playing=false;
+    const next=this.recording?.events.findIndex((e,i)=>i>=this.cursor&&['task.created','task.completed','task.failed','evaluation.completed','run.completed'].includes(e.type));
+    if(next!==undefined&&next>=0)this.seek(next+1);
+  }
+  async runLive(){
+    if(this.starting||this.isRunning||!this.experiment)return;
+    this.starting=true;this.error='';this.playing=false;
+    try{
+      const result=await api<{run_id:string}>('/api/runs',{experiment_id:this.experiment.id,turnstile_token:this.turnstileToken});
+      this.stopStream?.();this.connection='connecting';this.mode='live';this.lab=emptyState();this.events=[];this.sourceSelection='latest';
+      this.stopStream=connect(result.run_id,event=>{
+        this.lab=reduceEvent(this.lab,event);
+        this.events=[...this.events,event];
+        if(event.type==='evaluation.requested'){
+          const cases=(event.payload.cases as {id:string}[]).map(c=>({id:c.id,status:'unavailable',detail:'An isolated browser execution origin is not configured.'}));
+          void api(`/api/runs/${result.run_id}/evaluation`,{artifact_id:event.payload.artifact_id,environment:'isolated_browser',cases}).catch(e=>this.error=String(e.message));
+        }
+      },status=>{
+        this.connection=status;
+        if(status==='invalid_stream')this.error='The execution stream could not be validated. Restart the experiment to recover.';
+        if(status==='stream_unavailable')this.error='The execution connection was lost. Return to the recording or start a new experiment.';
+      });
+      this.turnstileToken='';this.onTokenConsumed?.();
+    }catch(error){this.error=error instanceof Error?error.message:'Unable to start experiment';}
+    finally{this.starting=false;}
+  }
+  async cancel(){
+    try{await api(`/api/runs/${this.lab.runId}/cancel`,{});}catch(error){this.error=String(error);}
+  }
+  dispose(){this.stopStream?.();if(this.timer)clearTimeout(this.timer);}
+}
