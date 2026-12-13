@@ -2,6 +2,7 @@ export type Json = string | number | boolean | null | Json[] | { [key: string]: 
 export interface Experiment {
   id: string; version: string; title: string; description: string; difficulty: string;
   category: string; language: string; source: string; specification: string;
+  entrypoint: string; execution_limits: Record<string, number>;
   requirements: string[]; evaluation_cases: {id: string; label: string; args: Json[]; expected: Json}[];
 }
 export interface Artifact {

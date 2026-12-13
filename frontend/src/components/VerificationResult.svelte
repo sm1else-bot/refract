@@ -14,8 +14,7 @@
     </strong><span>{fixture ? 'Fixture receipts' : 'Browser reported'}</span>
   </div>
   {#if unavailable}<p class="p-evaluation-note">
-      Isolated Python execution is not configured. This candidate has not been computationally
-      verified.
+      {report.cases.find(c => c.detail)?.detail ?? 'Python execution could not start.'}
     </p>{:else if fixture}<p class="p-evaluation-note">
       Test-double results for this recording. No Python was executed.
     </p>{/if}

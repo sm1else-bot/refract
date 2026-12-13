@@ -3,7 +3,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
   plugins: [svelte()],
-  server: { proxy: { '/api': 'http://127.0.0.1:8000' } },
+  server: { proxy: { '/api': 'http://127.0.0.1:8000', '/execution': 'http://127.0.0.1:8000', '/runtime': 'http://127.0.0.1:8000' } },
   build: { target: 'es2022' },
   worker: { format: 'es' },
 });

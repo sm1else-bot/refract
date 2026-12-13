@@ -1,4 +1,5 @@
 import { emptyState, reconstruct, reduceEvent, revisions, readable } from './state';
+import { evaluate } from './evaluate';
 import { api, connect } from './stream';
 import type { Experiment, LabEvent, LabState, Recording } from './types';
 
@@ -38,8 +39,14 @@ export class ExecutionSession {
   private initialized = false;
   private cancelRequested = false;
 
+  selectedExperiment = $state('');
+  selectExperiment(id: string) {
+    if (this.isRunning) return;
+    this.selectedExperiment = id; this.lab = emptyState(); this.events = [];
+    this.activeRunId = ''; this.sourceSelection = 'original'; this.mode = 'live';
+  }
   get experiment() {
-    return this.lab.experiment ?? this.experiments[0];
+    return this.lab.experiment ?? this.experiments.find(e => e.id === this.selectedExperiment) ?? this.experiments[0];
   }
   get original() {
     return Object.values(this.lab.artifacts).find((a) => a.type === 'original_source');
@@ -219,16 +226,12 @@ export class ExecutionSession {
           this.lab = reduceEvent(this.lab, event);
           this.events = [...this.events, event];
           if (event.type === 'evaluation.requested') {
-            const cases = (event.payload.cases as { id: string }[]).map((c) => ({
-              id: c.id,
-              status: 'unavailable',
-              detail: 'An isolated browser execution origin is not configured.',
-            }));
-            void api(`/api/runs/${result.run_id}/evaluation`, {
-              artifact_id: event.payload.artifact_id,
-              environment: 'isolated_browser',
-              cases,
-            }).catch((e) => (this.error = String(e.message)));
+            void evaluate(String(event.payload.source), this.lab.experiment!).then(cases =>
+              api(`/api/runs/${result.run_id}/evaluation`, {
+                artifact_id: event.payload.artifact_id,
+                environment: 'isolated_browser', cases,
+              })
+            ).catch((e) => (this.error = String(e.message)));
           }
         },
         (status) => {

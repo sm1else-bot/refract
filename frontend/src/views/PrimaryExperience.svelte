@@ -202,6 +202,8 @@
         id="primary-experiment"
         aria-label="Experiment"
         disabled={session.isRunning}
+        value={session.experiment?.id}
+        onchange={(e) => session.selectExperiment(e.currentTarget.value)}
       >
         {#each session.experiments as experiment}<option value={experiment.id}>
             {experiment.title}
@@ -278,7 +280,7 @@
           </ul>{/if}
       </div>
       <div class="p-file-toolbar">
-        <span class="p-file-name"><FileCode2 size={13} />interval_union.py</span>
+        <span class="p-file-name"><FileCode2 size={13} />{session.experiment?.id === 'code-refactoring' ? 'analysis.py' : 'interval_union.py'}</span>
         <div class="p-revision-segment">
           <button
             class:p-selected={session.sourceSelection === 'original'}

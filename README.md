@@ -29,7 +29,9 @@ In another terminal, run `npm run dev` in `frontend/`. Vite serves port 5173 and
 
 The default provider is a deterministic development double. No API key is required and no real model calls occur. The recorded fixture is captured from the real engine with mock inference and test-double evaluation receipts, visibly identified in both interfaces.
 
-Python execution is intentionally unavailable until a separate isolated browser execution context is configured. Submitted/generated code never executes on the application host. Source editing is currently restricted to curated experiments.
+Python checks execute in a disposable Pyodide worker inside an opaque-origin sandboxed iframe. The pinned runtime is bundled locally; its execution context cannot access application cookies or API endpoints. A time limit destroys the execution frame. Results remain browser-reported, rather than server-attested. Generated code never executes on the application host. Source editing is currently restricted to curated experiments.
+
+The default example restores the original prototype’s duplicate-finder and statistics module: formatting, linear-time duplicate detection, empty-input repair, supplemental tests and documentation. Eight fixed acceptance cases run against each candidate; actual failures feed the existing bounded repair loop. The interval example remains available through the selector.
 
 `.env.example` documents optional OpenRouter and production settings. A model must be explicitly selected and verified as free before inference is enabled. There is no paid fallback.
 

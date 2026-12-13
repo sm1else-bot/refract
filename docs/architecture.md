@@ -104,9 +104,9 @@ No public source, generated candidate, generated test, patch or counterexample e
 
 The interface renders model content as Svelte text. There is no model HTML, `{@html}`, Markdown-to-HTML renderer or scriptable preview. Tests inject an HTML payload and verify that it remains literal text. Responses apply CSP, no-sniff, no-referrer and restricted permissions. Production API documentation is disabled, and reserved API/assets/runtime paths cannot fall through to the SPA.
 
-**Pyodide is not shipped or enabled in Milestone 02.** A same-origin worker is not presented as a security sandbox: it could access application storage or credentialed resources. Until an appropriately separate execution origin, restricted network policy, fresh contexts, message validation and hard termination are implemented, the frontend sends `unavailable` for every requested case. This makes runs end honestly instead of inventing successful verification. Missing runtime assets return 404.
+**Browser evaluation is now enabled.** A pinned, locally bundled Pyodide runtime runs in a disposable worker inside an opaque-origin sandboxed iframe. Static-resource-only CSP, credential-free asset CORS, application API origin rejection and parent-controlled termination isolate candidate execution. See [browser-evaluation.md](browser-evaluation.md) for the implemented boundary and smoke check.
 
-Browser execution in Milestone 03 must isolate code from the application origin and private browser state. That small execution-only origin may be distinct while the primary app stays one Railway service. No infrastructure or DNS for it has been created.
+The iframe uses a browser-created opaque origin without a separate hosted domain. The primary app remains one Railway service; no infrastructure or DNS changes were made.
 
 ## Two shared presentation layers
 
@@ -126,7 +126,7 @@ Pipeline output regions are height-bounded and scrollable. Manual expand/collaps
 
 The primary statistics show completed tasks, source revisions, measured event elapsed time and provider-reported tokens when available. Quotas, mock-call accounting and internal budgets remain in the Lab. The primary app does not fabricate token usage, run checks on the host or claim test-double receipts are computational evidence. Fixture and unavailable evaluation states remain explicit.
 
-Replay, graph and pipeline derive from the same captured events. No inference occurs on page load. The shipped recording still uses deterministic inference and evaluation doubles; genuine model recordings and isolated Python execution remain later milestones.
+Replay, graph and pipeline derive from the same captured events. No inference occurs on page load. Historical recordings preserve their original evaluation receipts. Live runs now execute the fixed Python suite in the isolated browser context; this does not retroactively verify old recordings.
 
 ## Native local and Railway operation
 

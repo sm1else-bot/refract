@@ -73,6 +73,15 @@ def create_app(settings: Settings | None = None, provider=None):
         response.headers['Referrer-Policy'] = 'no-referrer'
         response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
         response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self' blob:; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+        if request.url.path.startswith(('/execution/', '/runtime/')):
+            base = settings.public_origin if settings.environment == 'production' else str(request.base_url).rstrip('/')
+            response.headers['Access-Control-Allow-Origin'] = '*'
+            origins = {base} if settings.environment == 'production' else {base, settings.public_origin}
+            scripts = ' '.join(f'{origin}/{folder}/' for origin in origins for folder in ('execution', 'runtime'))
+            connections = ' '.join(f'{origin}/runtime/ {origin}/execution/worker.js' for origin in origins)
+            response.headers['Content-Security-Policy'] = f"default-src 'none'; script-src {scripts} 'wasm-unsafe-eval'; connect-src {connections}; worker-src blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+        else:
+            response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace('frame-src https:', "frame-src 'self' https:")
         if request.url.path.startswith('/api/'):
             response.headers['Cache-Control'] = 'no-store'
         return response
@@ -89,7 +98,7 @@ def create_app(settings: Settings | None = None, provider=None):
 
     @app.get('/api/config')
     async def config():
-        return {'mode':'development_fixture' if inference.is_mock else 'live', 'turnstile_site_key':settings.turnstile_site_key, 'evaluation_enabled':False, 'provider':settings.llm_provider, 'model':None if inference.is_mock else inference.model}
+        return {'mode':'development_fixture' if inference.is_mock else 'live', 'turnstile_site_key':settings.turnstile_site_key, 'evaluation_enabled':True, 'provider':settings.llm_provider, 'model':None if inference.is_mock else inference.model}
 
     @app.get('/api/experiments')
     async def list_experiments():
@@ -186,6 +195,9 @@ def create_app(settings: Settings | None = None, provider=None):
         raise HTTPException(404, 'API route not found')
 
     dist = Path(settings.frontend_dist)
+    for folder in ('execution', 'runtime'):
+        if (dist / folder).is_dir():
+            app.mount('/' + folder, StaticFiles(directory=dist / folder), name=folder)
     if (dist / 'assets').is_dir():
         app.mount('/assets', StaticFiles(directory=dist / 'assets'), name='assets')
 
