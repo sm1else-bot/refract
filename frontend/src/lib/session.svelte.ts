@@ -18,6 +18,7 @@ export class ExecutionSession {
   connection = $state('');
   loading = $state(true);
   starting = $state(false);
+  activeRunId = $state('');
   sourceSelection = $state('latest');
   events:LabEvent[] = $state.raw([]);
   turnstileToken = '';
@@ -25,14 +26,15 @@ export class ExecutionSession {
   private stopStream?:()=>void;
   private timer?:ReturnType<typeof setTimeout>;
   private initialized=false;
+  private cancelRequested=false;
 
   get experiment(){return this.lab.experiment??this.experiments[0];}
   get original(){return Object.values(this.lab.artifacts).find(a=>a.type==='original_source');}
   get originalSource(){return this.original?.content??this.experiment?.source??'';}
   get allRevisions(){return revisions(this.lab);}
-  get revision(){return this.sourceSelection==='original'?undefined:this.allRevisions.find(a=>a.id===this.sourceSelection)??this.allRevisions.at(-1);}
+  get revision(){return this.sourceSelection==='latest'?this.allRevisions.at(-1):this.allRevisions.find(a=>a.id===this.sourceSelection);}
   get source(){return this.revision?.content??this.originalSource;}
-  get isRunning(){return this.starting||this.mode==='live'&&['ready','running'].includes(this.lab.status)&&!!this.lab.runId&&!['invalid_stream','stream_unavailable'].includes(this.connection);}
+  get isRunning(){return this.starting||this.mode==='live'&&!!this.activeRunId&&(!this.lab.runId||this.lab.runId===this.activeRunId)&&['ready','running'].includes(this.lab.status)&&!['invalid_stream','stream_unavailable'].includes(this.connection);}
   get hasTokens(){return Object.values(this.lab.tasks).some(t=>t.usage?.total_tokens!==undefined);}
   get tokens(){return Object.values(this.lab.tasks).reduce((n,t)=>n+(t.usage?.total_tokens??0),0);}
   get statusLabel(){return this.loading?'Loading laboratory':this.isRunning?'Running':this.lab.status==='failed'?readable(this.lab.error):this.mode==='recorded'?this.playing?'Playing fixture':'Fixture ready':this.lab.status==='cancelled'?'Cancelled':readable(this.lab.outcome||this.lab.status);}
@@ -56,7 +58,7 @@ export class ExecutionSession {
     try{
       const [experiments,recording,config]=await Promise.all([api<Experiment[]>('/api/experiments'),api<Recording>('/api/recordings/flagship'),api<typeof this.config>('/api/config')]);
       this.experiments=experiments;this.recording=recording;this.config=config;
-      this.seek(end?recording.events.length:0);
+      this.seek(end?recording.events.length:0);if(end)this.sourceSelection='original';
     }catch(error){this.error=error instanceof Error?error.message:'Unable to load experiment';}
     finally{this.loading=false;}
   }
@@ -68,7 +70,7 @@ export class ExecutionSession {
   }
   resetRecording(){
     if(!this.recording||this.isRunning)return;
-    this.stopStream?.();this.mode='recorded';this.playing=false;this.connection='';this.error='';this.sourceSelection='latest';this.seek(this.recording.events.length);
+    this.stopStream?.();this.activeRunId='';this.mode='recorded';this.playing=false;this.connection='';this.error='';this.sourceSelection='latest';this.seek(this.recording.events.length);
   }
   restart(){if(this.isRunning)return;this.mode='recorded';this.playing=false;this.sourceSelection='latest';this.seek(0);}
   resetSource(){this.sourceSelection='original';}
@@ -86,11 +88,12 @@ export class ExecutionSession {
   }
   async runLive(){
     if(this.starting||this.isRunning||!this.experiment)return;
-    this.starting=true;this.error='';this.playing=false;
+    this.cancelRequested=false;this.starting=true;this.error='';this.playing=false;
     try{
       const result=await api<{run_id:string}>('/api/runs',{experiment_id:this.experiment.id,turnstile_token:this.turnstileToken});
-      this.stopStream?.();this.connection='connecting';this.mode='live';this.lab=emptyState();this.events=[];this.sourceSelection='latest';
+      this.stopStream?.();this.activeRunId=result.run_id;this.connection='connecting';this.mode='live';this.lab=emptyState();this.events=[];this.sourceSelection='latest';
       this.stopStream=connect(result.run_id,event=>{
+        if(event.sequence<=this.lab.sequence)return;
         this.lab=reduceEvent(this.lab,event);
         this.events=[...this.events,event];
         if(event.type==='evaluation.requested'){
@@ -103,11 +106,13 @@ export class ExecutionSession {
         if(status==='stream_unavailable')this.error='The execution connection was lost. Return to the recording or start a new experiment.';
       });
       this.turnstileToken='';this.onTokenConsumed?.();
+      if(this.cancelRequested)await api(`/api/runs/${result.run_id}/cancel`,{});
     }catch(error){this.error=error instanceof Error?error.message:'Unable to start experiment';}
     finally{this.starting=false;}
   }
   async cancel(){
-    try{await api(`/api/runs/${this.lab.runId}/cancel`,{});}catch(error){this.error=String(error);}
+    if(this.starting){this.cancelRequested=true;return;}
+    try{await api(`/api/runs/${this.activeRunId}/cancel`,{});}catch(error){this.error=String(error);}
   }
   dispose(){this.stopStream?.();if(this.timer)clearTimeout(this.timer);}
 }

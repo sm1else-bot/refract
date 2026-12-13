@@ -6,7 +6,7 @@ test('inspects genuine graph tasks, edges, artifacts, revisions and comparison',
   await page.goto('/lab');
   await expect(page.getByText('Fixture ready',{exact:true})).toBeVisible();
   await expect(page.locator('.svelte-flow__node')).toHaveCount(8);
-  await expect(page.locator('.monaco-editor').first()).toBeVisible();
+  await expect(page.locator('.view-host:not([hidden]) .monaco-editor').first()).toBeVisible();
   await expect(page.locator('.inspector-body h2')).toHaveText('Debugger');
   await page.locator('.svelte-flow__node').filter({hasText:'Reviewer'}).click();
   await expect(page.locator('.inspector-body h2')).toHaveText('Reviewer');

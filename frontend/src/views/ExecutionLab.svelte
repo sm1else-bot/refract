@@ -22,7 +22,7 @@
   let selectedEdge=$state('');
   let selectedArtifact=$state('');
   let tab=$state('Source');
-  let revisionId=$state('');
+  let revisionId=$derived(session.sourceSelection==='latest'?'':session.sourceSelection);
   let settingsOpen=$state(false);
   let experimentOpen=$state(false);
   let CodeEditor=$state<typeof import('../components/Editor.svelte').default>();
@@ -37,12 +37,12 @@
   let edge = $derived(lab.edges.find(e=>e.id===selectedEdge));
   let artifact = $derived(lab.artifacts[selectedArtifact]);
   let allRevisions = $derived(revisions(lab));
-  let revision = $derived(allRevisions.find(a=>a.id===revisionId) ?? allRevisions.at(-1));
+  let revision = $derived(session.revision);
   let original = $derived(Object.values(lab.artifacts).find(a=>a.type==='original_source'));
   let taskArtifacts = $derived(Object.values(lab.artifacts).filter(a=>a.producing_task_id===selected));
   let inputArtifacts = $derived(lab.edges.filter(e=>e.kind==='artifact'&&e.target===selected).map(e=>lab.artifacts[e.artifact_id!]).filter(Boolean));
   let currentReport = $derived(revision ? lab.evaluations[revision.id] : undefined);
-  let code = $derived(tab==='Source' ? (original?.content ?? experiment?.source ?? '') : tab==='Tests' ? evaluationSource() : revision?.content ?? original?.content ?? experiment?.source ?? '');
+  let code=$derived(tab==='Tests'?evaluationSource():session.source);
   let isRunning=$derived(session.isRunning);
   let tokens=$derived(session.tokens);
   let hasTokens=$derived(session.hasTokens);
@@ -87,7 +87,7 @@
   onDestroy(()=>{if(noticeTimer)clearTimeout(noticeTimer);});
 </script>
 
-<svelte:head><title>REFRACT — {experiment?.title ?? 'Software Intelligence Laboratory'}</title></svelte:head>
+
 
 <div class="application">
   <header class="toolbar">
@@ -95,7 +95,7 @@
     <div class="toolbar-rule"></div>
     <div class="experiment-control">
       <button class="experiment-button" aria-expanded={experimentOpen} onclick={()=>experimentOpen=!experimentOpen}><span class="experiment-index">01</span><span>{experiment?.title ?? 'Loading experiment'}</span><ChevronDown size={13}/></button>
-      {#if experimentOpen}<div class="experiment-menu"><div class="eyebrow">EXPERIMENT LIBRARY</div>{#each experiments as e}<button onclick={()=>{experimentOpen=false;if(!isRunning)session.resetRecording();}}><span><strong>{e.title}</strong><small>{e.category} · {e.difficulty} · Python</small></span><Check size={14}/></button>{/each}<p>One carefully bounded experiment.<br/>More categories follow the core laboratory.</p></div>{/if}
+      {#if experimentOpen}<div class="experiment-menu"><div class="eyebrow">EXPERIMENT LIBRARY</div>{#each experiments as e}<button onclick={()=>{experimentOpen=false;if(!isRunning)session.resetRecording();}}><span><strong>{e.title}</strong><small>{e.category} · {e.difficulty} · Python</small></span><Check size={14}/></button>{/each}</div>{/if}
     </div>
     <div class="toolbar-spacer"></div><a class="lab-return" href="/" onclick={e=>{e.preventDefault();navigate('/');}}><ArrowLeft size={13}/> REFRACT</a>
     <div class="mode-control" aria-label="Execution mode"><button class:active={mode==='recorded'} disabled={isRunning} onclick={session.resetRecording.bind(session)}>Recorded</button><button class:active={mode==='live'} disabled={isRunning} onclick={()=>{session.mode='live';session.playing=false;}}>Live</button></div>
@@ -108,16 +108,16 @@
   <div class="workspace" bind:this={workspace} bind:clientWidth={workspaceWidth} style={`grid-template-columns:minmax(280px,${leftWidth}fr) 5px minmax(380px,${100-leftWidth-rightWidth}fr) 5px minmax(280px,${rightWidth}fr)`}>
     <section class="source-panel panel" aria-label="Source and revisions">
       <div class="panel-heading"><span><FileCode2 size={14}/>Source & revisions</span><span class="subtle mono">PYTHON</span></div>
-      <nav class="source-tabs" aria-label="Source view">{#each ['Source','Revisions','Compare','Tests','Brief'] as name}<button class:active={tab===name} onclick={()=>tab=name}>{name}{#if name==='Revisions'&&allRevisions.length}<span>{allRevisions.length}</span>{/if}</button>{/each}</nav>
+      <nav class="source-tabs" aria-label="Source view">{#each ['Source','Revisions','Compare','Tests','Brief'] as name}<button class:active={tab===name} onclick={()=>{tab=name;if(name==='Source')session.sourceSelection='original';else if(['Revisions','Compare'].includes(name)&&session.sourceSelection==='original')session.sourceSelection='latest';}}>{name}{#if name==='Revisions'&&allRevisions.length}<span>{allRevisions.length}</span>{/if}</button>{/each}</nav>
       {#if tab==='Brief'}
         <div class="brief-content"><span class="eyebrow">DEBUGGING / 01</span><h1>{experiment?.title}</h1><p>{experiment?.description}</p><h3>Acceptance criteria</h3>{#each experiment?.requirements ?? [] as requirement,index}<div class="requirement"><span class="mono">0{index+1}</span><p>{requirement}</p></div>{/each}<h3>Specification</h3><p>{experiment?.specification}</p></div>
       {/if}
       <div class="source-editor-view" hidden={tab==='Brief'}>
         <div class="file-bar"><span class="file-dot"></span><span class="mono">{tab==='Tests'?'acceptance_cases.py':'interval_union.py'}</span><span class="file-actions"><button class="icon-button" aria-label="Copy source" onclick={copyCode}>{#if copied}<Check size={13}/>{:else}<Copy size={13}/>{/if}</button><button class="icon-button" aria-label="Download source" onclick={downloadCode}><Download size={13}/></button></span></div>
-        {#if tab==='Revisions'||tab==='Compare'}<div class="revision-bar"><GitBranch size={12}/><select aria-label="Code revision" value={revision?.id??''} onchange={e=>revisionId=e.currentTarget.value}>{#if !allRevisions.length}<option value="">No revisions yet</option>{/if}{#each allRevisions as r,index}<option value={r.id}>Revision {index+1} · {roleName(lab.tasks[r.producing_task_id]?.role??'programmer')}</option>{/each}</select><span>{currentReport ? currentReport.environment==='deterministic_test'?'Test receipt':'Browser reported' : 'Unverified'}</span></div>{/if}
+        {#if tab==='Revisions'||tab==='Compare'}<div class="revision-bar"><GitBranch size={12}/><select aria-label="Code revision" value={revision?.id??''} onchange={e=>session.sourceSelection=e.currentTarget.value}>{#if !allRevisions.length}<option value="">No revisions yet</option>{/if}{#each allRevisions as r,index}<option value={r.id}>Revision {index+1} · {roleName(lab.tasks[r.producing_task_id]?.role??'programmer')}</option>{/each}</select><span>{currentReport ? currentReport.environment==='deterministic_test'?'Test receipt':'Browser reported' : 'Unverified'}</span></div>{/if}
         <div class="editor-container">{#if CodeEditor}<CodeEditor {active} source={code} original={original?.content??''} diff={tab==='Compare'}/>{:else}<pre class="editor-loading">{code}</pre>{/if}</div>
-        <div class="editor-footer"><span>{tab==='Source'?'Original · immutable':tab==='Tests'?'Fixed criteria · not model generated':revision?`Revision ${allRevisions.indexOf(revision)+1} · ${revision.producing_task_id}`:'Awaiting candidate'}</span><span class="mono">{code.split('\n').length} lines</span></div>
-        <div class="experiment-note"><span class="eyebrow">THE EXPERIMENT</span><h2>Small input. Subtle failure.</h2><p>{experiment?.description}</p><button class="text-button" onclick={()=>tab='Brief'}>Read the specification <ArrowUpRight size={13}/></button><div class="experiment-tags"><span>Debugging</span><span>{experiment?.difficulty}</span><span>{experiment?.evaluation_cases.length ?? 0} acceptance cases</span></div></div>
+        <div class="editor-footer"><span>{!revision&&tab!=='Tests'?'Original · immutable':tab==='Tests'?'Fixed criteria · not model generated':revision?`Revision ${allRevisions.indexOf(revision)+1} · ${revision.producing_task_id}`:'Awaiting candidate'}</span><span class="mono">{code.split('\n').length} lines</span></div>
+        <div class="experiment-note"><span class="eyebrow">THE EXPERIMENT</span><h2>Specification</h2><p>{experiment?.description}</p><button class="text-button" onclick={()=>tab='Brief'}>Read the specification <ArrowUpRight size={13}/></button><div class="experiment-tags"><span>Debugging</span><span>{experiment?.difficulty}</span><span>{experiment?.evaluation_cases.length ?? 0} acceptance cases</span></div></div>
       </div>
     </section>
 
@@ -126,9 +126,9 @@
 
     <section class="canvas-panel panel" aria-label="Orchestration canvas">
       <div class="panel-heading"><span><Network size={14}/>Orchestration</span><span class="subtle">Adaptive graph <span class="policy-dot"></span></span></div>
-      <div class="canvas-header"><div><span class="eyebrow">EXECUTION MAP</span><h2>Follow the work.</h2><p>Every node is a task. Every connection has a reason.</p></div><span class="graph-count mono">{Object.keys(lab.tasks).length} TASKS</span></div>
+      <div class="canvas-header"><div><span class="eyebrow">EXECUTION MAP</span><h2>Execution graph</h2></div><span class="graph-count mono">{Object.keys(lab.tasks).length} TASKS</span></div>
       <div class="canvas-body">
-        {#if Object.keys(lab.tasks).length}<Graph state={lab} {selected} onselect={chooseTask} onedge={chooseEdge}/>{:else}<div class="canvas-empty"><GitBranch size={26} strokeWidth={1}/><h3>{loading?'Preparing the laboratory':'Ready to observe'}</h3><p>{mode==='recorded'?'Play or step through the captured engine fixture.':'Start an experiment to construct its execution graph.'}</p></div>{/if}
+        {#if Object.keys(lab.tasks).length}<Graph state={lab} {selected} onselect={chooseTask} onedge={chooseEdge}/>{:else}<div class="canvas-empty"><GitBranch size={26} strokeWidth={1}/><h3>{loading?'Preparing the laboratory':'No execution'}</h3><p>{mode==='recorded'?'Play or step through the captured engine fixture.':'Start an experiment to construct its execution graph.'}</p></div>{/if}
       </div>
       <div class="canvas-legend"><span><i class="legend-line"></i>Dependency</span><span><i class="legend-line dashed"></i>Verification / transfer</span><span class="canvas-hint">Scroll to zoom · drag to pan</span></div>
       <div class="provenance"><span class="provenance-mark">{lab.mock?'FIXTURE':'LIVE'}</span><p>{lab.mock?'Deterministic engine capture. No LLM inference or computational verification.':'Actual model execution. Evaluation results are browser-reported.'}</p><button class="icon-button" aria-label="About this execution" onclick={()=>settingsOpen=true}><CircleHelp size={14}/></button></div>
@@ -149,12 +149,12 @@
           <h2>{roleName(task.role)}</h2><p class="inspector-intro">{task.objective}</p>
           <div class="detail-table"><div><span>Task instance</span><span class="mono">{task.id}</span></div>{#if task.elapsed_ms!==undefined}<div><span>Elapsed</span><span class="mono">{(task.elapsed_ms/1000).toFixed(2)} s</span></div>{/if}{#if task.model}<div><span>Model</span><span class="model-name">{task.model}</span></div>{/if}{#if task.usage?.total_tokens!==undefined}<div><span>Reported tokens</span><span class="mono">{task.usage.total_tokens.toLocaleString()}</span></div>{/if}</div>
           {#if inputArtifacts.length}<h3>Input artifacts <span>{inputArtifacts.length}</span></h3>{#each inputArtifacts as a}<button class="artifact-row" onclick={()=>chooseArtifact(a)}><FileCode2 size={13}/><span>{readable(a.type)}</span><ChevronRight size={12}/></button>{/each}{:else if task.dependencies.length}<h3>Dependencies</h3>{#each task.dependencies as id}<button class="artifact-row" onclick={()=>chooseTask(id)}><GitBranch size={13}/><span>{roleName(lab.tasks[id]?.role??id)}</span><ChevronRight size={12}/></button>{/each}{/if}
-          {#if taskArtifacts.length}<h3>Observable output <span>{taskArtifacts.length}</span></h3>{#each taskArtifacts as a}<div class="output-block"><span class="output-type">{readable(a.type)}</span><p class="output-summary">{a.summary}</p>{#if !['original_source','execution_plan','specification','code_revision','evaluation_result'].includes(a.type)}<p class="output-content">{a.content}</p>{/if}<button class="text-button" onclick={()=>{if(a.type==='code_revision'){tab='Revisions';revisionId=a.id;}chooseArtifact(a);}}>Inspect artifact <ArrowUpRight size={12}/></button></div>{/each}{:else if task.status==='running'}<div class="output-block"><span class="eyebrow">RECEIVING OUTPUT</span><pre class="stream-preview">{task.output || 'Waiting for the provider…'}</pre></div>{/if}
+          {#if taskArtifacts.length}<h3>Observable output <span>{taskArtifacts.length}</span></h3>{#each taskArtifacts as a}<div class="output-block"><span class="output-type">{readable(a.type)}</span><p class="output-summary">{a.summary}</p>{#if !['original_source','execution_plan','specification','code_revision','evaluation_result'].includes(a.type)}<p class="output-content">{a.content}</p>{/if}<button class="text-button" onclick={()=>{if(a.type==='code_revision'){tab='Revisions';session.sourceSelection=a.id;}chooseArtifact(a);}}>Inspect artifact <ArrowUpRight size={12}/></button></div>{/each}{:else if task.status==='running'}<div class="output-block"><span class="eyebrow">RECEIVING OUTPUT</span><pre class="stream-preview">{task.output || 'Waiting for the provider…'}</pre></div>{/if}
           {#if task.role==='verification'}{@const evalArtifact=taskArtifacts.find(a=>a.type==='evaluation_result')}{#if evalArtifact}{@const report=JSON.parse(evalArtifact.content)}<h3>Acceptance cases</h3><p class="evaluation-label">{report.environment==='deterministic_test'?'Test-double receipts · no code executed':'Browser-reported · not independently trusted'}</p>{#each report.cases as c}<div class="case-row"><span class:case-failed={c.status!=='passed'}>{c.status==='passed'?'○':'×'}</span><span>{experiment?.evaluation_cases.find(v=>v.id===c.id)?.label??c.id}</span><small>{readable(c.status)}</small></div>{/each}{/if}{/if}
           {#if task.error}<div class="failure-detail"><strong>Task could not complete</strong><p>{readable(task.error)}</p></div>{/if}
           {#if task.model}<div class="method-note"><span class="eyebrow">{lab.mock?'DETERMINISTIC TEST DOUBLE':'OBSERVABLE OUTPUT'}</span><p>{lab.mock?'This content exercises orchestration contracts. It is not a response captured from a language model.':'The inspector shows returned artifacts and explicit conclusions, not private model reasoning.'}</p></div>{/if}
         {:else}
-          <div class="inspector-empty"><Settings2 size={22} strokeWidth={1.2}/><h2>Look a little closer.</h2><p>Select a task or connection to inspect its inputs, outputs, and place in the experiment.</p></div>
+          <div class="inspector-empty"><Settings2 size={22} strokeWidth={1.2}/><p>Select a task or connection.</p></div>
         {/if}
       </div>
       <div class="inspector-footer"><span class="mono">PROTOCOL v1</span><span>{outputCount} artifacts preserved</span></div>
@@ -170,7 +170,7 @@
 {#if settingsOpen}
   <div class="modal-backdrop" role="presentation" onclick={e=>{if(e.target===e.currentTarget)settingsOpen=false;}}>
     <div class="settings-dialog" role="dialog" aria-modal="true" aria-label="Laboratory settings" tabindex="-1" onkeydown={e=>{if(e.key==='Escape')settingsOpen=false;}}>
-      <div class="dialog-header"><span class="eyebrow">LABORATORY NOTES</span><button class="icon-button" aria-label="Close settings" onclick={()=>settingsOpen=false}><X size={17}/></button></div><h2>Intelligence, made inspectable.</h2><p>REFRACT is an educational laboratory for observing how language models work with software. The orchestration is the experiment.</p><div class="detail-table"><div><span>Inference</span><span>{config.mode==='development_fixture'?'Deterministic mock provider':'OpenRouter · free model only'}</span></div><div><span>Evaluation</span><span>Isolated browser runtime pending</span></div><div><span>Hosting</span><span>Unified FastAPI / Railway image</span></div><div><span>Protocol / policy</span><span>v1 / adaptive-v1</span></div></div><h3>About the available recording</h3><p>{recording?.description}</p><h3>Reading the graph</h3><p>Solid edges are dependencies. Dashed edges identify verification or selected artifact transfers. Click any node or edge to inspect the underlying record.</p><button class="secondary" onclick={()=>{leftWidth=28;rightWidth=26;settingsOpen=false;}}>Reset panel layout</button>
+      <div class="dialog-header"><span class="eyebrow">LABORATORY NOTES</span><button class="icon-button" aria-label="Close settings" onclick={()=>settingsOpen=false}><X size={17}/></button></div><h2>Execution settings</h2><div class="detail-table"><div><span>Inference</span><span>{config.mode==='development_fixture'?'Deterministic mock provider':'OpenRouter · free model only'}</span></div><div><span>Evaluation</span><span>Isolated browser runtime pending</span></div><div><span>Hosting</span><span>Unified FastAPI / Railway image</span></div><div><span>Protocol / policy</span><span>v1 / adaptive-v1</span></div></div><h3>About the available recording</h3><p>{recording?.description}</p><h3>Reading the graph</h3><p>Solid edges are dependencies. Dashed edges identify verification or selected artifact transfers. Click any node or edge to inspect the underlying record.</p><button class="secondary" onclick={()=>{leftWidth=28;rightWidth=26;settingsOpen=false;}}>Reset panel layout</button>
     </div>
   </div>
 {/if}
