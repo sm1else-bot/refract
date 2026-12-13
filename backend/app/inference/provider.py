@@ -75,6 +75,7 @@ class OpenRouter:
         schema = Plan if role == 'planner' else TaskOutput
         instruction = ('Select a bounded DAG of specialists. Exactly one code_revision producer. Dependencies identify which artifact outputs a task receives. Reserve calls for verification-driven revision. ' if role == 'planner' else REGISTRY[role] + ' ')
         if role == 'planner':
+            instruction += 'Every dependency MUST be an exact task id from this plan: e.g. dependencies=["architect-1"], NEVER an artifact type such as "analysis", a role name, or an external task. Tasks without dependencies use []. '
             instruction += ('Use only these role-to-artifact contracts: ' + json.dumps({key:sorted(value) for key,value in OUTPUTS.items()}) + '. Select only experiment.allowed_capabilities. Each task produces exactly its expected_artifact. '
                 'Plan only initial work, with exactly one programmer or optimizer producing code_revision. Do not schedule conditional repairs or verification; the application handles verification and creates repair tasks after actual failures. Use at most 4 tasks initially, reserving the remaining budget. ')
             instruction += 'Do not solve the programming problem during planning. Select 2 or 3 useful specialists with concise objectives, then return the JSON plan immediately. '

@@ -29,7 +29,7 @@ export function reduceEvent(previous: LabState, event: LabEvent): LabState {
     case 'task.started': task({status:'running'}); break;
     case 'task.output.delta': task({output:(existing?.output ?? '')+String(p.text)}); break;
     case 'task.completed': task({status:'completed',elapsed_ms:p.elapsed_ms as number | undefined,model:p.model as string | undefined,usage:p.usage as Record<string, number> | null,mock:Boolean(p.mock)}); break;
-    case 'task.failed': task({status:'failed',error:String(p.error)}); break;
+    case 'task.failed': task({status:'failed',error:String(p.error),error_detail:typeof p.detail==='string'?p.detail:undefined}); break;
     case 'task.cancelled': task({status:'cancelled'}); break;
     case 'task.artifact.created': { const a = p.artifact as unknown as Artifact; s.artifacts[a.id] = a; break; }
     case 'artifact.transferred': {

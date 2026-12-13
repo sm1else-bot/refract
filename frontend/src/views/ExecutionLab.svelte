@@ -619,7 +619,7 @@
                 </div>{/each}{/if}{/if}
           {#if task.error}<div class="failure-detail">
               <strong>Task could not complete</strong>
-              <p>{readable(task.error)}</p>
+              <p>{task.error_detail ?? readable(task.error)}</p>
             </div>{/if}
           {#if task.model}<div class="method-note">
               <span class="eyebrow">

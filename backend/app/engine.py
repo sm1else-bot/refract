@@ -5,7 +5,7 @@ import logging
 import time
 from pydantic import ValidationError
 from .contracts import Artifact, Event, Plan, TaskOutput, TaskSpec, EvaluationReport, uid
-from .orchestration import validate_plan, runnable, context
+from .orchestration import validate_plan, resolve_dependencies, runnable, context
 from .inference.provider import ProviderError
 from .persistence import LimitExceeded
 
@@ -159,9 +159,10 @@ class Run:
                 plan, planner_id = await self.invoke('planner', 'planner', 'Select specialists and construct a bounded execution graph.', ['input'], {'experiment':self.experiment.model_dump(), 'remaining_calls':self.max_calls-1}, Plan, precreated=True)
                 await self.emit('plan.proposed', plan=plan.model_dump())
                 try:
+                    plan = resolve_dependencies(plan)
                     validate_plan(plan, self.experiment.allowed_capabilities, self.max_calls-self.attempts)
-                except ValueError:
-                    await self.emit('task.failed', task_id=planner_id, error='plan_policy_rejected')
+                except ValueError as exc:
+                    await self.emit('task.failed', task_id=planner_id, error='plan_policy_rejected', detail=str(exc))
                     raise
                 plan_artifact = await self.artifact(planner_id, 'execution_plan', plan.model_dump_json(), [source.id, specification.id])
                 await self.emit('plan.validated', plan=plan.model_dump())

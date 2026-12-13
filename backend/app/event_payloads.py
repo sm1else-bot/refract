@@ -38,6 +38,7 @@ class TaskCompleted(TaskIdentity):
 
 class TaskFailed(TaskIdentity):
     error: str
+    detail: str | None = None
 
 
 class Delta(TaskIdentity):

@@ -11,7 +11,7 @@ export interface Artifact {
 export interface Task {
   id: string; role: string; objective: string; dependencies: string[];
   status: string; output: string; elapsed_ms?: number; model?: string; usage?: Record<string, number> | null;
-  error?: string; mock?: boolean; depth: number; lane: number;
+  error?: string; error_detail?: string; mock?: boolean; depth: number; lane: number;
 }
 export interface EvaluationReport {
   artifact_id: string; environment: 'isolated_browser' | 'deterministic_test';

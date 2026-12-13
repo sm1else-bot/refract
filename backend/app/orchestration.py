@@ -19,6 +19,28 @@ OUTPUTS = {
 }
 
 
+def resolve_dependencies(plan: Plan):
+    """Resolve an artifact-type reference only when it has exactly one producer.
+
+    Keep the original proposal intact; the repaired plan still passes all DAG policies.
+    """
+    resolved = plan.model_copy(deep=True)
+    ids = {task.id for task in resolved.tasks}
+    for task in resolved.tasks:
+        dependencies = []
+        for reference in task.dependencies:
+            if reference in ids:
+                dependencies.append(reference)
+                continue
+            producers = [other.id for other in resolved.tasks if other.id != task.id and other.expected_artifact == reference]
+            if len(producers) != 1:
+                reason = 'Ambiguous' if producers else 'Unknown'
+                raise ValueError(f'{reason} dependency "{reference}" in task "{task.id}"; dependencies must identify a task.')
+            dependencies.append(producers[0])
+        task.dependencies = dependencies
+    return resolved
+
+
 def validate_plan(plan: Plan, allowed: list[str], remaining: int):
     tasks = {t.id: t for t in plan.tasks}
     if len(tasks) != len(plan.tasks):

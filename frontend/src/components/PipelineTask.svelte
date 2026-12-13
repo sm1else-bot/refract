@@ -167,7 +167,7 @@
         </p>{/if}
       {#if task.error}<div class="p-task-error">
           <X size={13} />
-          <p>{task.error.replaceAll('_', ' ')}</p>
+          <p>{task.error_detail ?? task.error.replaceAll('_', ' ')}</p>
         </div>{/if}
       {#if task.elapsed_ms !== undefined || task.usage?.total_tokens !== undefined || (task.model && !task.mock)}<div
           class="p-agent-foot"
