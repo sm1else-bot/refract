@@ -10,7 +10,9 @@ mkdirSync('pages-dist/data/recordings',{recursive:true});
 const experiments=[];
 for(const item of manifest){
  const text=readFileSync(`../archives/${item.id}/events.json`,'utf8');
- if(createHash('sha256').update(text).digest('hex')!==item.sha256)throw Error('Recording integrity check failed: '+item.id);
+ // Git may check out the same JSON with LF or CRLF; accept either exact byte form.
+ const forms=[text.replace(/\r\n/g,'\n'),text.replace(/\r?\n/g,'\r\n')];
+ if(!forms.some(value=>createHash('sha256').update(value).digest('hex')===item.sha256))throw Error('Recording integrity check failed: '+item.id);
  writeFileSync(`pages-dist/data/recordings/${item.id}.json`,text);
  experiments.push(JSON.parse(readFileSync(`../archives/${item.id}/input.json`,'utf8')));
 }
