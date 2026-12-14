@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sitePath } from '../lib/paths';
   import { onMount, onDestroy, getContext } from 'svelte';
   import {
     Play,
@@ -168,7 +169,7 @@
   <header class="toolbar">
     <a
       class="brand"
-      href="/"
+      href={sitePath('/')}
       aria-label="Refract laboratory"
       onclick={(e) => {
         e.preventDefault();
@@ -211,7 +212,7 @@
     <div class="toolbar-spacer"></div>
     <a
       class="lab-return"
-      href="/"
+      href={sitePath('/')}
       onclick={(e) => {
         e.preventDefault();
         navigate('/');

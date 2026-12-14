@@ -3,15 +3,16 @@
   import ExecutionLab from './views/ExecutionLab.svelte';
   import PrimaryExperience from './views/PrimaryExperience.svelte';
   import './styles/primary.css';
+  import { sitePath, currentRoute } from './lib/paths';
   import { ExecutionSession, SESSION } from './lib/session.svelte';
   const session = new ExecutionSession();
   setContext(SESSION, session);
-  let route = $state(location.pathname);
-  let labVisited = $state(location.pathname === '/lab');
+  let route = $state(currentRoute());
+  let labVisited = $state(currentRoute() === '/lab');
   let turnstileHost: HTMLDivElement;
   let turnstileWidget: string | undefined;
   function navigate(path: string) {
-    history.pushState({}, '', path);
+    history.pushState({}, '', sitePath(path));
     route = path;
     if (path === '/lab') labVisited = true;
   }
@@ -20,7 +21,7 @@
   });
   onMount(() => {
     const pop = () => {
-      route = location.pathname;
+      route = currentRoute();
       if (route === '/lab') labVisited = true;
     };
     window.addEventListener('popstate', pop);

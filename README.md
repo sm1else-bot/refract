@@ -1,5 +1,7 @@
 # REFRACT
 
+[Open Refract](https://projects.jessenth.com/refract/) · [Execution Lab](https://projects.jessenth.com/refract/lab/)
+
 Ten recorded code-refactoring runs across Python, JavaScript, TypeScript, SQL and Lua. Pick a program, replay its specialist pipeline, inspect each revision and view the executed acceptance checks.
 
 [Browse all recordings and source](archives/README.md) · [Download the archive](archives/refract-recordings.zip)
@@ -44,3 +46,11 @@ The repository-owned capture tools use the configured Lava-compatible credential
 Svelte, TypeScript, Monaco and FastAPI. The execution context uses an opaque-origin iframe and disposable workers: Pyodide for Python, native JavaScript, the TypeScript compiler, SQLite WASM for SQL and Fengari for Lua. Runtime files are bundled locally. Generated code executes in the browser.
 
 The original prototype remains on `master` at `64f243f79da055990e1bf494ce1b18edbecf0aa2`. The application and archive live on `main`.
+
+## GitHub Pages
+
+The `main` branch publishes the recording viewer through `.github/workflows/pages.yml`. Both the primary view and `/lab/` are built from the same Svelte application and share the same recordings and session state. A physical `lab/index.html` supports direct links and refreshes.
+
+`npm run build:pages` in `frontend/` writes `frontend/pages-dist/`, exporting the ten recordings, experiment metadata and public configuration as static JSON. `VITE_SITE_BASE` defaults to `/refract/`; the workflow derives it from Pages configuration. No backend, model calls or API secrets are needed for playback. The regular FastAPI development build remains separate in `frontend/dist/`.
+
+For a local Pages preview, build it and run `python scripts/preview_pages.py`, then open `http://127.0.0.1:8766/refract/`. `node scripts/smoke-pages.mjs` from `frontend/` checks playback and direct Lab routing; `PAGES_URL` selects the deployed URL instead.

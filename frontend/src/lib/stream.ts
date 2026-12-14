@@ -1,3 +1,4 @@
+import { sitePath } from './paths';
 import type { LabEvent } from './types';
 
 /** Native EventSource handles UTF-8 fragmentation, heartbeats and Last-Event-ID replay. */
@@ -25,6 +26,17 @@ export function connect(runId: string, onEvent: (event: LabEvent)=>void, onStatu
 }
 
 export async function api<T>(path: string, body?: unknown): Promise<T> {
+  if (import.meta.env.VITE_STATIC_ARCHIVE === 'true') {
+    if (body !== undefined) throw new Error('Recording playback mode');
+    const paths: Record<string,string> = {
+      '/api/config':'data/config.json', '/api/experiments':'data/experiments.json',
+      '/api/recordings':'data/recordings.json', '/api/recordings/flagship':'data/recordings/weighted-routing.json',
+    };
+    const id = /^\/api\/recordings\/archive\/([a-z0-9-]+)$/.exec(path)?.[1];
+    const resource = id ? `data/recordings/${id}.json` : paths[path];
+    if (!resource) throw new Error('Unknown recording resource');
+    path = sitePath(resource);
+  }
   const response = await fetch(path,body === undefined ? undefined : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!response.ok) {
     const data = await response.json().catch(()=>({detail:'Request failed'}));

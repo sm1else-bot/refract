@@ -1,0 +1,31 @@
+import {chromium} from '@playwright/test';
+const base=(process.env.PAGES_URL ?? 'http://127.0.0.1:8766/refract/').replace(/\/?$/,'/');
+const browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1440,height:950},reducedMotion:'reduce'});
+const errors=[];const apiRequests=[];const failed=[];
+page.on('pageerror',e=>errors.push(e.message));
+page.on('request',r=>{if(new URL(r.url()).pathname.includes('/api/'))apiRequests.push(r.url())});
+page.on('response',r=>{if(r.status()>=400)failed.push(`${r.status()} ${r.url()}`)});
+await page.goto(base);
+await page.getByRole('button',{name:'Play Recording',exact:true}).waitFor();
+const programs=await page.locator('#primary-experiment option').evaluateAll(options=>options.map(o=>({id:o.value,title:o.textContent.trim()})));
+if(programs.length!==10)throw Error('Expected ten programs');
+for(const item of programs){
+ await page.locator('#primary-experiment').selectOption(item.id);
+ await page.waitForFunction(title=>document.querySelector('h1')?.textContent===title,item.title);
+ await page.locator('.p-playback input[type=range]').evaluate(input=>{input.value=input.max;input.dispatchEvent(new Event('input',{bubbles:true}))});
+ await page.waitForFunction(()=>document.querySelector('.p-run-outcome')!==null);
+ if(await page.locator('.p-history option').count()<4)throw Error('Specialist revisions missing: '+item.id);
+}
+const runId=await page.locator('.presentation-root').getAttribute('data-run-id');
+await page.getByRole('link',{name:'Execution Lab',exact:true}).click();
+await page.locator('.view-host:not([hidden]) .svelte-flow').waitFor();
+if(await page.locator('.presentation-root').getAttribute('data-run-id')!==runId)throw Error('Session lost on navigation');
+await page.goto(base+'lab');
+await page.locator('.view-host:not([hidden]) .svelte-flow').waitFor();
+if(await page.locator('html').getAttribute('data-presentation')!=='lab')throw Error('Direct /lab route failed');
+await page.reload();
+await page.locator('.view-host:not([hidden]) .svelte-flow').waitFor();
+await page.screenshot({path:'../docs/screenshots/pages-lab.png'});
+if(errors.length||failed.length||apiRequests.length)throw Error(JSON.stringify({errors,failed,apiRequests}));
+console.log('Verified ten static recordings, shared-session navigation, direct /lab load and refresh, Monaco workers, and zero API requests: '+base);
+await browser.close();

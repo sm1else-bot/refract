@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sitePath } from '../lib/paths';
   import { getContext, onMount, tick } from 'svelte';
   import {
     Play,
@@ -186,7 +187,7 @@
   <header class="p-toolbar">
     <a
       class="p-brand"
-      href="/"
+      href={sitePath('/')}
       aria-label="REFRACT home"
       onclick={(e) => {
         e.preventDefault();
@@ -221,7 +222,7 @@
     </span>
     <a
       class="p-lab-link"
-      href="/lab"
+      href={sitePath('/lab')}
       onclick={(e) => {
         e.preventDefault();
         navigate('/lab');
@@ -530,7 +531,7 @@
         {session.cursor} / {session.recording?.events.length ?? 0}
       </span><span class="p-recording-end">
         <a
-          href="/lab"
+          href={sitePath('/lab')}
           onclick={(e) => {
             e.preventDefault();
             navigate('/lab');

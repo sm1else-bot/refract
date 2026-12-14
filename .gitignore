@@ -12,3 +12,5 @@ test-results/
 playwright-report/
 
 frontend/public/runtime/
+
+frontend/pages-dist/
