@@ -2,6 +2,7 @@ import { diffLines } from 'diff';
 import type { LabState, Task } from './types';
 
 export const identities: Record<string, { name: string; color: string; kicker: string }> = {
+  experiment: { name: 'Source', color: '#8496aa', kicker: 'Input' },
   planner: { name: 'Lead Programmer', color: '#b69af5', kicker: 'Plan & coordinate' },
   syntax_fixer: { name: 'Syntax Fixer', color: '#38bdf8', kicker: 'Style & formatting' },
   architect: { name: 'Architect', color: '#b69af5', kicker: 'Interpret & design' },
@@ -140,37 +141,85 @@ export function revisionAttribution(state: LabState, target: import('./types').A
   const chain: import('./types').Artifact[] = [];
   const seen = new Set<string>();
   let cursor: import('./types').Artifact | undefined = target;
-  while(cursor && !seen.has(cursor.id)) {
-    seen.add(cursor.id); chain.unshift(cursor);
-    cursor = cursor.parents.map(id => state.artifacts[id]).find(a => a?.type === 'code_revision');
+  while (cursor && !seen.has(cursor.id)) {
+    seen.add(cursor.id);
+    chain.unshift(cursor);
+    cursor = cursor.parents
+      .map((id) => state.artifacts[id])
+      .find((a) => a?.type === 'code_revision');
   }
-  let source = Object.values(state.artifacts).find(a=>a.type==='original_source')?.content ?? state.experiment?.source ?? '';
-  let owners: (string | undefined)[] = source.split('\n').map(()=>undefined);
-  for(const revision of chain) {
+  let source =
+    Object.values(state.artifacts).find((a) => a.type === 'original_source')?.content ??
+    state.experiment?.source ??
+    '';
+  let owners: (string | undefined)[] = source.split('\n').map(() => undefined);
+  for (const revision of chain) {
     const role = state.tasks[revision.producing_task_id]?.role ?? 'programmer';
-    const next: (string | undefined)[] = []; let oldLine = 0;
-    for(const part of diffLines(source, revision.content)) {
-      const count=part.count ?? 0;
-      if(part.added) next.push(...Array(count).fill(role));
-      else if(part.removed) oldLine += count;
-      else { next.push(...owners.slice(oldLine,oldLine+count)); oldLine += count; }
+    const next: (string | undefined)[] = [];
+    let oldLine = 0;
+    for (const part of diffLines(source, revision.content)) {
+      const count = part.count ?? 0;
+      if (part.added) next.push(...Array(count).fill(role));
+      else if (part.removed) oldLine += count;
+      else {
+        next.push(...owners.slice(oldLine, oldLine + count));
+        oldLine += count;
+      }
     }
-    owners=next; source=revision.content;
+    owners = next;
+    source = revision.content;
   }
   const regions: ChangeRegion[] = [];
-  owners.forEach((role,index)=>{
-    if(!role)return;
-    const last=regions.at(-1);
-    if(last?.role===role && last.end===index) last.end=index+1;
-    else regions.push({start:index+1,end:index+1,kind:'added',role});
+  owners.forEach((role, index) => {
+    if (!role) return;
+    const last = regions.at(-1);
+    if (last?.role === role && last.end === index) last.end = index + 1;
+    else regions.push({ start: index + 1, end: index + 1, kind: 'added', role });
   });
   return regions;
 }
 
 export function evaluationLabel(state: LabState, id: string): string {
-  const fixed = state.experiment?.evaluation_cases.find(c=>c.id===id);
-  if(fixed) return fixed.label;
-  const suite = Object.values(state.artifacts).find(a=>a.type==='test_suite');
+  const fixed = state.experiment?.evaluation_cases.find((c) => c.id === id);
+  if (fixed) return fixed.label;
+  const suite = Object.values(state.artifacts).find((a) => a.type === 'test_suite');
   const index = /^generated-(\d+)$/.exec(id);
-  return index ? safeJson<{cases:{label:string}[]}>(suite?.content ?? '')?.cases[Number(index[1])-1]?.label ?? id : id;
+  return index
+    ? (safeJson<{ cases: { label: string }[] }>(suite?.content ?? '')?.cases[Number(index[1]) - 1]
+        ?.label ?? id)
+    : id;
 }
+
+export const artifactName = (type: string) =>
+  (
+    ({
+      original_source: 'Source',
+      specification: 'Requirements',
+      execution_plan: 'Plan',
+      analysis: 'Analysis',
+      defect_hypothesis: 'Diagnosis',
+      patch: 'Patch',
+      code_revision: 'Code',
+      test_suite: 'Tests',
+      counterexample: 'Counterexample',
+      review_finding: 'Review',
+      evaluation_result: 'Checks',
+      benchmark_result: 'Benchmark',
+      final_explanation: 'Summary',
+    }) as Record<string, string>
+  )[type] ?? type.replaceAll('_', ' ');
+
+export const languageName = (value: string) =>
+  (
+    ({
+      python: 'Python',
+      javascript: 'JavaScript',
+      typescript: 'TypeScript',
+      sql: 'SQL',
+      lua: 'Lua',
+      json: 'JSON',
+    }) as Record<string, string>
+  )[value] ?? value;
+
+export const displayText = (value: string) =>
+  value.replace(/\boriginal source\b/gi, 'source').replace(/\bcurated sources?\b/gi, 'source');

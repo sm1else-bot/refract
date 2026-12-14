@@ -3,7 +3,7 @@ const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1440,height:950}});
 page.on('console',m=>{if(m.type()==='error') console.log('browser:',m.text().slice(0,350))});
 await page.goto('http://127.0.0.1:8765');
-await page.getByRole('button',{name:'Run Pipeline',exact:true}).waitFor();
+await page.getByRole('button',{name:'Run',exact:true}).waitFor();
 console.log('title:',await page.locator('h1').textContent());
 async function check(fix=false) { return page.evaluate(async(fix)=>{
  const experiments=await(await fetch('/api/experiments')).json();

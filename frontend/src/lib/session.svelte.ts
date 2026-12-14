@@ -10,13 +10,32 @@ export class ExecutionSession {
   lab: LabState = $state.raw(emptyState());
   recording: Recording | null = $state.raw(null);
   experiments: Experiment[] = $state.raw([]);
-  archives: {id:string; title:string; language:string; passed:number; checks:number}[] = $state.raw([]);
+  archives: { id: string; title: string; language: string; passed: number; checks: number }[] =
+    $state.raw([]);
   archiveId = $state('');
+  switching = $state(false);
+  private selectionVersion = 0;
   async loadArchive(id: string) {
-    this.stopStream?.(); this.playing = false; this.activeRunId = '';
-    this.recording = await api<Recording>(`/api/recordings/archive/${id}`);
-    this.archiveId = id; this.selectedExperiment = id; this.mode = 'recorded';
-    this.sourceSelection = 'latest'; this.seek(1);
+    const version = ++this.selectionVersion;
+    this.stopStream?.();
+    this.playing = false;
+    this.activeRunId = '';
+    this.selectedExperiment = id;
+    this.switching = true;
+    this.error = '';
+    try {
+      const recording = await api<Recording>(`/api/recordings/archive/${id}`);
+      if (version !== this.selectionVersion) return;
+      this.recording = recording;
+      this.archiveId = id;
+      this.mode = 'recorded';
+      this.sourceSelection = 'latest';
+      this.seek(1);
+    } catch (error) {
+      if (version === this.selectionVersion) this.error = 'Could not load program.';
+    } finally {
+      if (version === this.selectionVersion) this.switching = false;
+    }
   }
   config = $state<{
     mode: string;
@@ -50,12 +69,24 @@ export class ExecutionSession {
   selectedExperiment = $state('');
   selectExperiment(id: string) {
     if (this.isRunning) return;
-    if (this.archives.some(a => a.id === id)) { void this.loadArchive(id); return; }
-    this.selectedExperiment = id; this.lab = emptyState(); this.events = [];
-    this.activeRunId = ''; this.sourceSelection = 'original'; this.mode = 'live';
+    if (this.archives.some((a) => a.id === id)) {
+      void this.loadArchive(id);
+      return;
+    }
+    this.selectedExperiment = id;
+    this.lab = emptyState();
+    this.events = [];
+    this.activeRunId = '';
+    this.sourceSelection = 'original';
+    this.mode = 'live';
   }
   get experiment() {
-    return this.lab.experiment ?? this.experiments.find(e => e.id === this.selectedExperiment) ?? this.experiments[0];
+    if (this.switching) return this.experiments.find((e) => e.id === this.selectedExperiment);
+    return (
+      this.lab.experiment ??
+      this.experiments.find((e) => e.id === this.selectedExperiment) ??
+      this.experiments[0]
+    );
   }
   get original() {
     return Object.values(this.lab.artifacts).find((a) => a.type === 'original_source');
@@ -72,10 +103,18 @@ export class ExecutionSession {
       : this.allRevisions.find((a) => a.id === this.sourceSelection);
   }
   get selectedTest() {
-    return this.sourceSelection.startsWith('test:') ? this.lab.artifacts[this.sourceSelection.slice(5)] : undefined;
+    return this.sourceSelection.startsWith('test:')
+      ? this.lab.artifacts[this.sourceSelection.slice(5)]
+      : undefined;
   }
   get source() {
-    if (this.selectedTest) { try { return JSON.stringify(JSON.parse(this.selectedTest.content), null, 2); } catch { return this.selectedTest.content; } }
+    if (this.selectedTest) {
+      try {
+        return JSON.stringify(JSON.parse(this.selectedTest.content), null, 2);
+      } catch {
+        return this.selectedTest.content;
+      }
+    }
     return this.revision?.content ?? this.originalSource;
   }
   get isRunning() {
@@ -98,23 +137,25 @@ export class ExecutionSession {
     return this.recording?.kind === 'deterministic_fixture';
   }
   get statusLabel() {
-    return this.loading
-      ? 'Loading laboratory'
-      : this.isRunning
-        ? 'Running'
-        : this.lab.status === 'failed'
-          ? readable(this.lab.error)
-          : this.mode === 'recorded'
-            ? this.playing
-              ? this.isFixtureRecording
-                ? 'Playing fixture'
-                : 'Playing recording'
-              : this.isFixtureRecording
-                ? 'Fixture ready'
-                : 'Recording ready'
-            : this.lab.status === 'cancelled'
-              ? 'Cancelled'
-              : readable(this.lab.outcome || this.lab.status);
+    if (this.loading || this.switching) return 'Loading';
+    if (this.playing || this.isRunning) return 'Running';
+    if (this.lab.status === 'failed') return 'Failed';
+    if (this.lab.status === 'cancelled') return 'Stopped';
+    if (
+      this.lab.status === 'completed' ||
+      (this.recording && this.cursor >= this.recording.events.length)
+    )
+      return 'Complete';
+    return this.cursor <= 1 ? 'Ready' : 'Paused';
+  }
+  run() {
+    if (this.loading || this.switching || this.playing || this.isRunning) return;
+    this.sourceSelection = 'latest';
+    if (this.mode === 'recorded' || this.config.mode === 'archive') {
+      if (!this.recording) return;
+      if (this.cursor >= this.recording.events.length || this.cursor <= 1) this.seek(1);
+      this.playing = true;
+    } else void this.runLive();
   }
 
   constructor() {
@@ -151,8 +192,10 @@ export class ExecutionSession {
       this.config = config;
       this.archives = await api<typeof this.archives>('/api/recordings');
       if (this.archives.length) {
-        this.experiments = experiments.filter(e => this.archives.some(a => a.id === e.id));
-        await this.loadArchive(this.archives.find(a => a.id === 'weighted-routing')?.id ?? this.archives[0].id);
+        this.experiments = experiments.filter((e) => this.archives.some((a) => a.id === e.id));
+        await this.loadArchive(
+          this.archives.find((a) => a.id === 'weighted-routing')?.id ?? this.archives[0].id,
+        );
         if (end) this.seek(this.recording?.events.length ?? 0);
         return;
       }
@@ -163,7 +206,7 @@ export class ExecutionSession {
         this.lab = { ...emptyState(), mock: false };
       } else if (config.mode === 'live' && !recording) this.lab = { ...this.lab, mock: false };
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Unable to load experiment';
+      this.error = error instanceof Error ? error.message : 'Could not load program.';
     } finally {
       this.loading = false;
     }
@@ -190,7 +233,7 @@ export class ExecutionSession {
     this.mode = 'recorded';
     this.playing = false;
     this.sourceSelection = 'latest';
-    this.seek(0);
+    this.seek(1);
   }
   resetSource() {
     this.sourceSelection = 'original';
@@ -222,7 +265,10 @@ export class ExecutionSession {
     if (next !== undefined && next >= 0) this.seek(next + 1);
   }
   async runLive() {
-    if (this.config.mode === 'archive') { this.play(); return; }
+    if (this.config.mode === 'archive') {
+      this.run();
+      return;
+    }
     if (this.starting || this.isRunning || !this.experiment) return;
     this.cancelRequested = false;
     this.starting = true;
@@ -247,29 +293,31 @@ export class ExecutionSession {
           this.lab = reduceEvent(this.lab, event);
           this.events = [...this.events, event];
           if (event.type === 'evaluation.requested') {
-            void evaluate(String(event.payload.source), {...this.lab.experiment!, evaluation_cases:event.payload.cases as Experiment['evaluation_cases']}).then(cases =>
-              api(`/api/runs/${result.run_id}/evaluation`, {
-                artifact_id: event.payload.artifact_id,
-                environment: 'isolated_browser', cases,
-              })
-            ).catch((e) => (this.error = String(e.message)));
+            void evaluate(String(event.payload.source), {
+              ...this.lab.experiment!,
+              evaluation_cases: event.payload.cases as Experiment['evaluation_cases'],
+            })
+              .then((cases) =>
+                api(`/api/runs/${result.run_id}/evaluation`, {
+                  artifact_id: event.payload.artifact_id,
+                  environment: 'isolated_browser',
+                  cases,
+                }),
+              )
+              .catch((e) => (this.error = String(e.message)));
           }
         },
         (status) => {
           this.connection = status;
-          if (status === 'invalid_stream')
-            this.error =
-              'The execution stream could not be validated. Restart the experiment to recover.';
-          if (status === 'stream_unavailable')
-            this.error =
-              'The execution connection was lost. Return to the recording or start a new experiment.';
+          if (status === 'invalid_stream') this.error = 'Could not continue. Try Run again.';
+          if (status === 'stream_unavailable') this.error = 'Connection lost. Try Run again.';
         },
       );
       this.turnstileToken = '';
       this.onTokenConsumed?.();
       if (this.cancelRequested) await api(`/api/runs/${result.run_id}/cancel`, {});
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Unable to start experiment';
+      this.error = error instanceof Error ? error.message : 'Could not start.';
     } finally {
       this.starting = false;
     }

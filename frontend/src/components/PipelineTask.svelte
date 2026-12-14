@@ -52,7 +52,6 @@
   );
   let streamedSummary = $derived(streamedFields(task.output, 'summary')[0] ?? '');
   let streamedContent = $derived(streamedFields(task.output, 'content')[0] ?? '');
-  let objectives = $derived(streamedFields(task.output, 'objective'));
   const icons: Record<string, typeof Circle> = {
     planner: GitBranch,
     programmer: Code2,
@@ -95,15 +94,15 @@
           >
             Retry
           </span>{/if}
-      </strong><small>{task.objective}</small>
+      </strong>
     </span>
-    <span class="p-agent-state">
+    <span class="p-agent-state" aria-label={taskStatus(lab, task)} title={taskStatus(lab, task)}>
       {#if busy}<LoaderCircle
           size={12}
           class="p-spinner"
         />{:else if task.status === 'completed'}<Check
           size={12}
-        />{:else if task.status === 'failed'}<X size={12} />{/if}{taskStatus(lab, task)}
+        />{:else if task.status === 'failed'}<X size={12} />{/if}
     </span>
     <ChevronDown size={13} class={expanded ? 'p-chevron-open' : ''} />
   </button>
@@ -112,48 +111,41 @@
       class="p-agent-content"
       transition:slide={{ duration: reduced ? 0 : 180 }}
     >
-      {#if report}<VerificationResult {report} labels={Object.fromEntries(report.cases.map(c=>[c.id,evaluationLabel(lab,c.id)]))} experiment={lab.experiment ?? undefined} />
+      {#if report}<VerificationResult
+          {report}
+          labels={Object.fromEntries(report.cases.map((c) => [c.id, evaluationLabel(lab, c.id)]))}
+          experiment={lab.experiment ?? undefined}
+        />
       {:else if plan}
         <div class="p-plan">
-          <span class="p-output-label">EXECUTION PLAN</span>{#each plan.tasks as planned}<div
-              class="p-plan-item"
-            >
+          {#each plan.tasks as planned}<div class="p-plan-item">
               <i style={`background:${identity(planned.role).color}`}></i><span>
                 <strong>{identity(planned.role).name}</strong>
-                <p>{planned.objective}</p>
               </span>
             </div>{/each}
-          <p class="p-plan-criteria">{plan.completion_criteria}</p>
         </div>
       {:else if artifacts.length}
         {#each artifacts as artifact}<div class="p-agent-result">
-            <span class="p-output-label">{artifact.type.replaceAll('_', ' ')}</span>
             <p class="p-result-summary">{artifact.summary}</p>
             {#if artifact.type === 'code_revision'}<div class="p-revision-produced">
-                <Code2 size={14} /><span>Source revision</span><button
-                  onclick={() => onrevision(artifact)}
-                >
-                  View revision <ArrowUpRight size={12} />
+                <Code2 size={14} /><button onclick={() => onrevision(artifact)}>
+                  View code <ArrowUpRight size={12} />
                 </button>
-              </div>{:else if artifact.type === 'test_suite'}<div class="p-revision-produced"><FlaskConical size={14} /><span>{safeJson<{cases: unknown[]}>(artifact.content)?.cases.length ?? ''} generated cases</span><button onclick={() => onrevision(artifact)}>View tests <ArrowUpRight size={12} /></button></div>{:else}<div class="p-prose">
+              </div>{:else if artifact.type === 'test_suite'}<div class="p-revision-produced">
+                <FlaskConical size={14} /><span>
+                  {safeJson<{ cases: unknown[] }>(artifact.content)?.cases.length ?? ''} tests
+                </span><button onclick={() => onrevision(artifact)}>
+                  View tests <ArrowUpRight size={12} />
+                </button>
+              </div>{:else}<div class="p-prose">
                 {#each artifact.content.split('\n\n') as paragraph}<p>{paragraph}</p>{/each}
               </div>{/if}
           </div>{/each}
       {:else if task.output}
         <div class="p-stream" aria-live="polite" aria-atomic="false">
-          <span class="p-output-label">
-            {busy ? 'RECEIVING OUTPUT' : 'RETURNED OUTPUT'}
-          </span>{#if streamedSummary}<p class="p-result-summary">
+          {#if streamedSummary}<p class="p-result-summary">
               {streamedSummary}
-            </p>{/if}{#if task.role === 'planner'}{#each objectives as objective}<p
-                class="p-plan-preview"
-              >
-                {objective}
-              </p>{/each}{:else if streamedContent}{#if ['syntax_fixer', 'programmer', 'optimizer', 'test_engineer', 'documentarian'].includes(task.role)}<span
-                class="p-draft-label"
-              >
-                Writing revision
-              </span>
+            </p>{/if}{#if task.role !== 'planner' && streamedContent}{#if ['syntax_fixer', 'programmer', 'optimizer', 'test_engineer', 'documentarian'].includes(task.role)}
               <pre class="p-code-output">{streamedContent}</pre>{:else}<p class="p-prose">
                 {streamedContent}
               </p>{/if}{/if}{#if busy}<span
@@ -164,26 +156,15 @@
       {:else}<p class="p-waiting">
           {busy
             ? task.role === 'verification'
-              ? 'Waiting for isolated evaluation.'
-              : 'Waiting for the provider’s first response.'
+              ? 'Checking…'
+              : 'Working…'
             : task.status === 'cancelled'
-              ? 'This task did not finish.'
-              : 'Waiting for its dependencies.'}
+              ? 'Stopped'
+              : 'Waiting'}
         </p>{/if}
       {#if task.error}<div class="p-task-error">
           <X size={13} />
           <p>{task.error_detail ?? task.error.replaceAll('_', ' ')}</p>
-        </div>{/if}
-      {#if task.elapsed_ms !== undefined || task.usage?.total_tokens !== undefined || (task.model && !task.mock)}<div
-          class="p-agent-foot"
-        >
-          <span>
-            {task.elapsed_ms !== undefined
-              ? `${(task.elapsed_ms / 1000).toFixed(2)} s`
-              : ''}{#if task.usage?.total_tokens !== undefined}<i>
-                ·
-              </i>{task.usage.total_tokens.toLocaleString()} tokens{/if}
-          </span>{#if task.model && !task.mock}<span>{task.model}</span>{/if}
         </div>{/if}
     </div>{/if}
 </article>

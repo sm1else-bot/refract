@@ -54,3 +54,5 @@ The `main` branch publishes the recording viewer through `.github/workflows/page
 `npm run build:pages` in `frontend/` writes `frontend/pages-dist/`, exporting the ten recordings, experiment metadata and public configuration as static JSON. `VITE_SITE_BASE` defaults to `/refract/`; the workflow derives it from Pages configuration. No backend, model calls or API secrets are needed for playback. The regular FastAPI development build remains separate in `frontend/dist/`.
 
 For a local Pages preview, build it and run `python scripts/preview_pages.py`, then open `http://127.0.0.1:8766/refract/`. `node scripts/smoke-pages.mjs` from `frontend/` checks playback and direct Lab routing; `PAGES_URL` selects the deployed URL instead.
+
+UI copy, controls and the full ten-program verification workflow are documented in [docs/ui-cleanup.md](docs/ui-cleanup.md). The latest local audit is saved in [docs/ui-cleanup-verification.json](docs/ui-cleanup-verification.json).

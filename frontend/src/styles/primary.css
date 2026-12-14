@@ -1648,3 +1648,25 @@
 .p-contributors { display:flex;flex-wrap:wrap;gap:12px;padding:8px 20px;border-top:1px solid #1c2938;font-size:9px;color:#9aadc0; }
 .p-contributors span { display:flex;align-items:center;gap:5px; }
 .p-contributors i { width:5px;height:5px;border-radius:50%;background:var(--agent); }
+/* Compact product controls; retain the existing workbench layout. */
+.p-program-picker{max-width:340px;min-width:220px;flex:0 1 340px}
+.p-revision-picker{min-width:0;max-width:180px;flex-shrink:1}
+.p-file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.p-language-label{color:#8298ad;text-transform:capitalize;font-size:11px;margin-right:auto}
+.p-source-controls .p-run{margin-left:auto}
+.p-feed{padding-top:22px}.p-agent-head{min-height:62px}.p-agent-state{min-width:14px}.p-agent-content{padding-bottom:16px}.p-stage-body .p-agent-title{min-width:0}
+.p-agent-result+.p-agent-result{margin-top:15px}.p-revision-produced{justify-content:flex-end}.p-revision-produced>svg{margin-right:auto}
+.p-playback{height:48px;min-height:48px;padding:0 24px}.p-follow{padding:8px!important;min-width:30px}.p-contributors{font-size:9px}
+.lab-program-picker{min-width:180px;max-width:330px;flex:0 1 330px}
+.application .source-tabs{gap:12px;overflow:auto;flex-shrink:0}.application .source-tabs button{white-space:nowrap;font-size:10px}.application .revision-bar{padding:7px 16px}
+.application .canvas-body{padding-top:0}
+.application .task-brief{margin-top:15px;color:#657181;font-size:11px}.application .task-brief summary,.application .brief-content summary{cursor:pointer;padding:6px 0;color:#637c98}
+.application .task-brief p,.application .brief-content details p{font-size:11px;line-height:1.8;margin-top:8px}
+.application .lab-check{border-bottom:1px solid #edf0f3;font-size:11px}.application .lab-check summary{display:flex;gap:8px;align-items:center;padding:10px 0;cursor:pointer;list-style:none}
+.application .lab-check summary>span:first-child{color:#5c9b82}.application .lab-check summary>span.case-failed{color:#bd7464}.application .lab-check p{font-size:10px;padding-bottom:10px;overflow-wrap:anywhere}
+.application .revision-bar>.select-control{flex:1;max-width:100%}.application .task-node .node-bottom{margin-top:14px}
+@media(min-width:1800px){.p-program-picker{max-width:390px;flex-basis:390px}.p-revision-picker{max-width:230px}.p-agent-head{min-height:70px}}
+@media(max-width:1200px){.p-toolbar{gap:15px}.p-program-picker{min-width:190px;flex-basis:270px}.p-revision-picker{max-width:145px}.p-file-toolbar{gap:8px}.lab-program-picker{min-width:160px;max-width:250px}}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.p-source-intro{padding:12px 24px!important;min-height:42px}.p-contributors .p-diff-count{margin-left:auto}
+.application .output-block .text-button{display:flex;align-items:center;gap:5px}

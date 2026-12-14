@@ -25,7 +25,7 @@
       if (route === '/lab') labVisited = true;
     };
     window.addEventListener('popstate', pop);
-    void session.initialize(route === '/lab').then(() => {
+    void session.initialize().then(() => {
       if (session.config.turnstile_site_key) {
         const script = document.createElement('script');
         script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';

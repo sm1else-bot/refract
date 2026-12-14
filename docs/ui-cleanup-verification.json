@@ -1,0 +1,34 @@
+{
+  "programs": 10,
+  "stageBoundaries": 995,
+  "views": [
+    "pipeline",
+    "lab"
+  ],
+  "errors": [],
+  "apiRequests": [],
+  "screenshots": "docs/screenshots/ui-cleanup",
+  "checks": [
+    "all specialist passes",
+    "source revisions",
+    "Before/After",
+    "generated tests",
+    "failed checks",
+    "graph nodes and edges",
+    "inspector artifacts",
+    "requirements",
+    "copy and download",
+    "pause/resume/step/restart/speed",
+    "program changes while running",
+    "rapid selection race",
+    "dropdown keyboard/outside dismissal",
+    "direct Lab load and refresh",
+    "1280/1440/1920 layouts",
+    "default-motion stage animation",
+    "program-load error recovery"
+  ],
+  "unitChecks": 14,
+  "browserTests": 5,
+  "typecheckErrors": 0,
+  "executionDataUnchanged": true
+}

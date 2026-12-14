@@ -1,31 +1,66 @@
-import {chromium} from '@playwright/test';
-const base=(process.env.PAGES_URL ?? 'http://127.0.0.1:8766/refract/').replace(/\/?$/,'/');
-const browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1440,height:950},reducedMotion:'reduce'});
-const errors=[];const apiRequests=[];const failed=[];
-page.on('pageerror',e=>errors.push(e.message));
-page.on('request',r=>{if(new URL(r.url()).pathname.includes('/api/'))apiRequests.push(r.url())});
-page.on('response',r=>{if(r.status()>=400)failed.push(`${r.status()} ${r.url()}`)});
-await page.goto(base);
-await page.getByRole('button',{name:'Play Recording',exact:true}).waitFor();
-const programs=await page.locator('#primary-experiment option').evaluateAll(options=>options.map(o=>({id:o.value,title:o.textContent.trim()})));
-if(programs.length!==10)throw Error('Expected ten programs');
-for(const item of programs){
- await page.locator('#primary-experiment').selectOption(item.id);
- await page.waitForFunction(title=>document.querySelector('h1')?.textContent===title,item.title);
- await page.locator('.p-playback input[type=range]').evaluate(input=>{input.value=input.max;input.dispatchEvent(new Event('input',{bubbles:true}))});
- await page.waitForFunction(()=>document.querySelector('.p-run-outcome')!==null);
- if(await page.locator('.p-history option').count()<4)throw Error('Specialist revisions missing: '+item.id);
+import { chromium, expect } from '@playwright/test';
+const base = (process.env.PAGES_URL ?? 'http://127.0.0.1:8766/refract/').replace(/\/?$/, '/');
+const browser = await chromium.launch();
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 950 },
+  reducedMotion: 'reduce',
+});
+const errors = [],
+  apiRequests = [],
+  failed = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('request', (r) => {
+  if (new URL(r.url()).pathname.includes('/api/')) apiRequests.push(r.url());
+});
+page.on('response', (r) => {
+  if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`);
+});
+const view = () => page.locator('.view-host:not([hidden])');
+async function finish() {
+  await view()
+    .getByRole('slider', { name: 'Execution timeline' })
+    .evaluate((input) => {
+      input.value = input.max;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  await expect(view().getByRole('status')).toHaveText('Complete');
 }
-const runId=await page.locator('.presentation-root').getAttribute('data-run-id');
-await page.getByRole('link',{name:'Execution Lab',exact:true}).click();
-await page.locator('.view-host:not([hidden]) .svelte-flow').waitFor();
-if(await page.locator('.presentation-root').getAttribute('data-run-id')!==runId)throw Error('Session lost on navigation');
-await page.goto(base+'lab');
-await page.locator('.view-host:not([hidden]) .svelte-flow').waitFor();
-if(await page.locator('html').getAttribute('data-presentation')!=='lab')throw Error('Direct /lab route failed');
+await page.goto(base);
+await expect(view().getByRole('button', { name: 'Run', exact: true })).toBeEnabled();
+const programs = await (await page.request.get(base + 'data/recordings.json')).json();
+expect(programs).toHaveLength(10);
+for (const item of programs) {
+  await view().getByRole('button', { name: 'Program', exact: true }).click();
+  await page
+    .getByRole('listbox', { name: 'Program', exact: true })
+    .getByRole('option')
+    .filter({ hasText: item.title })
+    .click();
+  await expect(page.locator('.presentation-root')).toHaveAttribute('data-run-id', item.run_id);
+  await finish();
+  await view().getByRole('button', { name: 'Revision', exact: true }).click();
+  expect(
+    await page.getByRole('listbox', { name: 'Revision', exact: true }).getByRole('option').count(),
+  ).toBe(item.revisions);
+  await page.keyboard.press('Escape');
+}
+const runId = await page.locator('.presentation-root').getAttribute('data-run-id');
+await view().getByRole('link', { name: 'Execution Lab', exact: true }).click();
+await view().locator('.svelte-flow').waitFor();
+expect(await page.locator('.presentation-root').getAttribute('data-run-id')).toBe(runId);
+await page.goto(base + 'lab');
+await expect(view().getByRole('status')).toHaveText('Ready');
+await finish();
+await view().locator('.svelte-flow').waitFor();
 await page.reload();
-await page.locator('.view-host:not([hidden]) .svelte-flow').waitFor();
-await page.screenshot({path:'../docs/screenshots/pages-lab.png'});
-if(errors.length||failed.length||apiRequests.length)throw Error(JSON.stringify({errors,failed,apiRequests}));
-console.log('Verified ten static recordings, shared-session navigation, direct /lab load and refresh, Monaco workers, and zero API requests: '+base);
+await expect(view().getByRole('status')).toHaveText('Ready');
+await finish();
+await view().locator('.svelte-flow').waitFor();
+expect(errors).toEqual([]);
+expect(failed).toEqual([]);
+expect(apiRequests).toEqual([]);
+console.log(
+  'Verified ten programs, shared-session navigation, direct Lab loads, refreshes and workers: ' +
+    base,
+);
 await browser.close();

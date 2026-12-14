@@ -3,52 +3,49 @@
   import { onMount, onDestroy, getContext } from 'svelte';
   import {
     Play,
-    Pause,
     Square,
     RotateCcw,
-    SkipForward,
-    ChevronDown,
     ChevronRight,
     ArrowUpRight,
     Settings2,
     X,
     GitBranch,
     FileCode2,
-    CircleHelp,
+    Code2,
     Check,
     Copy,
     Download,
     Network,
-    Clock3,
     MoveRight,
     ArrowLeft,
   } from '@lucide/svelte';
   import Graph from '../components/Graph.svelte';
-  import { evaluationLabel } from '../lib/presentation';
-  import { revisions, elapsed, readable, roleName } from '../lib/state';
+  import Select from '../components/Select.svelte';
+  import PlaybackControls from '../components/PlaybackControls.svelte';
+  import {
+    evaluationLabel,
+    identity,
+    artifactName,
+    languageName,
+    displayText,
+  } from '../lib/presentation';
+  import { revisions, readable } from '../lib/state';
   import { SESSION, type ExecutionSession } from '../lib/session.svelte';
   import type { Artifact } from '../lib/types';
   let { active = true, navigate }: { active?: boolean; navigate: (path: string) => void } =
     $props();
   const session = getContext<ExecutionSession>(SESSION);
   let lab = $derived(session.lab);
-  let recording = $derived(session.recording);
   let experiments = $derived(session.experiments);
-  let config = $derived(session.config);
-  let mode = $derived(session.mode);
   let playing = $derived(session.playing);
-  let cursor = $derived(session.cursor);
   let error = $derived(session.error);
-  let connection = $derived(session.connection);
   let loading = $derived(session.loading);
-  let starting = $derived(session.starting);
-  let selected = $state('diagnose');
+  let selected = $state('');
   let selectedEdge = $state('');
   let selectedArtifact = $state('');
-  let tab = $state('Source');
-  let revisionId = $derived(session.sourceSelection === 'latest' ? '' : session.sourceSelection);
-  let settingsOpen = $state(false);
-  let experimentOpen = $state(false);
+  let tab = $state(
+    session.selectedTest ? 'Tests' : session.sourceSelection === 'original' ? 'Before' : 'After',
+  );
   let CodeEditor = $state<typeof import('../components/Editor.svelte').default>();
   let copied = $state(false);
   let leftWidth = $state(28);
@@ -62,7 +59,6 @@
   let artifact = $derived(lab.artifacts[selectedArtifact]);
   let allRevisions = $derived(revisions(lab));
   let revision = $derived(session.revision);
-  let original = $derived(Object.values(lab.artifacts).find((a) => a.type === 'original_source'));
   let taskArtifacts = $derived(
     Object.values(lab.artifacts).filter((a) => a.producing_task_id === selected),
   );
@@ -72,15 +68,84 @@
       .map((e) => lab.artifacts[e.artifact_id!])
       .filter(Boolean),
   );
-  let currentReport = $derived(revision ? lab.evaluations[revision.id] : undefined);
-  let code = $derived(tab === 'Tests' ? evaluationSource() : session.source);
+  let code = $derived(
+    tab === 'Tests'
+      ? evaluationSource()
+      : tab === 'Before'
+        ? session.originalSource
+        : session.source,
+  );
   let isRunning = $derived(session.isRunning);
-  let tokens = $derived(session.tokens);
-  let hasTokens = $derived(session.hasTokens);
-  let outputCount = $derived(Object.keys(lab.artifacts).length);
-  let statusLabel = $derived(session.statusLabel);
 
-  function evaluationSource() { return JSON.stringify(experiment?.evaluation_cases ?? [], null, 2); }
+  let programOptions = $derived(
+    experiments.map((e) => ({ value: e.id, label: e.title, detail: languageName(e.language) })),
+  );
+  let revisionOptions = $derived(
+    allRevisions.map((r, index) => ({
+      value: r.id,
+      label: `${index + 1} · ${identity(lab.tasks[r.producing_task_id]?.role ?? 'programmer').name}`,
+    })),
+  );
+  let fileName = $derived(
+    tab === 'Tests'
+      ? 'tests.json'
+      : (experiment?.id ?? 'source').replaceAll('-', '_') +
+          '.' +
+          (
+            { python: 'py', javascript: 'js', typescript: 'ts', sql: 'sql', lua: 'lua' } as Record<
+              string,
+              string
+            >
+          )[experiment?.language ?? 'python'],
+  );
+  let previousRun = '';
+  $effect(() => {
+    if (lab.runId !== previousRun) {
+      previousRun = lab.runId;
+      selected = '';
+      selectedEdge = '';
+      selectedArtifact = '';
+      tab = session.cursor <= 1 ? 'Before' : session.selectedTest ? 'Tests' : 'After';
+    }
+  });
+  function evaluationSource() {
+    const suite = Object.values(lab.artifacts).find((a) => a.type === 'test_suite');
+    let extra = [];
+    try {
+      extra = JSON.parse(suite?.content ?? '{}').cases ?? [];
+    } catch {}
+    return JSON.stringify(
+      {
+        cases: [
+          ...(experiment?.evaluation_cases ?? []),
+          ...extra.map((c: Record<string, unknown>, i: number) => ({
+            ...c,
+            id: `generated-${i + 1}`,
+          })),
+        ],
+      },
+      null,
+      2,
+    );
+  }
+  function resetLayout() {
+    leftWidth = 28;
+    rightWidth = 26;
+  }
+  function start() {
+    tab = 'After';
+    selected = '';
+    selectedEdge = '';
+    selectedArtifact = '';
+    session.run();
+  }
+  function summary(a: Artifact) {
+    return ['original_source', 'specification', 'execution_plan', 'evaluation_result'].includes(
+      a.type,
+    )
+      ? ''
+      : displayText(a.summary);
+  }
   function chooseTask(id: string) {
     selected = id;
     selectedEdge = '';
@@ -97,18 +162,19 @@
   }
   async function copyCode() {
     try {
+      if (noticeTimer) clearTimeout(noticeTimer);
       await navigator.clipboard.writeText(code);
       copied = true;
       noticeTimer = setTimeout(() => (copied = false), 1600);
     } catch {
-      session.error = 'Clipboard access is unavailable.';
+      session.error = 'Could not copy code.';
     }
   }
   function downloadCode() {
-    const url = URL.createObjectURL(new Blob([code], { type: 'text/x-python' }));
+    const url = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = tab === 'Tests' ? 'acceptance_cases.py' : 'interval_union.py';
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -170,9 +236,9 @@
     <a
       class="brand"
       href={sitePath('/')}
-      aria-label="Refract laboratory"
-      onclick={(e) => {
-        e.preventDefault();
+      aria-label="REFRACT home"
+      onclick={(event) => {
+        event.preventDefault();
         navigate('/');
       }}
     >
@@ -182,68 +248,62 @@
           stroke="currentColor"
           stroke-width="1.1"
         />
-      </svg><span>REFRACT<span class="version">2.0</span></span>
+      </svg><span>REFRACT</span>
     </a>
     <div class="toolbar-rule"></div>
-    <div class="experiment-control">
-      <button
-        class="experiment-button"
-        aria-expanded={experimentOpen}
-        onclick={() => (experimentOpen = !experimentOpen)}
-      >
-        <span class="experiment-index">01</span><span>
-          {experiment?.title ?? 'Loading experiment'}
-        </span><ChevronDown size={13} />
-      </button>
-      {#if experimentOpen}<div class="experiment-menu">
-          <div class="eyebrow">EXPERIMENT LIBRARY</div>
-          {#each experiments as e}<button
-              onclick={() => {
-                experimentOpen = false;
-                if (!isRunning) session.selectExperiment(e.id);
-              }}
-            >
-              <span>
-                <strong>{e.title}</strong><small>{e.category} · {e.difficulty} · {e.language}</small>
-              </span><Check size={14} />
-            </button>{/each}
-        </div>{/if}
+    <div class="lab-program-picker">
+      <Select
+        label="Program"
+        value={experiment?.id ?? ''}
+        options={programOptions}
+        placeholder="Program"
+        disabled={loading || isRunning}
+        onchange={(value) => {
+          tab = 'Before';
+          session.selectExperiment(value);
+        }}
+      />
     </div>
     <div class="toolbar-spacer"></div>
     <a
       class="lab-return"
       href={sitePath('/')}
-      onclick={(e) => {
-        e.preventDefault();
+      onclick={(event) => {
+        event.preventDefault();
         navigate('/');
       }}
     >
-      <ArrowLeft size={13} /> REFRACT
+      <ArrowLeft size={13} />Pipeline
     </a>
-    <a class="text-button" href="https://github.com/sm1else-bot/refract" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={13} /></a>
-    <span class="toolbar-status"><i class:busy={isRunning || playing}></i>{statusLabel}</span>
-    {#if isRunning}<button class="primary stop" onclick={session.cancel.bind(session)}>
+    <a
+      class="text-button"
+      href="https://github.com/sm1else-bot/refract"
+      target="_blank"
+      rel="noreferrer"
+    >
+      GitHub <ArrowUpRight size={13} />
+    </a>
+    <span class="toolbar-status" role="status">
+      <i class:busy={playing || isRunning}></i>{session.statusLabel}
+    </span>
+    {#if isRunning}<button class="primary stop" onclick={() => session.cancel()}>
         <Square size={12} />Stop
       </button>{:else}<button
         class="primary"
-        disabled={loading || starting}
-        onclick={session.runLive.bind(session)}
+        disabled={loading || session.switching || playing}
+        onclick={start}
       >
-        <Play size={12} fill="currentColor" />{starting
-          ? 'Starting…'
-          : config.mode === 'development_fixture'
-            ? 'Run fixture'
-            : config.mode === 'archive' ? 'Play recording' : 'Run live'}
+        <Play size={12} fill="currentColor" />Run
       </button>{/if}
     <button
-      class="icon-button settings-button"
-      aria-label="Laboratory settings"
-      onclick={() => (settingsOpen = true)}
+      class="icon-button"
+      aria-label="Reset layout"
+      title="Reset layout"
+      onclick={resetLayout}
     >
-      <Settings2 size={17} />
+      <RotateCcw size={16} />
     </button>
   </header>
-
   {#if error}<div class="error-banner" role="alert">
       <span>{error}</span><button
         class="icon-button"
@@ -261,116 +321,84 @@
   >
     <section class="source-panel panel" aria-label="Source and revisions">
       <div class="panel-heading">
-        <span><FileCode2 size={14} />Source & revisions</span><span class="subtle mono">
-          PYTHON
+        <span><Code2 size={14} />Source</span><span class="subtle">
+          {languageName(experiment?.language ?? '')}
         </span>
       </div>
       <nav class="source-tabs" aria-label="Source view">
-        {#each ['Source', 'Revisions', 'Compare', 'Tests', 'Brief'] as name}<button
+        {#each ['Before', 'After', 'Compare', 'Tests', 'Requirements'] as name}<button
             class:active={tab === name}
             onclick={() => {
               tab = name;
-              if (name === 'Source') session.sourceSelection = 'original';
+              if (name === 'Before') session.sourceSelection = 'original';
               else if (
-                ['Revisions', 'Compare'].includes(name) &&
-                session.sourceSelection === 'original'
+                ['After', 'Compare'].includes(name) &&
+                (session.sourceSelection === 'original' || session.selectedTest)
               )
                 session.sourceSelection = 'latest';
             }}
           >
-            {name}{#if name === 'Revisions' && allRevisions.length}<span>
-                {allRevisions.length}
-              </span>{/if}
+            {name}
           </button>{/each}
       </nav>
-      {#if tab === 'Brief'}
-        <div class="brief-content">
-          <span class="eyebrow">DEBUGGING / 01</span>
-          <h1>{experiment?.title}</h1>
-          <p>{experiment?.description}</p>
-          <h3>Acceptance criteria</h3>
+      {#if tab === 'Requirements'}<div class="brief-content">
+          <h3>Requirements</h3>
           {#each experiment?.requirements ?? [] as requirement, index}<div class="requirement">
-              <span class="mono">0{index + 1}</span>
+              <span class="mono">{index + 1}</span>
               <p>{requirement}</p>
             </div>{/each}
-          <h3>Specification</h3>
-          <p>{experiment?.specification}</p>
-        </div>
-      {/if}
-      <div class="source-editor-view" hidden={tab === 'Brief'}>
+          <details>
+            <summary>Specification</summary>
+            <p>{experiment?.specification}</p>
+          </details>
+        </div>{/if}
+      <div class="source-editor-view" hidden={tab === 'Requirements'}>
         <div class="file-bar">
-          <span class="file-dot"></span><span class="mono">
-            {tab === 'Tests' ? 'acceptance_cases.py' : 'interval_union.py'}
-          </span><span class="file-actions">
-            <button class="icon-button" aria-label="Copy source" onclick={copyCode}>
-              {#if copied}<Check size={13} />{:else}<Copy size={13} />{/if}
-            </button><button
+          <span class="file-dot"></span><span class="mono">{fileName}</span><span
+            class="file-actions"
+          >
+            <button
               class="icon-button"
-              aria-label="Download source"
+              aria-label={copied ? 'Copied' : 'Copy code'}
+              title={copied ? 'Copied' : 'Copy code'}
+              onclick={copyCode}
+            >
+              {#if copied}<Check size={13} />{:else}<Copy size={13} />{/if}
+            </button>
+            <button
+              class="icon-button"
+              aria-label="Download code"
+              title="Download code"
               onclick={downloadCode}
             >
               <Download size={13} />
             </button>
           </span>
         </div>
-        {#if tab === 'Revisions' || tab === 'Compare'}<div class="revision-bar">
-            <GitBranch size={12} /><select
-              aria-label="Code revision"
+        {#if (tab === 'After' || tab === 'Compare') && allRevisions.length}<div
+            class="revision-bar"
+          >
+            <GitBranch size={12} /><Select
+              label="Revision"
               value={revision?.id ?? ''}
-              onchange={(e) => (session.sourceSelection = e.currentTarget.value)}
-            >
-              {#if !allRevisions.length}<option value="">
-                  No revisions yet
-                </option>{/if}{#each allRevisions as r, index}<option value={r.id}>
-                  Revision {index + 1} · {roleName(
-                    lab.tasks[r.producing_task_id]?.role ?? 'programmer',
-                  )}
-                </option>{/each}
-            </select><span>
-              {currentReport
-                ? currentReport.environment === 'deterministic_test'
-                  ? 'Test receipt'
-                  : 'Checked'
-                : 'Pending'}
-            </span>
+              options={revisionOptions}
+              placeholder="Revisions"
+              compact
+              onchange={(value) => (session.sourceSelection = value)}
+            />
           </div>{/if}
         <div class="editor-container">
           {#if CodeEditor}<CodeEditor
               {active}
               source={code}
               language={tab === 'Tests' ? 'json' : experiment?.language}
-              original={original?.content ?? ''}
+              original={session.originalSource}
               diff={tab === 'Compare'}
             />{:else}<pre class="editor-loading">{code}</pre>{/if}
         </div>
-        <div class="editor-footer">
-          <span>
-            {!revision && tab !== 'Tests'
-              ? 'Original · immutable'
-              : tab === 'Tests'
-                ? 'Fixed criteria · not model generated'
-                : revision
-                  ? `Revision ${allRevisions.indexOf(revision) + 1} · ${revision.producing_task_id}`
-                  : 'Awaiting candidate'}
-          </span><span class="mono">{code.split('\n').length} lines</span>
-        </div>
-        <div class="experiment-note">
-          <span class="eyebrow">THE EXPERIMENT</span>
-          <h2>Specification</h2>
-          <p>{experiment?.description}</p>
-          <button class="text-button" onclick={() => (tab = 'Brief')}>
-            Read the specification <ArrowUpRight size={13} />
-          </button>
-          <div class="experiment-tags">
-            <span>Debugging</span><span>{experiment?.difficulty}</span><span>
-              {experiment?.evaluation_cases.length ?? 0} acceptance cases
-            </span>
-          </div>
-        </div>
       </div>
     </section>
-
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (WAI-ARIA window splitter requires a focusable separator) -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
     <div
       class="resizer"
       role="separator"
@@ -380,51 +408,29 @@
       aria-valuemin="22"
       aria-valuemax="40"
       tabindex="0"
-      onpointerdown={(e) => resize(e, 'left')}
-      onkeydown={(e) => resizeKey(e, 'left')}
-      ondblclick={() => {
-        leftWidth = 28;
-        rightWidth = 26;
-      }}
+      onpointerdown={(event) => resize(event, 'left')}
+      onkeydown={(event) => resizeKey(event, 'left')}
+      ondblclick={resetLayout}
     ></div>
-
-    <section class="canvas-panel panel" aria-label="Orchestration canvas">
-      <div class="panel-heading">
-        <span><Network size={14} />Orchestration</span><span class="subtle">
-          Adaptive graph <span class="policy-dot"></span>
-        </span>
-      </div>
-      <div class="canvas-header">
-        <div>
-          <span class="eyebrow">EXECUTION MAP</span>
-          <h2>Execution graph</h2>
-        </div>
-        <span class="graph-count mono">{Object.keys(lab.tasks).length} TASKS</span>
-      </div>
+    <section class="canvas-panel panel" aria-label="Execution graph">
+      <div class="panel-heading"><span><Network size={14} />Graph</span></div>
       <div class="canvas-body">
         {#if Object.keys(lab.tasks).length}<Graph
             state={lab}
             {selected}
             onselect={chooseTask}
             onedge={chooseEdge}
-          />{:else}<div class="canvas-empty">
+          />{:else}<div class="canvas-empty" aria-hidden="true">
             <GitBranch size={26} strokeWidth={1} />
-            <h3>{loading ? 'Preparing the laboratory' : 'No execution'}</h3>
-            <p>
-              {mode === 'recorded'
-                ? 'Play or step through this recording.'
-                : 'Start an experiment to construct its execution graph.'}
-            </p>
           </div>{/if}
       </div>
       <div class="canvas-legend">
         <span><i class="legend-line"></i>Dependency</span><span>
-          <i class="legend-line dashed"></i>Verification / transfer
-        </span><span class="canvas-hint">Scroll to zoom · drag to pan</span>
+          <i class="legend-line dashed"></i>Transfer
+        </span>
       </div>
     </section>
-
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (WAI-ARIA window splitter requires a focusable separator) -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
     <div
       class="resizer"
       role="separator"
@@ -434,284 +440,152 @@
       aria-valuemin="22"
       aria-valuemax="38"
       tabindex="0"
-      onpointerdown={(e) => resize(e, 'right')}
-      onkeydown={(e) => resizeKey(e, 'right')}
-      ondblclick={() => {
-        leftWidth = 28;
-        rightWidth = 26;
-      }}
+      onpointerdown={(event) => resize(event, 'right')}
+      onkeydown={(event) => resizeKey(event, 'right')}
+      ondblclick={resetLayout}
     ></div>
-
     <aside class="inspector-panel panel" aria-label="Inspector">
-      <div class="panel-heading">
-        <span><Settings2 size={14} />Inspector</span><span class="subtle">
-          {artifact ? 'Artifact' : edge ? 'Connection' : task ? 'Task' : 'Selection'}
-        </span>
-      </div>
+      <div class="panel-heading"><span><Settings2 size={14} />Inspector</span></div>
       <div class="inspector-body">
         {#if artifact}
-          <button class="text-button back" onclick={() => (selectedArtifact = '')}>
-            ← Back to task
-          </button><span class="eyebrow">VERSIONED ARTIFACT</span>
-          <h2>{readable(artifact.type)}</h2>
-          <p class="inspector-intro">{artifact.summary}</p>
+          <button class="text-button back" onclick={() => (selectedArtifact = '')}>← Back</button>
+          <h2>{artifactName(artifact.type)}</h2>
+          {#if summary(artifact)}<p class="inspector-intro">{summary(artifact)}</p>{/if}
           <div class="detail-table">
             <div>
-              <span>Producer</span><button onclick={() => chooseTask(artifact.producing_task_id)}>
-                {artifact.producing_task_id}
+              <span>Agent</span><button onclick={() => chooseTask(artifact.producing_task_id)}>
+                {identity(lab.tasks[artifact.producing_task_id]?.role ?? 'experiment').name}
               </button>
             </div>
-            <div><span>Schema</span><span>v{artifact.schema_version}</span></div>
-            <div><span>Validation</span><span>{readable(artifact.validation_status)}</span></div>
           </div>
-          <h3>Content</h3>
-          <pre class="artifact-preview">{artifact.content}</pre>
-          {#if artifact.parents.length}<h3>Parent artifacts</h3>
-            {#each artifact.parents as parent}{@const a = lab.artifacts[parent]}{#if a}<button
+          <pre class="artifact-preview">{artifact.type === 'execution_plan'
+              ? displayText(artifact.content)
+              : artifact.content}</pre>
+          {#if artifact.parents.length}<h3>Inputs</h3>
+            {#each artifact.parents as parent}{@const input =
+                lab.artifacts[parent]}{#if input}<button
                   class="artifact-row"
-                  onclick={() => chooseArtifact(a)}
+                  onclick={() => chooseArtifact(input)}
                 >
-                  <FileCode2 size={13} /><span>{readable(a.type)}</span><ChevronRight size={12} />
+                  <FileCode2 size={13} /><span>{artifactName(input.type)}</span><ChevronRight
+                    size={12}
+                  />
                 </button>{/if}{/each}{/if}
         {:else if edge}
-          <span class="eyebrow">GRAPH CONNECTION</span>
-          <h2>{readable(edge.kind)}</h2>
-          <p class="inspector-intro">
-            A recorded {edge.kind === 'artifact' ? 'artifact transfer' : 'task dependency'} in this execution.
-          </p>
+          <h2>
+            {edge.kind === 'artifact'
+              ? 'Transfer'
+              : edge.kind === 'verification'
+                ? 'Check'
+                : 'Dependency'}
+          </h2>
           <div class="connection-path">
-            <button onclick={() => chooseTask(edge.source)}>{edge.source}</button><MoveRight
-              size={14}
-            /><button onclick={() => chooseTask(edge.target)}>{edge.target}</button>
-          </div>
-          {#if edge.artifact_id && lab.artifacts[edge.artifact_id]}{@const a =
-              lab.artifacts[edge.artifact_id]}
-            <h3>Transferred artifact</h3>
-            <button class="artifact-row" onclick={() => chooseArtifact(a)}>
-              <FileCode2 size={13} /><span>{readable(a.type)}</span><ChevronRight size={12} />
+            <button onclick={() => chooseTask(edge.source)}>
+              {identity(lab.tasks[edge.source]?.role ?? '').name}
+            </button><MoveRight size={14} /><button onclick={() => chooseTask(edge.target)}>
+              {identity(lab.tasks[edge.target]?.role ?? '').name}
             </button>
-            <p>{a.summary}</p>{/if}
+          </div>
+          {#if edge.artifact_id && lab.artifacts[edge.artifact_id]}{@const input =
+              lab.artifacts[edge.artifact_id]}<button
+              class="artifact-row"
+              onclick={() => chooseArtifact(input)}
+            >
+              <FileCode2 size={13} /><span>{artifactName(input.type)}</span><ChevronRight
+                size={12}
+              />
+            </button>{/if}
         {:else if task}
           <div class="inspector-kicker">
-            <span class="eyebrow">
-              {task.role === 'verification'
-                ? 'DETERMINISTIC CONTROL'
-                : task.role === 'experiment'
-                  ? 'CURATED INPUT'
-                  : task.role === 'planner'
-                    ? 'EXECUTION PLANNING'
-                    : 'SPECIALIST TASK'}
-            </span><span class="task-status" class:failed={task.status === 'failed'}>
-              {task.status === 'completed' ? 'Complete' : readable(task.status)}
+            <span class="task-status" class:failed={task.status === 'failed'}>
+              {task.status === 'completed'
+                ? 'Complete'
+                : task.status === 'pending'
+                  ? 'Waiting'
+                  : readable(task.status)}
             </span>
           </div>
-          <h2>{roleName(task.role)}</h2>
-          <p class="inspector-intro">{task.objective}</p>
-          <div class="detail-table">
-            <div><span>Task instance</span><span class="mono">{task.id}</span></div>
+          <h2>{identity(task.role).name}</h2>
+          <details class="task-brief">
+            <summary>Task</summary>
+            <p>
+              {task.role === 'experiment' ? 'Source and requirements' : displayText(task.objective)}
+            </p>
+          </details>
+          {#if task.elapsed_ms !== undefined || task.model || task.usage?.total_tokens !== undefined}<div class="detail-table">
             {#if task.elapsed_ms !== undefined}<div>
-                <span>Elapsed</span><span class="mono">
-                  {(task.elapsed_ms / 1000).toFixed(2)} s
-                </span>
-              </div>{/if}{#if task.model}<div>
-                <span>Model</span><span class="model-name">{task.model}</span>
-              </div>{/if}{#if task.usage?.total_tokens !== undefined}<div>
-                <span>Reported tokens</span><span class="mono">
-                  {task.usage.total_tokens.toLocaleString()}
-                </span>
+                <span>Time</span><span>{(task.elapsed_ms / 1000).toFixed(2)} s</span>
               </div>{/if}
-          </div>
-          {#if inputArtifacts.length}<h3>Input artifacts <span>{inputArtifacts.length}</span></h3>
-            {#each inputArtifacts as a}<button
+            {#if task.model}<div>
+                <span>Model</span><span class="model-name">{task.model}</span>
+              </div>{/if}
+            {#if task.usage?.total_tokens !== undefined}<div>
+                <span>Tokens</span><span>{task.usage.total_tokens.toLocaleString()}</span>
+              </div>{/if}
+          </div>{/if}
+          {#if inputArtifacts.length}<h3>Inputs</h3>
+            {#each inputArtifacts as input}<button
                 class="artifact-row"
-                onclick={() => chooseArtifact(a)}
+                onclick={() => chooseArtifact(input)}
               >
-                <FileCode2 size={13} /><span>{readable(a.type)}</span><ChevronRight size={12} />
-              </button>{/each}{:else if task.dependencies.length}<h3>Dependencies</h3>
+                <FileCode2 size={13} /><span>{artifactName(input.type)}</span><ChevronRight
+                  size={12}
+                />
+              </button>{/each}
+          {:else if task.dependencies.length}<h3>Dependencies</h3>
             {#each task.dependencies as id}<button
                 class="artifact-row"
                 onclick={() => chooseTask(id)}
               >
                 <GitBranch size={13} /><span>
-                  {roleName(lab.tasks[id]?.role ?? id)}
+                  {identity(lab.tasks[id]?.role ?? id).name}
                 </span><ChevronRight size={12} />
               </button>{/each}{/if}
-          {#if taskArtifacts.length}<h3>Observable output <span>{taskArtifacts.length}</span></h3>
-            {#each taskArtifacts as a}<div class="output-block">
-                <span class="output-type">{readable(a.type)}</span>
-                <p class="output-summary">{a.summary}</p>
-                {#if !['original_source', 'execution_plan', 'specification', 'code_revision', 'evaluation_result'].includes(a.type)}<p
-                    class="output-content"
+          {#if taskArtifacts.length}<h3>Outputs</h3>
+            {#each taskArtifacts as output}<div class="output-block">
+                <span class="output-type">{artifactName(output.type)}</span>{#if summary(output)}<p
+                    class="output-summary"
                   >
-                    {a.content}
-                  </p>{/if}<button
+                    {summary(output)}
+                  </p>{/if}
+                <button
                   class="text-button"
                   onclick={() => {
-                    if (a.type === 'code_revision') {
-                      tab = 'Revisions';
-                      session.sourceSelection = a.id;
+                    if (output.type === 'code_revision') {
+                      tab = 'After';
+                      session.sourceSelection = output.id;
                     }
-                    chooseArtifact(a);
+                    chooseArtifact(output);
                   }}
                 >
-                  Inspect artifact <ArrowUpRight size={12} />
+                  Inspect <ArrowUpRight size={12} />
                 </button>
-              </div>{/each}{:else if task.status === 'running'}<div class="output-block">
-              <span class="eyebrow">RECEIVING OUTPUT</span>
-              <pre class="stream-preview">{task.output || 'Waiting for the provider…'}</pre>
-            </div>{/if}
-          {#if task.role === 'verification'}{@const evalArtifact = taskArtifacts.find(
+              </div>{/each}{:else if task.status === 'running'}<pre
+              class="stream-preview">{task.output}</pre>{/if}
+          {#if task.role === 'verification'}{@const result = taskArtifacts.find(
               (a) => a.type === 'evaluation_result',
-            )}{#if evalArtifact}{@const report = JSON.parse(evalArtifact.content)}
-              <h3>Acceptance cases</h3>
-              {#each report.cases as c}<div class="case-row">
-                  <span class:case-failed={c.status !== 'passed'}>
-                    {c.status === 'passed' ? '○' : '×'}
-                  </span><span>
-                    {evaluationLabel(lab,c.id)}
-                  </span><small>{readable(c.status)}</small>
-                </div>{/each}{/if}{/if}
+            )}{#if result}{@const report = JSON.parse(result.content)}
+              <h3>
+                {report.cases.filter((c: { status: string }) => c.status === 'passed').length} / {report
+                  .cases.length} checks passed
+              </h3>
+              {#each report.cases as item}<details class="lab-check">
+                  <summary>
+                    <span class:case-failed={item.status !== 'passed'}>
+                      {item.status === 'passed' ? '✓' : '×'}
+                    </span><span>{evaluationLabel(lab, item.id)}</span>
+                  </summary>{#if item.detail}<p>{item.detail}</p>{/if}
+                </details>{/each}
+            {/if}{/if}
           {#if task.error}<div class="failure-detail">
-              <strong>Task could not complete</strong>
+              <strong>Failed</strong>
               <p>{task.error_detail ?? readable(task.error)}</p>
             </div>{/if}
-        {:else}
-          <div class="inspector-empty">
+        {:else}<div class="inspector-empty" aria-hidden="true">
             <Settings2 size={22} strokeWidth={1.2} />
-            <p>Select a task or connection.</p>
-          </div>
-        {/if}
-      </div>
-      <div class="inspector-footer">
-        <span class="mono">PROTOCOL v1</span><span>{outputCount} artifacts preserved</span>
+          </div>{/if}
       </div>
     </aside>
   </div>
-
-  <footer class="execution-strip">
-    {#if mode === 'recorded'}<div class="playback-controls">
-        <button
-          class="icon-button"
-          aria-label="Restart recording"
-          onclick={session.restart.bind(session)}
-        >
-          <RotateCcw size={14} />
-        </button><button
-          class="playback-play"
-          aria-label={playing ? 'Pause recording' : 'Play recording'}
-          onclick={session.play.bind(session)}
-        >
-          {#if playing}<Pause size={13} fill="currentColor" />{:else}<Play
-              size={13}
-              fill="currentColor"
-            />{/if}
-        </button><button
-          class="icon-button"
-          aria-label="Step to next event"
-          onclick={session.step.bind(session)}
-        >
-          <SkipForward size={14} />
-        </button><select aria-label="Playback speed" bind:value={session.speed}>
-          <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>
-            2×
-          </option><option value={4}>4×</option>
-        </select>
-      </div>
-      <div class="timeline">
-        <input
-          aria-label="Execution timeline"
-          type="range"
-          min="0"
-          max={recording?.events.length ?? 1}
-          value={cursor}
-          oninput={(e) => {
-            session.playing = false;
-            session.seek(Number(e.currentTarget.value));
-          }}
-        /><span class="mono">{cursor} / {recording?.events.length ?? 0}</span>
-      </div>{:else}<div class="live-strip">
-        <i class:busy={isRunning}></i><span>
-          {connection === 'reconnecting' ? 'Reconnecting to execution…' : statusLabel}
-        </span>{#if !isRunning}<button
-            class="text-button"
-            onclick={session.resetRecording.bind(session)}
-          >
-            Return to recording
-          </button>{/if}
-      </div>{/if}
-    <div class="telemetry">
-      <span><Clock3 size={12} /><b>{elapsed(lab)}</b></span><span>
-        <b>{lab.calls}</b> upstream calls
-      </span>{#if lab.mock}<span><b>{lab.attempts}</b> mock calls</span>{/if}<span>
-        <b>{allRevisions.length}</b> revisions
-      </span>{#if hasTokens}<span><b>{tokens.toLocaleString()}</b> tokens</span>{/if}<span
-        class="remaining"
-      >
-        <b>{Math.max(0, lab.limit - lab.attempts)}</b> / {lab.limit} calls left
-      </span>
-    </div>
-  </footer>
+  <footer class="execution-strip"><PlaybackControls {session} /></footer>
 </div>
-
-{#if settingsOpen}
-  <div
-    class="modal-backdrop"
-    role="presentation"
-    onclick={(e) => {
-      if (e.target === e.currentTarget) settingsOpen = false;
-    }}
-  >
-    <div
-      class="settings-dialog"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Laboratory settings"
-      tabindex="-1"
-      onkeydown={(e) => {
-        if (e.key === 'Escape') settingsOpen = false;
-      }}
-    >
-      <div class="dialog-header">
-        <span class="eyebrow">LABORATORY NOTES</span><button
-          class="icon-button"
-          aria-label="Close settings"
-          onclick={() => (settingsOpen = false)}
-        >
-          <X size={17} />
-        </button>
-      </div>
-      <h2>Execution settings</h2>
-      <div class="detail-table">
-        <div>
-          <span>Inference</span><span>
-            {config.mode === 'development_fixture'
-              ? 'Deterministic mock provider'
-              : config.provider === 'openai_compatible'
-                ? 'OpenAI-compatible · pinned model'
-                : 'OpenRouter · free model only'}
-          </span>
-        </div>
-        <div><span>Evaluation</span><span>Isolated browser execution</span></div>
-        <div><span>Hosting</span><span>Unified FastAPI application</span></div>
-        <div><span>Protocol / policy</span><span>v1 / adaptive-v1</span></div>
-      </div>
-      <h3>About the available recording</h3>
-      <p>{recording?.description}</p>
-      <h3>Reading the graph</h3>
-      <p>
-        Solid edges are dependencies. Dashed edges identify verification or selected artifact
-        transfers. Click any node or edge to inspect the underlying record.
-      </p>
-      <button
-        class="secondary"
-        onclick={() => {
-          leftWidth = 28;
-          rightWidth = 26;
-          settingsOpen = false;
-        }}
-      >
-        Reset panel layout
-      </button>
-    </div>
-  </div>
-{/if}

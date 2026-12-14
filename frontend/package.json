@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "prebuild": "node scripts/runtime.mjs",
     "predev": "node scripts/runtime.mjs",
-    "build:pages": "node scripts/build-pages.mjs"
+    "build:pages": "node scripts/build-pages.mjs",
+    "test:ui": "node scripts/audit-ui.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "5.3.1",
