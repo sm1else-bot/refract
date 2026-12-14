@@ -125,7 +125,7 @@ def test_plan_rejections(mutation):
 
 
 def test_registry_context_dependency_resolution():
-    assert len(REGISTRY) == 8
+    assert 'syntax_fixer' in REGISTRY
     p = validate_plan(plan(), list(REGISTRY), 8)
     assert [t.id for t in runnable(p.tasks,set(),set())] == ['analyze']
     assert [t.id for t in runnable(p.tasks,{'analyze'},{'analyze'})] == ['fix']

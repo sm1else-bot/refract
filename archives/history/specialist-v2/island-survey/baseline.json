@@ -1,0 +1,37 @@
+[
+  {
+    "id": "case-1",
+    "status": "failed",
+    "detail": "Expected 3; got 1"
+  },
+  {
+    "id": "case-2",
+    "status": "passed",
+    "detail": ""
+  },
+  {
+    "id": "case-3",
+    "status": "passed",
+    "detail": ""
+  },
+  {
+    "id": "case-4",
+    "status": "failed",
+    "detail": "Expected 6; got 3"
+  },
+  {
+    "id": "case-5",
+    "status": "passed",
+    "detail": ""
+  },
+  {
+    "id": "case-6",
+    "status": "passed",
+    "detail": ""
+  },
+  {
+    "id": "case-7",
+    "status": "passed",
+    "detail": ""
+  }
+]

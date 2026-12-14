@@ -1,0 +1,19 @@
+{
+  "id": "command-tokenizer",
+  "language": "lua",
+  "title": "Tokenize a command line",
+  "description": "Quoted arguments, escapes and malformed input.",
+  "run_id": "ccf7cfed77a54b0b875b9624504f7f0e",
+  "outcome": "failed_verification",
+  "calls": 5,
+  "tokens": 10490,
+  "checks": 8,
+  "passed": 7,
+  "baseline_passed": 1,
+  "revisions": 3,
+  "event_count": 156,
+  "model": "codestral-2508",
+  "started_at": "2026-12-13T21:53:10.121226+00:00",
+  "finished_at": "2026-12-13T21:53:21.475928+00:00",
+  "sha256": "dc7a8aba3ebc4c9ec69b8c06874533c004315116ba80d66464f722d922959ac0"
+}

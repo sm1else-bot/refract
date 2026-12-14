@@ -1,6 +1,6 @@
 [
   {
-    "artifact_id": "fee865b999d746509c43ddb0a020f813",
+    "artifact_id": "0c16fa300ba648c6b49d978c8a13ace6",
     "cases": [
       {
         "id": "case-1",
@@ -19,8 +19,8 @@
       },
       {
         "id": "case-4",
-        "status": "passed",
-        "detail": ""
+        "status": "runtime_error",
+        "detail": "Cannot set properties of null (setting 'next')"
       },
       {
         "id": "case-5",
@@ -29,6 +29,153 @@
       },
       {
         "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "failed",
+        "detail": "Expected [3,-1]; got [3,2]"
+      },
+      {
+        "id": "generated-2",
+        "status": "failed",
+        "detail": "Expected [-1,1]; got [1,-1,1]"
+      },
+      {
+        "id": "generated-3",
+        "status": "failed",
+        "detail": "Expected [false,0,\"\"]; got [-1,0,\"\"]"
+      },
+      {
+        "id": "generated-4",
+        "status": "runtime_error",
+        "detail": "Cannot set properties of null (setting 'next')"
+      },
+      {
+        "id": "generated-5",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "e43a79a77b1b42e68f3b4bd0d4a536c7",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "failed",
+        "detail": "Expected [-1]; got [1]"
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "failed",
+        "detail": "Expected [3,-1]; got [3,2]"
+      },
+      {
+        "id": "generated-2",
+        "status": "failed",
+        "detail": "Expected [-1,1]; got [1,-1,1]"
+      },
+      {
+        "id": "generated-3",
+        "status": "failed",
+        "detail": "Expected [false,0,\"\"]; got [-1,0,\"\"]"
+      },
+      {
+        "id": "generated-4",
+        "status": "failed",
+        "detail": "Expected [-1]; got [1]"
+      },
+      {
+        "id": "generated-5",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "cc9dbe3b690b4b5991c3c5d582546a84",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "failed",
+        "detail": "Expected [-1]; got [1]"
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "failed",
+        "detail": "Expected [3,-1]; got [3,2]"
+      },
+      {
+        "id": "generated-2",
+        "status": "failed",
+        "detail": "Expected [-1,1]; got [1,-1,1]"
+      },
+      {
+        "id": "generated-3",
+        "status": "failed",
+        "detail": "Expected [false,0,\"\"]; got [-1,0,\"\"]"
+      },
+      {
+        "id": "generated-4",
+        "status": "failed",
+        "detail": "Expected [-1]; got [1]"
+      },
+      {
+        "id": "generated-5",
         "status": "passed",
         "detail": ""
       }

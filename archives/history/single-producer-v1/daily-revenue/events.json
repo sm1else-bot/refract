@@ -1,0 +1,1361 @@
+{
+  "schema_version": 1,
+  "kind": "captured_execution",
+  "title": "Calculate cumulative revenue",
+  "description": "Daily aggregation followed by a running-total window.",
+  "events": [
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 1,
+      "timestamp": "2026-12-13T21:52:04.337630+00:00",
+      "type": "run.created",
+      "payload": {
+        "experiment": {
+          "id": "daily-revenue",
+          "version": "1",
+          "category": "debugging",
+          "title": "Calculate cumulative revenue",
+          "description": "Daily aggregation followed by a running-total window.",
+          "difficulty": "Intermediate",
+          "language": "sql",
+          "source": "SELECT json_extract(data, '$.day') AS day,\n       json_extract(data, '$.cents') AS revenue,\n       SUM(json_extract(data, '$.cents')) OVER () AS cumulative\nFROM records\nORDER BY day;\n",
+          "specification": "Each records.data row contains {\"day\":\"YYYY-MM-DD\",\"cents\":integer}, including negative refunds.\nFirst group all transactions by day and sum their cents.\nReturn [day,dailyCents,cumulativeCents] rows ordered by day ascending, with a running total through that day. Keep days with zero net revenue.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. SQL receives an in-memory records(data TEXT) table; every row is a JSON object. Return one SQLite SELECT query; its result rows are compared as arrays.",
+          "requirements": [
+            "Each records.data row contains {\"day\":\"YYYY-MM-DD\",\"cents\":integer}, including negative refunds.",
+            "First group all transactions by day and sum their cents.",
+            "Return [day,dailyCents,cumulativeCents] rows ordered by day ascending, with a running total through that day. Keep days with zero net revenue."
+          ],
+          "expected_behavior": "Each records.data row contains {\"day\":\"YYYY-MM-DD\",\"cents\":integer}, including negative refunds.\nFirst group all transactions by day and sum their cents.\nReturn [day,dailyCents,cumulativeCents] rows ordered by day ascending, with a running total through that day. Keep days with zero net revenue.",
+          "public_examples": [
+            {
+              "id": "case-1",
+              "label": "Daily aggregation",
+              "args": [
+                [
+                  {
+                    "day": "2026-01-01",
+                    "cents": 100
+                  },
+                  {
+                    "day": "2026-01-01",
+                    "cents": 50
+                  },
+                  {
+                    "day": "2026-01-02",
+                    "cents": 30
+                  }
+                ]
+              ],
+              "expected": [
+                [
+                  "2026-01-01",
+                  150,
+                  150
+                ],
+                [
+                  "2026-01-02",
+                  30,
+                  180
+                ]
+              ]
+            }
+          ],
+          "evaluation_cases": [
+            {
+              "id": "case-1",
+              "label": "Daily aggregation",
+              "args": [
+                [
+                  {
+                    "day": "2026-01-01",
+                    "cents": 100
+                  },
+                  {
+                    "day": "2026-01-01",
+                    "cents": 50
+                  },
+                  {
+                    "day": "2026-01-02",
+                    "cents": 30
+                  }
+                ]
+              ],
+              "expected": [
+                [
+                  "2026-01-01",
+                  150,
+                  150
+                ],
+                [
+                  "2026-01-02",
+                  30,
+                  180
+                ]
+              ]
+            },
+            {
+              "id": "case-2",
+              "label": "Unsorted days",
+              "args": [
+                [
+                  {
+                    "day": "2026-01-03",
+                    "cents": 9
+                  },
+                  {
+                    "day": "2026-01-01",
+                    "cents": 5
+                  }
+                ]
+              ],
+              "expected": [
+                [
+                  "2026-01-01",
+                  5,
+                  5
+                ],
+                [
+                  "2026-01-03",
+                  9,
+                  14
+                ]
+              ]
+            },
+            {
+              "id": "case-3",
+              "label": "Refunds",
+              "args": [
+                [
+                  {
+                    "day": "2026-01-01",
+                    "cents": 100
+                  },
+                  {
+                    "day": "2026-01-02",
+                    "cents": -40
+                  }
+                ]
+              ],
+              "expected": [
+                [
+                  "2026-01-01",
+                  100,
+                  100
+                ],
+                [
+                  "2026-01-02",
+                  -40,
+                  60
+                ]
+              ]
+            },
+            {
+              "id": "case-4",
+              "label": "Zero day",
+              "args": [
+                [
+                  {
+                    "day": "2026-01-01",
+                    "cents": 10
+                  },
+                  {
+                    "day": "2026-01-01",
+                    "cents": -10
+                  }
+                ]
+              ],
+              "expected": [
+                [
+                  "2026-01-01",
+                  0,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "case-5",
+              "label": "Empty revenue",
+              "args": [
+                []
+              ],
+              "expected": []
+            },
+            {
+              "id": "case-6",
+              "label": "Single transaction",
+              "args": [
+                [
+                  {
+                    "day": "2026-06-01",
+                    "cents": 7
+                  }
+                ]
+              ],
+              "expected": [
+                [
+                  "2026-06-01",
+                  7,
+                  7
+                ]
+              ]
+            }
+          ],
+          "entrypoint": "solve",
+          "execution_limits": {
+            "timeout_ms": 5000,
+            "max_output_chars": 10000
+          },
+          "allowed_capabilities": [
+            "architect",
+            "programmer",
+            "optimizer",
+            "test_engineer",
+            "reviewer",
+            "documentarian"
+          ],
+          "max_inference_budget": 8,
+          "expected_artifact_types": [
+            "analysis",
+            "code_revision",
+            "test_suite",
+            "final_explanation",
+            "evaluation_result"
+          ]
+        },
+        "mock": false,
+        "policy_version": "adaptive-v1",
+        "prompt_version": "contracts-v1",
+        "inference_budget": 8
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 2,
+      "timestamp": "2026-12-13T21:52:04.343249+00:00",
+      "type": "run.started",
+      "payload": {}
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 3,
+      "timestamp": "2026-12-13T21:52:04.347360+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "input",
+        "role": "experiment",
+        "objective": "Original source and acceptance criteria",
+        "dependencies": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 4,
+      "timestamp": "2026-12-13T21:52:04.352842+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "e9eeb21b7a1e42078c81382ddc712385",
+          "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+          "producing_task_id": "input",
+          "type": "original_source",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:52:04.352788+00:00",
+          "content": "SELECT json_extract(data, '$.day') AS day,\n       json_extract(data, '$.cents') AS revenue,\n       SUM(json_extract(data, '$.cents')) OVER () AS cumulative\nFROM records\nORDER BY day;\n",
+          "summary": "Immutable original source",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 5,
+      "timestamp": "2026-12-13T21:52:04.357043+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "5f995ca1bf0441c1b49faf4297ea6ef6",
+          "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+          "producing_task_id": "input",
+          "type": "specification",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:52:04.356945+00:00",
+          "content": "Each records.data row contains {\"day\":\"YYYY-MM-DD\",\"cents\":integer}, including negative refunds.\nFirst group all transactions by day and sum their cents.\nReturn [day,dailyCents,cumulativeCents] rows ordered by day ascending, with a running total through that day. Keep days with zero net revenue.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. SQL receives an in-memory records(data TEXT) table; every row is a JSON object. Return one SQLite SELECT query; its result rows are compared as arrays.",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 6,
+      "timestamp": "2026-12-13T21:52:04.361139+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "input"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 7,
+      "timestamp": "2026-12-13T21:52:04.364773+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "planner",
+        "role": "planner",
+        "objective": "Select specialists and construct a bounded execution graph.",
+        "dependencies": [
+          "input"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 8,
+      "timestamp": "2026-12-13T21:52:04.368787+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "e9eeb21b7a1e42078c81382ddc712385"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 9,
+      "timestamp": "2026-12-13T21:52:04.372434+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "5f995ca1bf0441c1b49faf4297ea6ef6"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 10,
+      "timestamp": "2026-12-13T21:52:04.377433+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 11,
+      "timestamp": "2026-12-13T21:52:04.384874+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 1,
+        "attempts": 1,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 12,
+      "timestamp": "2026-12-13T21:52:04.388479+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 13,
+      "timestamp": "2026-12-13T21:52:04.940768+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 14,
+      "timestamp": "2026-12-13T21:52:05.053605+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "tasks\": [{\"id\": \"architect-1\", \"role\": \"architect\", \"objective\": \"Analyze"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 15,
+      "timestamp": "2026-12-13T21:52:05.164139+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " the SQL query to calculate cumulative revenue from daily transactions. Identify any potential issues or areas for improvement.\", \"dependencies\": [],"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 16,
+      "timestamp": "2026-12-13T21:52:05.274438+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " \"expected_artifact\": \"analysis\", \"validation\": \"The analysis should include a summary of the query's functionality, potential"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 17,
+      "timestamp": "2026-12-13T21:52:05.385756+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " issues, and suggestions for improvement.\"}, {\"id\": \"programmer-1\", \"role\": \"programmer\", \""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 18,
+      "timestamp": "2026-12-13T21:52:05.497457+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "objective\": \"Produce a revised SQL query based on the analysis to correctly calculate cumulative revenue from daily transactions.\", \"dependencies"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 19,
+      "timestamp": "2026-12-13T21:52:05.607194+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\": [\"architect-1\"], \"expected_artifact\": \"code_revision\", \"validation\": \"The"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 20,
+      "timestamp": "2026-12-13T21:52:05.715901+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " revised query should correctly group transactions by day, sum their cents, and calculate a running total through each day. It should handle negative refund"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 21,
+      "timestamp": "2026-12-13T21:52:05.826856+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "s and maintain the original entrypoint and calling convention.\"}], \"completion_criteria\": \"The revised SQL query should"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 22,
+      "timestamp": "2026-12-13T21:52:05.937889+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " correctly calculate cumulative revenue from daily transactions, including negative refunds, and maintain the original entrypoint and"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 23,
+      "timestamp": "2026-12-13T21:52:05.943320+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " calling convention.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 24,
+      "timestamp": "2026-12-13T21:52:05.946339+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "planner",
+        "elapsed_ms": 1565,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 2011,
+          "total_tokens": 2237,
+          "completion_tokens": 226,
+          "prompt_tokens_details": {
+            "cached_tokens": 740
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 25,
+      "timestamp": "2026-12-13T21:52:05.949276+00:00",
+      "type": "plan.proposed",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the SQL query to calculate cumulative revenue from daily transactions. Identify any potential issues or areas for improvement.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should include a summary of the query's functionality, potential issues, and suggestions for improvement."
+            },
+            {
+              "id": "programmer-1",
+              "role": "programmer",
+              "objective": "Produce a revised SQL query based on the analysis to correctly calculate cumulative revenue from daily transactions.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The revised query should correctly group transactions by day, sum their cents, and calculate a running total through each day. It should handle negative refunds and maintain the original entrypoint and calling convention."
+            }
+          ],
+          "completion_criteria": "The revised SQL query should correctly calculate cumulative revenue from daily transactions, including negative refunds, and maintain the original entrypoint and calling convention."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 26,
+      "timestamp": "2026-12-13T21:52:05.952497+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "5603ec55643f49798789145c871a04d7",
+          "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+          "producing_task_id": "planner",
+          "type": "execution_plan",
+          "schema_version": 1,
+          "parents": [
+            "e9eeb21b7a1e42078c81382ddc712385",
+            "5f995ca1bf0441c1b49faf4297ea6ef6"
+          ],
+          "created_at": "2026-12-13T21:52:05.952476+00:00",
+          "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the SQL query to calculate cumulative revenue from daily transactions. Identify any potential issues or areas for improvement.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should include a summary of the query's functionality, potential issues, and suggestions for improvement.\"},{\"id\":\"programmer-1\",\"role\":\"programmer\",\"objective\":\"Produce a revised SQL query based on the analysis to correctly calculate cumulative revenue from daily transactions.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The revised query should correctly group transactions by day, sum their cents, and calculate a running total through each day. It should handle negative refunds and maintain the original entrypoint and calling convention.\"}],\"completion_criteria\":\"The revised SQL query should correctly calculate cumulative revenue from daily transactions, including negative refunds, and maintain the original entrypoint and calling convention.\"}",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 27,
+      "timestamp": "2026-12-13T21:52:05.955180+00:00",
+      "type": "plan.validated",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the SQL query to calculate cumulative revenue from daily transactions. Identify any potential issues or areas for improvement.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should include a summary of the query's functionality, potential issues, and suggestions for improvement."
+            },
+            {
+              "id": "programmer-1",
+              "role": "programmer",
+              "objective": "Produce a revised SQL query based on the analysis to correctly calculate cumulative revenue from daily transactions.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The revised query should correctly group transactions by day, sum their cents, and calculate a running total through each day. It should handle negative refunds and maintain the original entrypoint and calling convention."
+            }
+          ],
+          "completion_criteria": "The revised SQL query should correctly calculate cumulative revenue from daily transactions, including negative refunds, and maintain the original entrypoint and calling convention."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 28,
+      "timestamp": "2026-12-13T21:52:05.957965+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "architect-1",
+        "role": "architect",
+        "objective": "Analyze the SQL query to calculate cumulative revenue from daily transactions. Identify any potential issues or areas for improvement.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 29,
+      "timestamp": "2026-12-13T21:52:05.960909+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "programmer-1",
+        "role": "programmer",
+        "objective": "Produce a revised SQL query based on the analysis to correctly calculate cumulative revenue from daily transactions.",
+        "dependencies": [
+          "architect-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 30,
+      "timestamp": "2026-12-13T21:52:05.963806+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "e9eeb21b7a1e42078c81382ddc712385"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 31,
+      "timestamp": "2026-12-13T21:52:05.966664+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "5f995ca1bf0441c1b49faf4297ea6ef6"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 32,
+      "timestamp": "2026-12-13T21:52:05.969482+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "architect-1",
+        "artifact_id": "5603ec55643f49798789145c871a04d7"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 33,
+      "timestamp": "2026-12-13T21:52:05.972228+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 34,
+      "timestamp": "2026-12-13T21:52:05.977796+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 2,
+        "attempts": 2,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 35,
+      "timestamp": "2026-12-13T21:52:05.980628+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 36,
+      "timestamp": "2026-12-13T21:52:06.515897+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 37,
+      "timestamp": "2026-12-13T21:52:06.623348+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "artifact_type\": \"analysis\", \"summary\": \"The SQL query calculates cumulative revenue from daily transactions, but it has issues with grouping and handling negative refund"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 38,
+      "timestamp": "2026-12-13T21:52:06.735385+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "s. The query should be revised to group transactions by day and sum their cents, then calculate a running total through each day.\", \""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 39,
+      "timestamp": "2026-12-13T21:52:06.840244+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "content\": \"The original SQL query calculates cumulative revenue from daily transactions by extracting the day and revenue from the JSON data"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 40,
+      "timestamp": "2026-12-13T21:52:06.949196+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " and then using a window function to sum the revenue over all rows. However, this approach does not group transactions by day, which can"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 41,
+      "timestamp": "2026-12-13T21:52:07.064358+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " lead to incorrect cumulative revenue calculations. Additionally, the query does not handle negative refunds,"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 42,
+      "timestamp": "2026-12-13T21:52:07.175006+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " which can affect the accuracy of the cumulative revenue calculation. To improve the query, it should be revised to group transactions by day"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 43,
+      "timestamp": "2026-12-13T21:52:07.280083+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " and sum their cents, then calculate a running total through each day. This will ensure that the cumulative revenue"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 44,
+      "timestamp": "2026-12-13T21:52:07.322927+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " calculation is accurate and includes negative refunds.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 45,
+      "timestamp": "2026-12-13T21:52:07.328197+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "architect-1",
+        "elapsed_ms": 1353,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1259,
+          "total_tokens": 1442,
+          "completion_tokens": 183,
+          "prompt_tokens_details": {
+            "cached_tokens": 228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 46,
+      "timestamp": "2026-12-13T21:52:07.331704+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "9f037ba2f5aa40de9d9c6f971198a07a",
+          "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+          "producing_task_id": "architect-1",
+          "type": "analysis",
+          "schema_version": 1,
+          "parents": [
+            "e9eeb21b7a1e42078c81382ddc712385",
+            "5f995ca1bf0441c1b49faf4297ea6ef6",
+            "5603ec55643f49798789145c871a04d7"
+          ],
+          "created_at": "2026-12-13T21:52:07.331674+00:00",
+          "content": "The original SQL query calculates cumulative revenue from daily transactions by extracting the day and revenue from the JSON data and then using a window function to sum the revenue over all rows. However, this approach does not group transactions by day, which can lead to incorrect cumulative revenue calculations. Additionally, the query does not handle negative refunds, which can affect the accuracy of the cumulative revenue calculation. To improve the query, it should be revised to group transactions by day and sum their cents, then calculate a running total through each day. This will ensure that the cumulative revenue calculation is accurate and includes negative refunds.",
+          "summary": "The SQL query calculates cumulative revenue from daily transactions, but it has issues with grouping and handling negative refunds. The query should be revised to group transactions by day and sum their cents, then calculate a running total through each day.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 47,
+      "timestamp": "2026-12-13T21:52:07.334949+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "programmer-1",
+        "artifact_id": "e9eeb21b7a1e42078c81382ddc712385"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 48,
+      "timestamp": "2026-12-13T21:52:07.338014+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "programmer-1",
+        "artifact_id": "5f995ca1bf0441c1b49faf4297ea6ef6"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 49,
+      "timestamp": "2026-12-13T21:52:07.341295+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "programmer-1",
+        "artifact_id": "5603ec55643f49798789145c871a04d7"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 50,
+      "timestamp": "2026-12-13T21:52:07.345141+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "architect-1",
+        "destination_task": "programmer-1",
+        "artifact_id": "9f037ba2f5aa40de9d9c6f971198a07a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 51,
+      "timestamp": "2026-12-13T21:52:07.348746+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "programmer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 52,
+      "timestamp": "2026-12-13T21:52:07.354944+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 3,
+        "attempts": 3,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 53,
+      "timestamp": "2026-12-13T21:52:07.358110+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "programmer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 54,
+      "timestamp": "2026-12-13T21:52:07.804066+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 55,
+      "timestamp": "2026-12-13T21:52:07.914331+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "artifact_type\": \"code_revision\", \"summary\": \"Revised SQL query to correctly calculate cumulative revenue from daily transactions, including negative"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 56,
+      "timestamp": "2026-12-13T21:52:08.037175+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": " refunds.\", \"content\": \"-- Calculate cumulative revenue from daily transactions, including negative refunds.\\n-- The query groups transactions"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 57,
+      "timestamp": "2026-12-13T21:52:08.145814+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": " by day, sums their cents, and calculates a running total through each day.\\n-- The result is ordered by day in ascending"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 58,
+      "timestamp": "2026-12-13T21:52:08.262641+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": " order.\\nSELECT\\n    json_extract(data, '$.day') AS day,\\n    SUM(json_extract(data, '$.c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 59,
+      "timestamp": "2026-12-13T21:52:08.871773+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "ents')) AS dailyCents,\\n    SUM(SUM(json_extract(data, '"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 60,
+      "timestamp": "2026-12-13T21:52:08.886775+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "programmer-1",
+        "text": "$.cents'))) OVER (ORDER BY json_extract(data, '$.day')) AS cumulativeCents\\nFROM records\\nGROUP BY json_extract(data, '$.day')\\nORDER BY day;\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 61,
+      "timestamp": "2026-12-13T21:52:08.890314+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "programmer-1",
+        "elapsed_ms": 1538,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1671,
+          "total_tokens": 1842,
+          "completion_tokens": 171,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 62,
+      "timestamp": "2026-12-13T21:52:08.894019+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "cf2ff23bb6ba4fad873dff907465a1ae",
+          "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+          "producing_task_id": "programmer-1",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "e9eeb21b7a1e42078c81382ddc712385",
+            "5f995ca1bf0441c1b49faf4297ea6ef6",
+            "5603ec55643f49798789145c871a04d7",
+            "9f037ba2f5aa40de9d9c6f971198a07a"
+          ],
+          "created_at": "2026-12-13T21:52:08.893988+00:00",
+          "content": "-- Calculate cumulative revenue from daily transactions, including negative refunds.\n-- The query groups transactions by day, sums their cents, and calculates a running total through each day.\n-- The result is ordered by day in ascending order.\nSELECT\n    json_extract(data, '$.day') AS day,\n    SUM(json_extract(data, '$.cents')) AS dailyCents,\n    SUM(SUM(json_extract(data, '$.cents'))) OVER (ORDER BY json_extract(data, '$.day')) AS cumulativeCents\nFROM records\nGROUP BY json_extract(data, '$.day')\nORDER BY day;",
+          "summary": "Revised SQL query to correctly calculate cumulative revenue from daily transactions, including negative refunds.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 63,
+      "timestamp": "2026-12-13T21:52:08.896953+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "cf2ff23bb6ba4fad873dff907465a1ae",
+        "task_id": "programmer-1",
+        "parents": [
+          "e9eeb21b7a1e42078c81382ddc712385",
+          "5f995ca1bf0441c1b49faf4297ea6ef6",
+          "5603ec55643f49798789145c871a04d7",
+          "9f037ba2f5aa40de9d9c6f971198a07a"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 64,
+      "timestamp": "2026-12-13T21:52:08.900319+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "verify-1",
+        "role": "verification",
+        "objective": "Evaluate the candidate against fixed acceptance criteria.",
+        "dependencies": [
+          "programmer-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 65,
+      "timestamp": "2026-12-13T21:52:08.903323+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "verify-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 66,
+      "timestamp": "2026-12-13T21:52:08.906375+00:00",
+      "type": "evaluation.requested",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "cf2ff23bb6ba4fad873dff907465a1ae",
+        "source": "-- Calculate cumulative revenue from daily transactions, including negative refunds.\n-- The query groups transactions by day, sums their cents, and calculates a running total through each day.\n-- The result is ordered by day in ascending order.\nSELECT\n    json_extract(data, '$.day') AS day,\n    SUM(json_extract(data, '$.cents')) AS dailyCents,\n    SUM(SUM(json_extract(data, '$.cents'))) OVER (ORDER BY json_extract(data, '$.day')) AS cumulativeCents\nFROM records\nGROUP BY json_extract(data, '$.day')\nORDER BY day;",
+        "experiment_id": "daily-revenue",
+        "cases": [
+          {
+            "id": "case-1",
+            "label": "Daily aggregation",
+            "args": [
+              [
+                {
+                  "day": "2026-01-01",
+                  "cents": 100
+                },
+                {
+                  "day": "2026-01-01",
+                  "cents": 50
+                },
+                {
+                  "day": "2026-01-02",
+                  "cents": 30
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "2026-01-01",
+                150,
+                150
+              ],
+              [
+                "2026-01-02",
+                30,
+                180
+              ]
+            ]
+          },
+          {
+            "id": "case-2",
+            "label": "Unsorted days",
+            "args": [
+              [
+                {
+                  "day": "2026-01-03",
+                  "cents": 9
+                },
+                {
+                  "day": "2026-01-01",
+                  "cents": 5
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "2026-01-01",
+                5,
+                5
+              ],
+              [
+                "2026-01-03",
+                9,
+                14
+              ]
+            ]
+          },
+          {
+            "id": "case-3",
+            "label": "Refunds",
+            "args": [
+              [
+                {
+                  "day": "2026-01-01",
+                  "cents": 100
+                },
+                {
+                  "day": "2026-01-02",
+                  "cents": -40
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "2026-01-01",
+                100,
+                100
+              ],
+              [
+                "2026-01-02",
+                -40,
+                60
+              ]
+            ]
+          },
+          {
+            "id": "case-4",
+            "label": "Zero day",
+            "args": [
+              [
+                {
+                  "day": "2026-01-01",
+                  "cents": 10
+                },
+                {
+                  "day": "2026-01-01",
+                  "cents": -10
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "2026-01-01",
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "id": "case-5",
+            "label": "Empty revenue",
+            "args": [
+              []
+            ],
+            "expected": []
+          },
+          {
+            "id": "case-6",
+            "label": "Single transaction",
+            "args": [
+              [
+                {
+                  "day": "2026-06-01",
+                  "cents": 7
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "2026-06-01",
+                7,
+                7
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 67,
+      "timestamp": "2026-12-13T21:52:09.267779+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "f97421b233fa4226a47a512045f92a35",
+          "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+          "producing_task_id": "verify-1",
+          "type": "evaluation_result",
+          "schema_version": 1,
+          "parents": [
+            "cf2ff23bb6ba4fad873dff907465a1ae"
+          ],
+          "created_at": "2026-12-13T21:52:09.267748+00:00",
+          "content": "{\"artifact_id\":\"cf2ff23bb6ba4fad873dff907465a1ae\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+          "summary": "Browser-reported evaluation; not independently trusted.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 68,
+      "timestamp": "2026-12-13T21:52:09.273649+00:00",
+      "type": "evaluation.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "cf2ff23bb6ba4fad873dff907465a1ae",
+        "report": {
+          "artifact_id": "cf2ff23bb6ba4fad873dff907465a1ae",
+          "cases": [
+            {
+              "id": "case-1",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-2",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-3",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-4",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-5",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-6",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "environment": "isolated_browser"
+        },
+        "passed": true,
+        "trust": "browser_reported"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 69,
+      "timestamp": "2026-12-13T21:52:09.277150+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "model": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "f6d72c85b22f4d3d99dc78ebbec33349",
+      "sequence": 70,
+      "timestamp": "2026-12-13T21:52:09.280488+00:00",
+      "type": "run.completed",
+      "payload": {
+        "outcome": "browser_reported_pass",
+        "final_artifact_id": "cf2ff23bb6ba4fad873dff907465a1ae",
+        "calls": 3,
+        "attempts": 3
+      }
+    }
+  ]
+}

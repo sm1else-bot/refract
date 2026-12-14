@@ -1,0 +1,42 @@
+[
+  {
+    "id": "case-1",
+    "status": "failed",
+    "detail": "Expected [\"copy\",\"my file.txt\",\"dest\"]; got [\"copy\",\"\\\"my\",\"file.txt\\\"\",\"dest\"]"
+  },
+  {
+    "id": "case-2",
+    "status": "failed",
+    "detail": "Expected [\"run\",\"\",\"x\"]; got [\"run\",\"''\",\"x\"]"
+  },
+  {
+    "id": "case-3",
+    "status": "failed",
+    "detail": "Expected [\"open\",\"my file\"]; got [\"open\",\"my\\\\\",\"file\"]"
+  },
+  {
+    "id": "case-4",
+    "status": "failed",
+    "detail": "Expected [\"premid dlepost\"]; got [\"pre\\\"mid\",\"dle\\\"post\"]"
+  },
+  {
+    "id": "case-5",
+    "status": "failed",
+    "detail": "Expected \"ERROR\"; got [\"run\",\"\\\"broken\"]"
+  },
+  {
+    "id": "case-6",
+    "status": "failed",
+    "detail": "Expected [\"echo\",\"a\\b\"]; got [\"echo\",\"'a\\b'\"]"
+  },
+  {
+    "id": "case-7",
+    "status": "passed",
+    "detail": ""
+  },
+  {
+    "id": "case-8",
+    "status": "failed",
+    "detail": "Expected \"ERROR\"; got [\"run\",\"x\\\\\"]"
+  }
+]

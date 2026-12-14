@@ -1,26 +1,35 @@
 type Line = { sku: string; quantity: number; unitCents: number };
 
 /**
- * Groups basket lines by SKU and sums their integer-cent subtotals before applying discounts.
- * @param lines - Array of basket lines, each with SKU, quantity, and unit price in cents.
- * @param discounts - Object mapping SKUs to discount percentages (0-100).
- * @returns Array of [sku, totalCents] pairs sorted by SKU.
+ * Calculates the total cost for each SKU in the basket, applying discounts and rounding half cents upward.
+ * @param lines - An array of basket lines, each containing SKU, quantity, and unit price in cents.
+ * @param discounts - A record of discounts keyed by SKU, where the value is the discount percentage.
+ * @returns An array of tuples, each containing an SKU and its total cost in cents, sorted alphabetically by SKU.
  */
 function solve(lines: Line[], discounts: Record<string, number>): [string, number][] {
+  // Initialize an object to store the total cost for each SKU.
   const totals: Record<string, number> = {};
 
-  // Group lines by SKU and sum their subtotals
+  // Iterate over each line in the basket.
   for (const line of lines) {
-    if (line.quantity <= 0) continue; // Ignore zero-quantity lines
+    // Skip lines with zero quantity.
+    if (line.quantity === 0) {
+      continue;
+    }
+
+    // Get the discount for the current SKU, defaulting to 0 if no discount is specified.
     const discount = discounts[line.sku] || 0;
+    // Calculate the subtotal for the current line, applying the discount.
     const subtotal = line.unitCents * line.quantity * (1 - discount / 100);
+    // Add the subtotal to the total for the current SKU, rounding half cents upward.
     totals[line.sku] = (totals[line.sku] || 0) + subtotal;
   }
 
-  // Round half cents upward and sort by SKU
-  const result = Object.entries(totals)
-    .map(([sku, total]) => [sku, Math.ceil(total)] as [string, number])
-    .sort((a, b) => a[0].localeCompare(b[0]));
+  // Round the total for each SKU half cents upward.
+  for (const sku in totals) {
+    totals[sku] = Math.ceil(totals[sku]);
+  }
 
-  return result;
+  // Convert the totals object to an array of tuples and sort them alphabetically by SKU.
+  return Object.entries(totals).sort((a, b) => a[0].localeCompare(b[0])) as [string, number][];
 }

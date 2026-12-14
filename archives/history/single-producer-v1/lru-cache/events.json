@@ -1,0 +1,1553 @@
+{
+  "schema_version": 1,
+  "kind": "captured_execution",
+  "title": "Repair an LRU cache",
+  "description": "Cache recency, replacement and falsey values under an operation stream.",
+  "events": [
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 1,
+      "timestamp": "2026-12-13T21:51:38.201699+00:00",
+      "type": "run.created",
+      "payload": {
+        "experiment": {
+          "id": "lru-cache",
+          "version": "1",
+          "category": "optimization",
+          "title": "Repair an LRU cache",
+          "description": "Cache recency, replacement and falsey values under an operation stream.",
+          "difficulty": "Intermediate",
+          "language": "javascript",
+          "source": "function solve(capacity, operations) {\n  const cache = new Map();\n  const output = [];\n  for (const [operation, key, value] of operations) {\n    if (operation === 'put') {\n      cache.set(key, value);\n      if (cache.size > capacity) cache.delete(cache.keys().next().value);\n    } else {\n      output.push(cache.get(key) || -1);\n    }\n  }\n  return output;\n}\n",
+          "specification": "Process [\"put\",key,value] and [\"get\",key] operations with an O(1) least-recently-used cache.\nBoth get hits and writes refresh recency. Evict the least recently used key on overflow.\nReturn values for get operations only; missing keys return -1. Preserve stored false, zero and empty strings. A zero-capacity cache stores nothing.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "requirements": [
+            "Process [\"put\",key,value] and [\"get\",key] operations with an O(1) least-recently-used cache.",
+            "Both get hits and writes refresh recency. Evict the least recently used key on overflow.",
+            "Return values for get operations only; missing keys return -1. Preserve stored false, zero and empty strings. A zero-capacity cache stores nothing."
+          ],
+          "expected_behavior": "Process [\"put\",key,value] and [\"get\",key] operations with an O(1) least-recently-used cache.\nBoth get hits and writes refresh recency. Evict the least recently used key on overflow.\nReturn values for get operations only; missing keys return -1. Preserve stored false, zero and empty strings. A zero-capacity cache stores nothing.",
+          "public_examples": [
+            {
+              "id": "case-1",
+              "label": "Reads refresh recency",
+              "args": [
+                2,
+                [
+                  [
+                    "put",
+                    "a",
+                    1
+                  ],
+                  [
+                    "put",
+                    "b",
+                    2
+                  ],
+                  [
+                    "get",
+                    "a"
+                  ],
+                  [
+                    "put",
+                    "c",
+                    3
+                  ],
+                  [
+                    "get",
+                    "b"
+                  ],
+                  [
+                    "get",
+                    "a"
+                  ]
+                ]
+              ],
+              "expected": [
+                1,
+                -1,
+                1
+              ]
+            }
+          ],
+          "evaluation_cases": [
+            {
+              "id": "case-1",
+              "label": "Reads refresh recency",
+              "args": [
+                2,
+                [
+                  [
+                    "put",
+                    "a",
+                    1
+                  ],
+                  [
+                    "put",
+                    "b",
+                    2
+                  ],
+                  [
+                    "get",
+                    "a"
+                  ],
+                  [
+                    "put",
+                    "c",
+                    3
+                  ],
+                  [
+                    "get",
+                    "b"
+                  ],
+                  [
+                    "get",
+                    "a"
+                  ]
+                ]
+              ],
+              "expected": [
+                1,
+                -1,
+                1
+              ]
+            },
+            {
+              "id": "case-2",
+              "label": "Falsey values",
+              "args": [
+                3,
+                [
+                  [
+                    "put",
+                    "a",
+                    0
+                  ],
+                  [
+                    "put",
+                    "b",
+                    false
+                  ],
+                  [
+                    "put",
+                    "c",
+                    ""
+                  ],
+                  [
+                    "get",
+                    "a"
+                  ],
+                  [
+                    "get",
+                    "b"
+                  ],
+                  [
+                    "get",
+                    "c"
+                  ]
+                ]
+              ],
+              "expected": [
+                0,
+                false,
+                ""
+              ]
+            },
+            {
+              "id": "case-3",
+              "label": "Overwrite refreshes",
+              "args": [
+                2,
+                [
+                  [
+                    "put",
+                    "a",
+                    1
+                  ],
+                  [
+                    "put",
+                    "b",
+                    2
+                  ],
+                  [
+                    "put",
+                    "a",
+                    9
+                  ],
+                  [
+                    "put",
+                    "c",
+                    3
+                  ],
+                  [
+                    "get",
+                    "a"
+                  ],
+                  [
+                    "get",
+                    "b"
+                  ]
+                ]
+              ],
+              "expected": [
+                9,
+                -1
+              ]
+            },
+            {
+              "id": "case-4",
+              "label": "Zero capacity",
+              "args": [
+                0,
+                [
+                  [
+                    "put",
+                    "a",
+                    1
+                  ],
+                  [
+                    "get",
+                    "a"
+                  ]
+                ]
+              ],
+              "expected": [
+                -1
+              ]
+            },
+            {
+              "id": "case-5",
+              "label": "No operations",
+              "args": [
+                2,
+                []
+              ],
+              "expected": []
+            },
+            {
+              "id": "case-6",
+              "label": "Cache miss",
+              "args": [
+                1,
+                [
+                  [
+                    "get",
+                    "absent"
+                  ]
+                ]
+              ],
+              "expected": [
+                -1
+              ]
+            }
+          ],
+          "entrypoint": "solve",
+          "execution_limits": {
+            "timeout_ms": 5000,
+            "max_output_chars": 10000
+          },
+          "allowed_capabilities": [
+            "architect",
+            "programmer",
+            "optimizer",
+            "test_engineer",
+            "reviewer",
+            "documentarian"
+          ],
+          "max_inference_budget": 8,
+          "expected_artifact_types": [
+            "analysis",
+            "code_revision",
+            "test_suite",
+            "final_explanation",
+            "evaluation_result"
+          ]
+        },
+        "mock": false,
+        "policy_version": "adaptive-v1",
+        "prompt_version": "contracts-v1",
+        "inference_budget": 8
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 2,
+      "timestamp": "2026-12-13T21:51:38.206843+00:00",
+      "type": "run.started",
+      "payload": {}
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 3,
+      "timestamp": "2026-12-13T21:51:38.209919+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "input",
+        "role": "experiment",
+        "objective": "Original source and acceptance criteria",
+        "dependencies": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 4,
+      "timestamp": "2026-12-13T21:51:38.213245+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "c653669763574683bc2fe1123df28aaa",
+          "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+          "producing_task_id": "input",
+          "type": "original_source",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:38.213212+00:00",
+          "content": "function solve(capacity, operations) {\n  const cache = new Map();\n  const output = [];\n  for (const [operation, key, value] of operations) {\n    if (operation === 'put') {\n      cache.set(key, value);\n      if (cache.size > capacity) cache.delete(cache.keys().next().value);\n    } else {\n      output.push(cache.get(key) || -1);\n    }\n  }\n  return output;\n}\n",
+          "summary": "Immutable original source",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 5,
+      "timestamp": "2026-12-13T21:51:38.216713+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "2474fd73e3144c07a6e678c5ddaadfe5",
+          "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+          "producing_task_id": "input",
+          "type": "specification",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:38.216680+00:00",
+          "content": "Process [\"put\",key,value] and [\"get\",key] operations with an O(1) least-recently-used cache.\nBoth get hits and writes refresh recency. Evict the least recently used key on overflow.\nReturn values for get operations only; missing keys return -1. Preserve stored false, zero and empty strings. A zero-capacity cache stores nothing.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 6,
+      "timestamp": "2026-12-13T21:51:38.219865+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "input"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 7,
+      "timestamp": "2026-12-13T21:51:38.222856+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "planner",
+        "role": "planner",
+        "objective": "Select specialists and construct a bounded execution graph.",
+        "dependencies": [
+          "input"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 8,
+      "timestamp": "2026-12-13T21:51:38.225948+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "c653669763574683bc2fe1123df28aaa"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 9,
+      "timestamp": "2026-12-13T21:51:38.229316+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "2474fd73e3144c07a6e678c5ddaadfe5"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 10,
+      "timestamp": "2026-12-13T21:51:38.232545+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 11,
+      "timestamp": "2026-12-13T21:51:38.238402+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 1,
+        "attempts": 1,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 12,
+      "timestamp": "2026-12-13T21:51:38.241478+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 13,
+      "timestamp": "2026-12-13T21:51:38.855232+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 14,
+      "timestamp": "2026-12-13T21:51:38.967848+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "tasks\": [{\"id\": \"architect-1\", \"role\": \"architect\", \"objective\": \"Analyze the LRU"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 15,
+      "timestamp": "2026-12-13T21:51:39.079897+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " cache implementation and identify potential issues or areas for improvement.\", \"dependencies\": [], \"expected_artifact\": \"analysis\", \"validation\": \""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 16,
+      "timestamp": "2026-12-13T21:51:39.187727+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "The analysis should include a review of the current implementation, identification of potential issues, and suggestions for improvement.\"}, {\"id\": \""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 17,
+      "timestamp": "2026-12-13T21:51:39.299530+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "optimizer-1\", \"role\": \"optimizer\", \"objective\": \"Optimize the LRU cache implementation to ensure O("
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 18,
+      "timestamp": "2026-12-13T21:51:39.411725+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "1) time complexity for both put and get operations.\", \"dependencies\": [\"architect-1\"], \"expected_artifact\": \""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 19,
+      "timestamp": "2026-12-13T21:51:39.520806+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "code_revision\", \"validation\": \"The code revision should include the complete corrected source, no Markdown fences, and should preserve"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 20,
+      "timestamp": "2026-12-13T21:51:39.632795+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " the solve entrypoint. The implementation should ensure O(1) time complexity for both put and get operations.\"}], \"com"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 21,
+      "timestamp": "2026-12-13T21:51:39.746114+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "pletion_criteria\": \"The LRU cache implementation should be optimized to ensure O(1) time complexity for both put and get"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 22,
+      "timestamp": "2026-12-13T21:51:39.808783+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " operations, and the analysis should identify potential issues or areas for improvement.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 23,
+      "timestamp": "2026-12-13T21:51:39.813046+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "planner",
+        "elapsed_ms": 1577,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1857,
+          "total_tokens": 2087,
+          "completion_tokens": 230,
+          "prompt_tokens_details": {
+            "cached_tokens": 740
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 24,
+      "timestamp": "2026-12-13T21:51:39.815837+00:00",
+      "type": "plan.proposed",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the LRU cache implementation and identify potential issues or areas for improvement.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should include a review of the current implementation, identification of potential issues, and suggestions for improvement."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Optimize the LRU cache implementation to ensure O(1) time complexity for both put and get operations.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The code revision should include the complete corrected source, no Markdown fences, and should preserve the solve entrypoint. The implementation should ensure O(1) time complexity for both put and get operations."
+            }
+          ],
+          "completion_criteria": "The LRU cache implementation should be optimized to ensure O(1) time complexity for both put and get operations, and the analysis should identify potential issues or areas for improvement."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 25,
+      "timestamp": "2026-12-13T21:51:39.819248+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "4781a21da2844cb4b79413be328ee3c6",
+          "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+          "producing_task_id": "planner",
+          "type": "execution_plan",
+          "schema_version": 1,
+          "parents": [
+            "c653669763574683bc2fe1123df28aaa",
+            "2474fd73e3144c07a6e678c5ddaadfe5"
+          ],
+          "created_at": "2026-12-13T21:51:39.819226+00:00",
+          "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the LRU cache implementation and identify potential issues or areas for improvement.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should include a review of the current implementation, identification of potential issues, and suggestions for improvement.\"},{\"id\":\"optimizer-1\",\"role\":\"optimizer\",\"objective\":\"Optimize the LRU cache implementation to ensure O(1) time complexity for both put and get operations.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The code revision should include the complete corrected source, no Markdown fences, and should preserve the solve entrypoint. The implementation should ensure O(1) time complexity for both put and get operations.\"}],\"completion_criteria\":\"The LRU cache implementation should be optimized to ensure O(1) time complexity for both put and get operations, and the analysis should identify potential issues or areas for improvement.\"}",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 26,
+      "timestamp": "2026-12-13T21:51:39.821766+00:00",
+      "type": "plan.validated",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the LRU cache implementation and identify potential issues or areas for improvement.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should include a review of the current implementation, identification of potential issues, and suggestions for improvement."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Optimize the LRU cache implementation to ensure O(1) time complexity for both put and get operations.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The code revision should include the complete corrected source, no Markdown fences, and should preserve the solve entrypoint. The implementation should ensure O(1) time complexity for both put and get operations."
+            }
+          ],
+          "completion_criteria": "The LRU cache implementation should be optimized to ensure O(1) time complexity for both put and get operations, and the analysis should identify potential issues or areas for improvement."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 27,
+      "timestamp": "2026-12-13T21:51:39.824686+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "architect-1",
+        "role": "architect",
+        "objective": "Analyze the LRU cache implementation and identify potential issues or areas for improvement.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 28,
+      "timestamp": "2026-12-13T21:51:39.827398+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "optimizer-1",
+        "role": "optimizer",
+        "objective": "Optimize the LRU cache implementation to ensure O(1) time complexity for both put and get operations.",
+        "dependencies": [
+          "architect-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 29,
+      "timestamp": "2026-12-13T21:51:39.830095+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "c653669763574683bc2fe1123df28aaa"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 30,
+      "timestamp": "2026-12-13T21:51:39.832845+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "2474fd73e3144c07a6e678c5ddaadfe5"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 31,
+      "timestamp": "2026-12-13T21:51:39.835622+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "architect-1",
+        "artifact_id": "4781a21da2844cb4b79413be328ee3c6"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 32,
+      "timestamp": "2026-12-13T21:51:39.838681+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 33,
+      "timestamp": "2026-12-13T21:51:39.844094+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 2,
+        "attempts": 2,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 34,
+      "timestamp": "2026-12-13T21:51:39.846748+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 35,
+      "timestamp": "2026-12-13T21:51:40.293097+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 36,
+      "timestamp": "2026-12-13T21:51:40.411041+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "artifact_type\": \"analysis\", \"summary\": \"The current LRU cache implementation uses a Map to store key-value pairs, which provides O"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 37,
+      "timestamp": "2026-12-13T21:51:40.533308+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "(1) time complexity for get and put operations. However, the eviction of the least recently used key is not efficient as"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 38,
+      "timestamp": "2026-12-13T21:51:40.638040+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " it requires O(n) time complexity. The analysis suggests using a combination of a Map and a doubly linked list to achieve O(1)"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 39,
+      "timestamp": "2026-12-13T21:51:40.749355+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " time complexity for both get and put operations.\", \"content\": \"The current implementation of the LRU cache uses a Map to store"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 40,
+      "timestamp": "2026-12-13T21:51:40.868641+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " key-value pairs, which provides O(1) time complexity for both get and put operations. However, the eviction of the"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 41,
+      "timestamp": "2026-12-13T21:51:40.981523+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " least recently used key is not efficient as it requires O(n) time complexity. The current implementation uses the keys().next().value method to get"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 42,
+      "timestamp": "2026-12-13T21:51:41.092684+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " the least recently used key, which is not efficient for large caches. The analysis suggests using a combination of a Map and a doub"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 43,
+      "timestamp": "2026-12-13T21:51:41.202334+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "ly linked list to achieve O(1) time complexity for both get and put operations. The Map will be used to store the key"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 44,
+      "timestamp": "2026-12-13T21:51:41.316816+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "-value pairs, and the doubly linked list will be used to keep track of the order of the keys based on their recency"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 45,
+      "timestamp": "2026-12-13T21:51:41.429760+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": ". This way, the least recently used key can be accessed in O(1) time complexity, and the eviction can be done"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 46,
+      "timestamp": "2026-12-13T21:51:41.829260+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " in O(1) time complexity as well.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 47,
+      "timestamp": "2026-12-13T21:51:41.835310+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "architect-1",
+        "elapsed_ms": 1994,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1299,
+          "total_tokens": 1582,
+          "completion_tokens": 283,
+          "prompt_tokens_details": {
+            "cached_tokens": 228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 48,
+      "timestamp": "2026-12-13T21:51:41.839628+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "72afd2befe1345f5949407401b96f107",
+          "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+          "producing_task_id": "architect-1",
+          "type": "analysis",
+          "schema_version": 1,
+          "parents": [
+            "c653669763574683bc2fe1123df28aaa",
+            "2474fd73e3144c07a6e678c5ddaadfe5",
+            "4781a21da2844cb4b79413be328ee3c6"
+          ],
+          "created_at": "2026-12-13T21:51:41.839577+00:00",
+          "content": "The current implementation of the LRU cache uses a Map to store key-value pairs, which provides O(1) time complexity for both get and put operations. However, the eviction of the least recently used key is not efficient as it requires O(n) time complexity. The current implementation uses the keys().next().value method to get the least recently used key, which is not efficient for large caches. The analysis suggests using a combination of a Map and a doubly linked list to achieve O(1) time complexity for both get and put operations. The Map will be used to store the key-value pairs, and the doubly linked list will be used to keep track of the order of the keys based on their recency. This way, the least recently used key can be accessed in O(1) time complexity, and the eviction can be done in O(1) time complexity as well.",
+          "summary": "The current LRU cache implementation uses a Map to store key-value pairs, which provides O(1) time complexity for get and put operations. However, the eviction of the least recently used key is not efficient as it requires O(n) time complexity. The analysis suggests using a combination of a Map and a doubly linked list to achieve O(1) time complexity for both get and put operations.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 49,
+      "timestamp": "2026-12-13T21:51:41.844211+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "c653669763574683bc2fe1123df28aaa"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 50,
+      "timestamp": "2026-12-13T21:51:41.848883+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "2474fd73e3144c07a6e678c5ddaadfe5"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 51,
+      "timestamp": "2026-12-13T21:51:41.853696+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "optimizer-1",
+        "artifact_id": "4781a21da2844cb4b79413be328ee3c6"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 52,
+      "timestamp": "2026-12-13T21:51:41.857719+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "architect-1",
+        "destination_task": "optimizer-1",
+        "artifact_id": "72afd2befe1345f5949407401b96f107"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 53,
+      "timestamp": "2026-12-13T21:51:41.861415+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 54,
+      "timestamp": "2026-12-13T21:51:41.875821+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 3,
+        "attempts": 3,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 55,
+      "timestamp": "2026-12-13T21:51:41.880052+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 56,
+      "timestamp": "2026-12-13T21:51:42.343855+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 57,
+      "timestamp": "2026-12-13T21:51:42.450775+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "artifact_type\": \"code_revision\", \"summary\": \"Optimized LRU cache implementation using a Map and a doubly linked"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 58,
+      "timestamp": "2026-12-13T21:51:42.558994+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " list to ensure O(1) time complexity for both put and get operations.\", \"content\": \"function solve(capacity,"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 59,
+      "timestamp": "2026-12-13T21:51:42.670280+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " operations) {\\n  const cache = new Map();\\n  const output = [];\\n  const head = {};\\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 60,
+      "timestamp": "2026-12-13T21:51:42.783491+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "  const tail = {};\\n  head.next = tail;\\n  tail.prev = head;\\n\\n  function addTo"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 61,
+      "timestamp": "2026-12-13T21:51:42.898633+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "Head(node) {\\n    node.prev = head;\\n    node.next = head.next;\\n    head.next.prev = node;\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 62,
+      "timestamp": "2026-12-13T21:51:43.008775+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "n    head.next = node;\\n  }\\n\\n  function removeNode(node) {\\n    node.prev.next = node"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 63,
+      "timestamp": "2026-12-13T21:51:43.125471+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ".next;\\n    node.next.prev = node.prev;\\n  }\\n\\n  for (const [operation, key, value"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 64,
+      "timestamp": "2026-12-13T21:51:43.231673+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "] of operations) {\\n    if (operation === 'put') {\\n      if (cache.has(key)) {\\n        const"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 65,
+      "timestamp": "2026-12-13T21:51:43.344665+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " node = cache.get(key);\\n        node.value = value;\\n        removeNode(node);\\n        addToHead(node"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 66,
+      "timestamp": "2026-12-13T21:51:43.457293+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ");\\n      } else {\\n        const node = { key, value };\\n        cache.set(key, node);"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 67,
+      "timestamp": "2026-12-13T21:51:43.580986+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "\\n        addToHead(node);\\n        if (cache.size > capacity) {\\n          const lruNode = tail.prev;\\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 68,
+      "timestamp": "2026-12-13T21:51:43.692259+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "          removeNode(lruNode);\\n          cache.delete(lruNode.key);\\n        }\\n      }\\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 69,
+      "timestamp": "2026-12-13T21:51:43.797188+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "    } else {\\n      if (cache.has(key)) {\\n        const node = cache.get(key);\\n       "
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 70,
+      "timestamp": "2026-12-13T21:51:43.907027+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " removeNode(node);\\n        addToHead(node);\\n        output.push(node.value);\\n      } else {\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 71,
+      "timestamp": "2026-12-13T21:51:44.018933+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "n        output.push(-1);\\n      }\\n    }\\n  }\\n  return output;\\n}\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 72,
+      "timestamp": "2026-12-13T21:51:44.025754+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "optimizer-1",
+        "elapsed_ms": 2157,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1809,
+          "total_tokens": 2206,
+          "completion_tokens": 397,
+          "prompt_tokens_details": {
+            "cached_tokens": 228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 73,
+      "timestamp": "2026-12-13T21:51:44.034182+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "fee865b999d746509c43ddb0a020f813",
+          "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+          "producing_task_id": "optimizer-1",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "c653669763574683bc2fe1123df28aaa",
+            "2474fd73e3144c07a6e678c5ddaadfe5",
+            "4781a21da2844cb4b79413be328ee3c6",
+            "72afd2befe1345f5949407401b96f107"
+          ],
+          "created_at": "2026-12-13T21:51:44.034138+00:00",
+          "content": "function solve(capacity, operations) {\n  const cache = new Map();\n  const output = [];\n  const head = {};\n  const tail = {};\n  head.next = tail;\n  tail.prev = head;\n\n  function addToHead(node) {\n    node.prev = head;\n    node.next = head.next;\n    head.next.prev = node;\n    head.next = node;\n  }\n\n  function removeNode(node) {\n    node.prev.next = node.next;\n    node.next.prev = node.prev;\n  }\n\n  for (const [operation, key, value] of operations) {\n    if (operation === 'put') {\n      if (cache.has(key)) {\n        const node = cache.get(key);\n        node.value = value;\n        removeNode(node);\n        addToHead(node);\n      } else {\n        const node = { key, value };\n        cache.set(key, node);\n        addToHead(node);\n        if (cache.size > capacity) {\n          const lruNode = tail.prev;\n          removeNode(lruNode);\n          cache.delete(lruNode.key);\n        }\n      }\n    } else {\n      if (cache.has(key)) {\n        const node = cache.get(key);\n        removeNode(node);\n        addToHead(node);\n        output.push(node.value);\n      } else {\n        output.push(-1);\n      }\n    }\n  }\n  return output;\n}",
+          "summary": "Optimized LRU cache implementation using a Map and a doubly linked list to ensure O(1) time complexity for both put and get operations.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 74,
+      "timestamp": "2026-12-13T21:51:44.040253+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "fee865b999d746509c43ddb0a020f813",
+        "task_id": "optimizer-1",
+        "parents": [
+          "c653669763574683bc2fe1123df28aaa",
+          "2474fd73e3144c07a6e678c5ddaadfe5",
+          "4781a21da2844cb4b79413be328ee3c6",
+          "72afd2befe1345f5949407401b96f107"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 75,
+      "timestamp": "2026-12-13T21:51:44.049516+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "verify-1",
+        "role": "verification",
+        "objective": "Evaluate the candidate against fixed acceptance criteria.",
+        "dependencies": [
+          "optimizer-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 76,
+      "timestamp": "2026-12-13T21:51:44.065122+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "verify-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 77,
+      "timestamp": "2026-12-13T21:51:44.071705+00:00",
+      "type": "evaluation.requested",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "fee865b999d746509c43ddb0a020f813",
+        "source": "function solve(capacity, operations) {\n  const cache = new Map();\n  const output = [];\n  const head = {};\n  const tail = {};\n  head.next = tail;\n  tail.prev = head;\n\n  function addToHead(node) {\n    node.prev = head;\n    node.next = head.next;\n    head.next.prev = node;\n    head.next = node;\n  }\n\n  function removeNode(node) {\n    node.prev.next = node.next;\n    node.next.prev = node.prev;\n  }\n\n  for (const [operation, key, value] of operations) {\n    if (operation === 'put') {\n      if (cache.has(key)) {\n        const node = cache.get(key);\n        node.value = value;\n        removeNode(node);\n        addToHead(node);\n      } else {\n        const node = { key, value };\n        cache.set(key, node);\n        addToHead(node);\n        if (cache.size > capacity) {\n          const lruNode = tail.prev;\n          removeNode(lruNode);\n          cache.delete(lruNode.key);\n        }\n      }\n    } else {\n      if (cache.has(key)) {\n        const node = cache.get(key);\n        removeNode(node);\n        addToHead(node);\n        output.push(node.value);\n      } else {\n        output.push(-1);\n      }\n    }\n  }\n  return output;\n}",
+        "experiment_id": "lru-cache",
+        "cases": [
+          {
+            "id": "case-1",
+            "label": "Reads refresh recency",
+            "args": [
+              2,
+              [
+                [
+                  "put",
+                  "a",
+                  1
+                ],
+                [
+                  "put",
+                  "b",
+                  2
+                ],
+                [
+                  "get",
+                  "a"
+                ],
+                [
+                  "put",
+                  "c",
+                  3
+                ],
+                [
+                  "get",
+                  "b"
+                ],
+                [
+                  "get",
+                  "a"
+                ]
+              ]
+            ],
+            "expected": [
+              1,
+              -1,
+              1
+            ]
+          },
+          {
+            "id": "case-2",
+            "label": "Falsey values",
+            "args": [
+              3,
+              [
+                [
+                  "put",
+                  "a",
+                  0
+                ],
+                [
+                  "put",
+                  "b",
+                  false
+                ],
+                [
+                  "put",
+                  "c",
+                  ""
+                ],
+                [
+                  "get",
+                  "a"
+                ],
+                [
+                  "get",
+                  "b"
+                ],
+                [
+                  "get",
+                  "c"
+                ]
+              ]
+            ],
+            "expected": [
+              0,
+              false,
+              ""
+            ]
+          },
+          {
+            "id": "case-3",
+            "label": "Overwrite refreshes",
+            "args": [
+              2,
+              [
+                [
+                  "put",
+                  "a",
+                  1
+                ],
+                [
+                  "put",
+                  "b",
+                  2
+                ],
+                [
+                  "put",
+                  "a",
+                  9
+                ],
+                [
+                  "put",
+                  "c",
+                  3
+                ],
+                [
+                  "get",
+                  "a"
+                ],
+                [
+                  "get",
+                  "b"
+                ]
+              ]
+            ],
+            "expected": [
+              9,
+              -1
+            ]
+          },
+          {
+            "id": "case-4",
+            "label": "Zero capacity",
+            "args": [
+              0,
+              [
+                [
+                  "put",
+                  "a",
+                  1
+                ],
+                [
+                  "get",
+                  "a"
+                ]
+              ]
+            ],
+            "expected": [
+              -1
+            ]
+          },
+          {
+            "id": "case-5",
+            "label": "No operations",
+            "args": [
+              2,
+              []
+            ],
+            "expected": []
+          },
+          {
+            "id": "case-6",
+            "label": "Cache miss",
+            "args": [
+              1,
+              [
+                [
+                  "get",
+                  "absent"
+                ]
+              ]
+            ],
+            "expected": [
+              -1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 78,
+      "timestamp": "2026-12-13T21:51:44.139264+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "94c439d06fbd4d79b278cc7a83206324",
+          "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+          "producing_task_id": "verify-1",
+          "type": "evaluation_result",
+          "schema_version": 1,
+          "parents": [
+            "fee865b999d746509c43ddb0a020f813"
+          ],
+          "created_at": "2026-12-13T21:51:44.139223+00:00",
+          "content": "{\"artifact_id\":\"fee865b999d746509c43ddb0a020f813\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+          "summary": "Browser-reported evaluation; not independently trusted.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 79,
+      "timestamp": "2026-12-13T21:51:44.144551+00:00",
+      "type": "evaluation.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "fee865b999d746509c43ddb0a020f813",
+        "report": {
+          "artifact_id": "fee865b999d746509c43ddb0a020f813",
+          "cases": [
+            {
+              "id": "case-1",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-2",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-3",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-4",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-5",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-6",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "environment": "isolated_browser"
+        },
+        "passed": true,
+        "trust": "browser_reported"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 80,
+      "timestamp": "2026-12-13T21:51:44.148026+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "model": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "495cd227b6cd495287ab6d18ece8d9db",
+      "sequence": 81,
+      "timestamp": "2026-12-13T21:51:44.151807+00:00",
+      "type": "run.completed",
+      "payload": {
+        "outcome": "browser_reported_pass",
+        "final_artifact_id": "fee865b999d746509c43ddb0a020f813",
+        "calls": 3,
+        "attempts": 3
+      }
+    }
+  ]
+}

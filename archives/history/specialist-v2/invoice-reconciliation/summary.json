@@ -1,0 +1,21 @@
+{
+  "id": "invoice-reconciliation",
+  "language": "python",
+  "title": "Reconcile invoice payments",
+  "description": "Currency conversion, partial payments and deterministic customer totals.",
+  "run_id": "645299b0c9fb4e70aa8b48d264279d6c",
+  "outcome": "browser_reported_pass",
+  "calls": 5,
+  "tokens": 14126,
+  "checks": 11,
+  "passed": 11,
+  "baseline_passed": 3,
+  "baseline_checks": 6,
+  "pipeline_version": "specialist-handoffs-v2",
+  "revisions": 3,
+  "event_count": 148,
+  "model": "codestral-2508",
+  "started_at": "2026-12-14T00:05:12.830595+00:00",
+  "finished_at": "2026-12-14T00:05:25.556944+00:00",
+  "sha256": "6c80829496eef507d986d01087393d29f9ab10150f6a9a6b75747de7a32e6d2d"
+}

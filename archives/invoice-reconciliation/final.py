@@ -1,15 +1,30 @@
 def solve(invoices, payments):
-    # Convert invoice amounts to cents and create a dictionary of paid amounts
-    paid = {p['invoice']: int(float(p['amount']) * 100) for p in payments}
+    """
+    Calculate the outstanding amounts per customer based on invoices and payments.
+
+    Args:
+        invoices (list of dict): A list of dictionaries where each dictionary represents an invoice.
+            Each invoice dictionary should have the following keys:
+            - 'id' (str): The unique identifier for the invoice.
+            - 'customer' (str): The name of the customer.
+            - 'amount' (str): The amount of the invoice in decimal currency format.
+        payments (list of dict): A list of dictionaries where each dictionary represents a payment.
+            Each payment dictionary should have the following keys:
+            - 'invoice' (str): The unique identifier of the invoice the payment is for.
+            - 'amount' (str): The amount of the payment in decimal currency format.
+
+    Returns:
+        list of list: A sorted list of lists where each inner list contains the customer name and the outstanding amount in cents.
+            The list is sorted by customer name.
+    """
+    paid = {}
+    for p in payments:
+        invoice_id = p['invoice']
+        amount = int(float(p['amount']) * 100)
+        paid[invoice_id] = paid.get(invoice_id, 0) + amount
     totals = {}
     for inv in invoices:
-        # Convert invoice amount to cents and calculate the due amount
-        due_cents = int(float(inv['amount']) * 100) - paid.get(inv['id'], 0)
-        # Clamp overpaid invoices to zero
-        due_cents = max(due_cents, 0)
-        # Sum outstanding amounts per customer
-        totals[inv['customer']] = totals.get(inv['customer'], 0) + due_cents
-    # Filter out customers with zero or negative balances and sort by customer name
-    result = [[name, amount] for name, amount in totals.items() if amount > 0]
-    result.sort(key=lambda x: x[0])
-    return result
+        due = int(float(inv['amount']) * 100) - paid.get(inv['id'], 0)
+        if due > 0:
+            totals[inv['customer']] = totals.get(inv['customer'], 0) + due
+    return sorted([[name, amount] for name, amount in totals.items()], key=lambda x: x[0])

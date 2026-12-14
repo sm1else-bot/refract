@@ -23,6 +23,7 @@
     ArrowLeft,
   } from '@lucide/svelte';
   import Graph from '../components/Graph.svelte';
+  import { evaluationLabel } from '../lib/presentation';
   import { revisions, elapsed, readable, roleName } from '../lib/state';
   import { SESSION, type ExecutionSession } from '../lib/session.svelte';
   import type { Artifact } from '../lib/types';
@@ -566,7 +567,7 @@
                   <span class:case-failed={c.status !== 'passed'}>
                     {c.status === 'passed' ? '○' : '×'}
                   </span><span>
-                    {experiment?.evaluation_cases.find((v) => v.id === c.id)?.label ?? c.id}
+                    {evaluationLabel(lab,c.id)}
                   </span><small>{readable(c.status)}</small>
                 </div>{/each}{/if}{/if}
           {#if task.error}<div class="failure-detail">

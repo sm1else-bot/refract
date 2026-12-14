@@ -1,0 +1,1537 @@
+{
+  "schema_version": 1,
+  "kind": "captured_execution",
+  "title": "Order a build graph",
+  "description": "Dependency resolution, stable ordering and cycle detection.",
+  "events": [
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 1,
+      "timestamp": "2026-12-13T21:51:44.543614+00:00",
+      "type": "run.created",
+      "payload": {
+        "experiment": {
+          "id": "build-order",
+          "version": "1",
+          "category": "debugging",
+          "title": "Order a build graph",
+          "description": "Dependency resolution, stable ordering and cycle detection.",
+          "difficulty": "Intermediate",
+          "language": "typescript",
+          "source": "type Dependencies = Record<string, string[]>;\nfunction solve(dependencies: Dependencies): string[] | null {\n  const order: string[] = [];\n  for (const name of Object.keys(dependencies)) {\n    for (const dependency of dependencies[name]) {\n      if (!order.includes(dependency)) order.push(dependency);\n    }\n    if (!order.includes(name)) order.push(name);\n  }\n  return order;\n}\n",
+          "specification": "Return a topological order of build targets and their dependencies, including referenced leaf targets absent as keys.\nWhen several targets are ready, choose the lexicographically smallest target at each step (Kahn ordering).\nReturn null for any cycle, including self-dependencies. Deduplicate repeated edges; do not mutate input. Use explicit TypeScript types.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "requirements": [
+            "Return a topological order of build targets and their dependencies, including referenced leaf targets absent as keys.",
+            "When several targets are ready, choose the lexicographically smallest target at each step (Kahn ordering).",
+            "Return null for any cycle, including self-dependencies. Deduplicate repeated edges; do not mutate input. Use explicit TypeScript types."
+          ],
+          "expected_behavior": "Return a topological order of build targets and their dependencies, including referenced leaf targets absent as keys.\nWhen several targets are ready, choose the lexicographically smallest target at each step (Kahn ordering).\nReturn null for any cycle, including self-dependencies. Deduplicate repeated edges; do not mutate input. Use explicit TypeScript types.",
+          "public_examples": [
+            {
+              "id": "case-1",
+              "label": "Transitive chain",
+              "args": [
+                {
+                  "app": [
+                    "lib"
+                  ],
+                  "lib": [
+                    "core"
+                  ],
+                  "core": []
+                }
+              ],
+              "expected": [
+                "core",
+                "lib",
+                "app"
+              ]
+            }
+          ],
+          "evaluation_cases": [
+            {
+              "id": "case-1",
+              "label": "Transitive chain",
+              "args": [
+                {
+                  "app": [
+                    "lib"
+                  ],
+                  "lib": [
+                    "core"
+                  ],
+                  "core": []
+                }
+              ],
+              "expected": [
+                "core",
+                "lib",
+                "app"
+              ]
+            },
+            {
+              "id": "case-2",
+              "label": "Stable ready queue",
+              "args": [
+                {
+                  "z": [],
+                  "a": [],
+                  "m": []
+                }
+              ],
+              "expected": [
+                "a",
+                "m",
+                "z"
+              ]
+            },
+            {
+              "id": "case-3",
+              "label": "Cycle",
+              "args": [
+                {
+                  "a": [
+                    "b"
+                  ],
+                  "b": [
+                    "a"
+                  ]
+                }
+              ],
+              "expected": null
+            },
+            {
+              "id": "case-4",
+              "label": "Referenced leaf",
+              "args": [
+                {
+                  "app": [
+                    "util"
+                  ]
+                }
+              ],
+              "expected": [
+                "util",
+                "app"
+              ]
+            },
+            {
+              "id": "case-5",
+              "label": "Duplicate edges",
+              "args": [
+                {
+                  "b": [
+                    "a",
+                    "a"
+                  ],
+                  "a": []
+                }
+              ],
+              "expected": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "case-6",
+              "label": "Empty build",
+              "args": [
+                {}
+              ],
+              "expected": []
+            },
+            {
+              "id": "case-7",
+              "label": "Self dependency",
+              "args": [
+                {
+                  "a": [
+                    "a"
+                  ]
+                }
+              ],
+              "expected": null
+            }
+          ],
+          "entrypoint": "solve",
+          "execution_limits": {
+            "timeout_ms": 5000,
+            "max_output_chars": 10000
+          },
+          "allowed_capabilities": [
+            "architect",
+            "programmer",
+            "optimizer",
+            "test_engineer",
+            "reviewer",
+            "documentarian"
+          ],
+          "max_inference_budget": 8,
+          "expected_artifact_types": [
+            "analysis",
+            "code_revision",
+            "test_suite",
+            "final_explanation",
+            "evaluation_result"
+          ]
+        },
+        "mock": false,
+        "policy_version": "adaptive-v1",
+        "prompt_version": "contracts-v1",
+        "inference_budget": 8
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 2,
+      "timestamp": "2026-12-13T21:51:44.549106+00:00",
+      "type": "run.started",
+      "payload": {}
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 3,
+      "timestamp": "2026-12-13T21:51:44.553169+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "input",
+        "role": "experiment",
+        "objective": "Original source and acceptance criteria",
+        "dependencies": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 4,
+      "timestamp": "2026-12-13T21:51:44.556550+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "39cec637925743a596da3821a54b1c11",
+          "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+          "producing_task_id": "input",
+          "type": "original_source",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:44.556515+00:00",
+          "content": "type Dependencies = Record<string, string[]>;\nfunction solve(dependencies: Dependencies): string[] | null {\n  const order: string[] = [];\n  for (const name of Object.keys(dependencies)) {\n    for (const dependency of dependencies[name]) {\n      if (!order.includes(dependency)) order.push(dependency);\n    }\n    if (!order.includes(name)) order.push(name);\n  }\n  return order;\n}\n",
+          "summary": "Immutable original source",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 5,
+      "timestamp": "2026-12-13T21:51:44.559936+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "bb7da4e77ef441e08d57663012398d78",
+          "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+          "producing_task_id": "input",
+          "type": "specification",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:44.559906+00:00",
+          "content": "Return a topological order of build targets and their dependencies, including referenced leaf targets absent as keys.\nWhen several targets are ready, choose the lexicographically smallest target at each step (Kahn ordering).\nReturn null for any cycle, including self-dependencies. Deduplicate repeated edges; do not mutate input. Use explicit TypeScript types.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 6,
+      "timestamp": "2026-12-13T21:51:44.563255+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "input"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 7,
+      "timestamp": "2026-12-13T21:51:44.566507+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "planner",
+        "role": "planner",
+        "objective": "Select specialists and construct a bounded execution graph.",
+        "dependencies": [
+          "input"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 8,
+      "timestamp": "2026-12-13T21:51:44.570095+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "39cec637925743a596da3821a54b1c11"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 9,
+      "timestamp": "2026-12-13T21:51:44.573485+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "bb7da4e77ef441e08d57663012398d78"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 10,
+      "timestamp": "2026-12-13T21:51:44.577208+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 11,
+      "timestamp": "2026-12-13T21:51:44.584456+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 1,
+        "attempts": 1,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 12,
+      "timestamp": "2026-12-13T21:51:44.588172+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 13,
+      "timestamp": "2026-12-13T21:51:45.105165+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "{\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 14,
+      "timestamp": "2026-12-13T21:51:45.226670+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "  \"tasks\": [\n    {\n      \"id\": \"architect-1\",\n      \"role\": \"architect\",\n      \"objective"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 15,
+      "timestamp": "2026-12-13T21:51:45.340299+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\": \"Analyze the provided source code and specification to identify key requirements and potential issues. Focus on topological sorting, cycle detection, and"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 16,
+      "timestamp": "2026-12-13T21:51:45.451747+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " handling of leaf nodes.\",\n      \"dependencies\": [],\n      \"expected_artifact\": \"analysis\",\n      \"validation\": \"The analysis"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 17,
+      "timestamp": "2026-12-13T21:51:45.562755+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " should cover the key requirements of topological sorting, cycle detection, and handling of leaf nodes, and should identify potential issues in the current"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 18,
+      "timestamp": "2026-12-13T21:51:45.728176+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " implementation.\"\n    },\n    {\n      \"id\": \"optimizer-1\",\n      \"role\": \"optimizer\",\n      \""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 19,
+      "timestamp": "2026-12-13T21:51:45.834943+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "objective\": \"Improve the current implementation of the topological sorting algorithm. Focus on optimizing the algorithm for better performance and correctness, ensuring it handles all edge cases, including cycles and leaf nodes.\",\n      \""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 20,
+      "timestamp": "2026-12-13T21:51:45.949825+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "dependencies\": [\"architect-1\"],\n      \"expected_artifact\": \"code_revision\",\n      \"validation\": \"The revised"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 21,
+      "timestamp": "2026-12-13T21:51:46.061887+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " code should correctly implement topological sorting, handle cycles, and include referenced leaf targets. The code should be well-documented and use explicit"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 22,
+      "timestamp": "2026-12-13T21:51:46.171278+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " TypeScript types.\"\n    }\n  ],\n  \"completion_criteria\": \"The plan should include an analysis of the current implementation and"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 23,
+      "timestamp": "2026-12-13T21:51:46.235800+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " a revised implementation that addresses the identified issues and meets the specified requirements.\"\n}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 24,
+      "timestamp": "2026-12-13T21:51:46.241574+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "planner",
+        "elapsed_ms": 1661,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1701,
+          "total_tokens": 1970,
+          "completion_tokens": 269,
+          "prompt_tokens_details": {
+            "cached_tokens": 740
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 25,
+      "timestamp": "2026-12-13T21:51:46.245219+00:00",
+      "type": "plan.proposed",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the provided source code and specification to identify key requirements and potential issues. Focus on topological sorting, cycle detection, and handling of leaf nodes.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should cover the key requirements of topological sorting, cycle detection, and handling of leaf nodes, and should identify potential issues in the current implementation."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Improve the current implementation of the topological sorting algorithm. Focus on optimizing the algorithm for better performance and correctness, ensuring it handles all edge cases, including cycles and leaf nodes.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The revised code should correctly implement topological sorting, handle cycles, and include referenced leaf targets. The code should be well-documented and use explicit TypeScript types."
+            }
+          ],
+          "completion_criteria": "The plan should include an analysis of the current implementation and a revised implementation that addresses the identified issues and meets the specified requirements."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 26,
+      "timestamp": "2026-12-13T21:51:46.248498+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "c9e772de37604f3e86dbf176c1b17f02",
+          "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+          "producing_task_id": "planner",
+          "type": "execution_plan",
+          "schema_version": 1,
+          "parents": [
+            "39cec637925743a596da3821a54b1c11",
+            "bb7da4e77ef441e08d57663012398d78"
+          ],
+          "created_at": "2026-12-13T21:51:46.248476+00:00",
+          "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the provided source code and specification to identify key requirements and potential issues. Focus on topological sorting, cycle detection, and handling of leaf nodes.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should cover the key requirements of topological sorting, cycle detection, and handling of leaf nodes, and should identify potential issues in the current implementation.\"},{\"id\":\"optimizer-1\",\"role\":\"optimizer\",\"objective\":\"Improve the current implementation of the topological sorting algorithm. Focus on optimizing the algorithm for better performance and correctness, ensuring it handles all edge cases, including cycles and leaf nodes.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The revised code should correctly implement topological sorting, handle cycles, and include referenced leaf targets. The code should be well-documented and use explicit TypeScript types.\"}],\"completion_criteria\":\"The plan should include an analysis of the current implementation and a revised implementation that addresses the identified issues and meets the specified requirements.\"}",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 27,
+      "timestamp": "2026-12-13T21:51:46.251147+00:00",
+      "type": "plan.validated",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the provided source code and specification to identify key requirements and potential issues. Focus on topological sorting, cycle detection, and handling of leaf nodes.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should cover the key requirements of topological sorting, cycle detection, and handling of leaf nodes, and should identify potential issues in the current implementation."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Improve the current implementation of the topological sorting algorithm. Focus on optimizing the algorithm for better performance and correctness, ensuring it handles all edge cases, including cycles and leaf nodes.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The revised code should correctly implement topological sorting, handle cycles, and include referenced leaf targets. The code should be well-documented and use explicit TypeScript types."
+            }
+          ],
+          "completion_criteria": "The plan should include an analysis of the current implementation and a revised implementation that addresses the identified issues and meets the specified requirements."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 28,
+      "timestamp": "2026-12-13T21:51:46.253823+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "architect-1",
+        "role": "architect",
+        "objective": "Analyze the provided source code and specification to identify key requirements and potential issues. Focus on topological sorting, cycle detection, and handling of leaf nodes.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 29,
+      "timestamp": "2026-12-13T21:51:46.256662+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "optimizer-1",
+        "role": "optimizer",
+        "objective": "Improve the current implementation of the topological sorting algorithm. Focus on optimizing the algorithm for better performance and correctness, ensuring it handles all edge cases, including cycles and leaf nodes.",
+        "dependencies": [
+          "architect-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 30,
+      "timestamp": "2026-12-13T21:51:46.259430+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "39cec637925743a596da3821a54b1c11"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 31,
+      "timestamp": "2026-12-13T21:51:46.261967+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "bb7da4e77ef441e08d57663012398d78"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 32,
+      "timestamp": "2026-12-13T21:51:46.264604+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "architect-1",
+        "artifact_id": "c9e772de37604f3e86dbf176c1b17f02"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 33,
+      "timestamp": "2026-12-13T21:51:46.267334+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 34,
+      "timestamp": "2026-12-13T21:51:46.272422+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 2,
+        "attempts": 2,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 35,
+      "timestamp": "2026-12-13T21:51:46.275018+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 36,
+      "timestamp": "2026-12-13T21:51:46.837536+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 37,
+      "timestamp": "2026-12-13T21:51:46.944864+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "artifact_type\": \"analysis\", \"summary\": \"The current implementation of the topological sorting algorithm has several issues. It does not correctly handle cycles, including"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 38,
+      "timestamp": "2026-12-13T21:51:47.053764+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " self-dependencies, and does not implement Kahn's algorithm for lexicographical ordering. The algorithm also does not properly handle leaf nodes"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 39,
+      "timestamp": "2026-12-13T21:51:47.181761+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " and may include repeated edges.\", \"content\": \"The current implementation of the topological sorting algorithm in"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 40,
+      "timestamp": "2026-12-13T21:51:47.296244+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " the provided source code has several issues that need to be addressed:\\n\\n1. **Cycle Detection**: The current implementation does not detect cycles in the dependency graph. It simply adds all dependencies"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 41,
+      "timestamp": "2026-12-13T21:51:47.409178+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " and nodes to the order array without checking for cycles, which can lead to incorrect results.\\n\\n2. **Kahn's Algorithm"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 42,
+      "timestamp": "2026-12-13T21:51:47.520018+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "**: The specification requires the implementation of Kahn's algorithm for lexicographical ordering. The current implementation does not follow this approach."
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 43,
+      "timestamp": "2026-12-13T21:51:47.631591+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " It iterates over the dependencies and adds nodes to the order array in the order they are encountered, which does not guarantee lexicographical"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 44,
+      "timestamp": "2026-12-13T21:51:47.746348+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " ordering.\\n\\n3. **Leaf Nodes**: The specification requires that referenced leaf targets absent as keys should be included in the topological"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 45,
+      "timestamp": "2026-12-13T21:51:47.856111+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " order. The current implementation does not handle this requirement. It only includes nodes that are keys in the dependencies object.\\n\\n4"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 46,
+      "timestamp": "2026-12-13T21:51:47.969125+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": ". **Repeated Edges**: The specification requires deduplication of repeated edges. The current implementation does not handle this, as it"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 47,
+      "timestamp": "2026-12-13T21:51:48.086709+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " adds all dependencies and nodes to the order array without checking for duplicates.\\n\\n5. **Self-Dependencies**: The specification requires handling"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 48,
+      "timestamp": "2026-12-13T21:51:48.202733+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " of self-dependencies, which are considered cycles. The current implementation does not handle this case.\\n\\n6. **Input Mutation**: The"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 49,
+      "timestamp": "2026-12-13T21:51:48.317483+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " specification requires that the input should not be mutated. The current implementation does not ensure this, as it modifies"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 50,
+      "timestamp": "2026-12-13T21:51:48.431115+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " the order array in place.\\n\\nTo address these issues, the implementation needs to be revised to include cycle detection, implement Kahn's algorithm for lexicographical ordering"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 51,
+      "timestamp": "2026-12-13T21:51:48.536867+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": ", handle leaf nodes, deduplicate repeated edges, handle self-dependencies, and ensure that the input is not mutated.\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 52,
+      "timestamp": "2026-12-13T21:51:48.546278+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 53,
+      "timestamp": "2026-12-13T21:51:48.552342+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "architect-1",
+        "elapsed_ms": 2282,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1327,
+          "total_tokens": 1735,
+          "completion_tokens": 408,
+          "prompt_tokens_details": {
+            "cached_tokens": 228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 54,
+      "timestamp": "2026-12-13T21:51:48.556748+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "519675bd0a234e4599d0b97590b1ccee",
+          "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+          "producing_task_id": "architect-1",
+          "type": "analysis",
+          "schema_version": 1,
+          "parents": [
+            "39cec637925743a596da3821a54b1c11",
+            "bb7da4e77ef441e08d57663012398d78",
+            "c9e772de37604f3e86dbf176c1b17f02"
+          ],
+          "created_at": "2026-12-13T21:51:48.556712+00:00",
+          "content": "The current implementation of the topological sorting algorithm in the provided source code has several issues that need to be addressed:\n\n1. **Cycle Detection**: The current implementation does not detect cycles in the dependency graph. It simply adds all dependencies and nodes to the order array without checking for cycles, which can lead to incorrect results.\n\n2. **Kahn's Algorithm**: The specification requires the implementation of Kahn's algorithm for lexicographical ordering. The current implementation does not follow this approach. It iterates over the dependencies and adds nodes to the order array in the order they are encountered, which does not guarantee lexicographical ordering.\n\n3. **Leaf Nodes**: The specification requires that referenced leaf targets absent as keys should be included in the topological order. The current implementation does not handle this requirement. It only includes nodes that are keys in the dependencies object.\n\n4. **Repeated Edges**: The specification requires deduplication of repeated edges. The current implementation does not handle this, as it adds all dependencies and nodes to the order array without checking for duplicates.\n\n5. **Self-Dependencies**: The specification requires handling of self-dependencies, which are considered cycles. The current implementation does not handle this case.\n\n6. **Input Mutation**: The specification requires that the input should not be mutated. The current implementation does not ensure this, as it modifies the order array in place.\n\nTo address these issues, the implementation needs to be revised to include cycle detection, implement Kahn's algorithm for lexicographical ordering, handle leaf nodes, deduplicate repeated edges, handle self-dependencies, and ensure that the input is not mutated.",
+          "summary": "The current implementation of the topological sorting algorithm has several issues. It does not correctly handle cycles, including self-dependencies, and does not implement Kahn's algorithm for lexicographical ordering. The algorithm also does not properly handle leaf nodes and may include repeated edges.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 55,
+      "timestamp": "2026-12-13T21:51:48.560520+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "39cec637925743a596da3821a54b1c11"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 56,
+      "timestamp": "2026-12-13T21:51:48.564088+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "bb7da4e77ef441e08d57663012398d78"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 57,
+      "timestamp": "2026-12-13T21:51:48.568565+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "optimizer-1",
+        "artifact_id": "c9e772de37604f3e86dbf176c1b17f02"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 58,
+      "timestamp": "2026-12-13T21:51:48.573636+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "architect-1",
+        "destination_task": "optimizer-1",
+        "artifact_id": "519675bd0a234e4599d0b97590b1ccee"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 59,
+      "timestamp": "2026-12-13T21:51:48.580950+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 60,
+      "timestamp": "2026-12-13T21:51:48.591121+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 3,
+        "attempts": 3,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 61,
+      "timestamp": "2026-12-13T21:51:48.595859+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 62,
+      "timestamp": "2026-12-13T21:51:50.247742+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 63,
+      "timestamp": "2026-12-13T21:51:50.358787+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "artifact_type\": \"code_re"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 64,
+      "timestamp": "2026-12-13T21:51:50.482354+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "vision\", \"summary\": \"Revised topological sorting algorithm with cycle detection, Kahn's algorithm for lexicographical ordering, handling of leaf nodes, deduplication"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 65,
+      "timestamp": "2026-12-13T21:51:50.588165+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " of repeated edges, and self-dependency detection. Input is not mutated.\", \"content\": \"type Dependencies = Record<string, string"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 66,
+      "timestamp": "2026-12-13T21:51:50.700086+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "[]>;\\n\\n/**\\n * Performs a topological sort on the given dependencies using Kahn's algorithm"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 67,
+      "timestamp": "2026-12-13T21:51:50.810620+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ".\\n * @param dependencies - An object where keys are node names and values are arrays of their dependencies"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 68,
+      "timestamp": "2026-12-13T21:51:50.920829+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ".\\n * @returns A lexicographically ordered array of nodes in topological order, or null if a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 69,
+      "timestamp": "2026-12-13T21:51:51.026866+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " cycle is detected.\\n */\\nfunction solve(dependencies: Dependencies): string[] |"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 70,
+      "timestamp": "2026-12-13T21:51:51.136837+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " null {\\n  const inDegree: Record<string, number> = {};\\n  const graph"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 71,
+      "timestamp": "2026-12-13T21:51:51.245964+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ": Record<string, string[]> = {};\\n  const nodes = new Set<string>();\\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 72,
+      "timestamp": "2026-12-13T21:51:51.561001+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "\\n  // Initialize inDegree and graph, and"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 73,
+      "timestamp": "2026-12-13T21:51:51.684763+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " collect all nodes\\n  for (const [name, deps] of Object.entries(dependencies)) {\\n    nodes.add(name);\\n    for (const dep of deps) {\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 74,
+      "timestamp": "2026-12-13T21:51:51.791698+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "n      nodes.add(dep);\\n      if (!graph[dep]) graph[dep] = [];\\n      graph[dep].push(name);\\n      inDegree[name] = (inDegree[name] || 0)"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 75,
+      "timestamp": "2026-12-13T21:51:51.927280+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " + 1;\\n    }\\n  }\\n\\n  // Initialize queue with nodes having zero in-degree"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 76,
+      "timestamp": "2026-12-13T21:51:52.034269+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "\\n  const queue: string[] = [...nodes].filter(node => !inDegree[node]).sort();\\n  const order: string[] ="
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 77,
+      "timestamp": "2026-12-13T21:51:52.146531+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " [];\\n\\n  // Process nodes in the queue\\n  while (queue.length > 0) {\\n    const"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 78,
+      "timestamp": "2026-12-13T21:51:52.256386+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " node = queue.shift()!;\\n    order.push(node);\\n\\n    // Reduce in-degree of adjacent nodes"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 79,
+      "timestamp": "2026-12-13T21:51:52.367132+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "\\n    if (graph[node]) {\\n      for (const neighbor of graph[node]) {\\n        inDegree[ne"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 80,
+      "timestamp": "2026-12-13T21:51:52.477931+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "ighbor]--;\\n        if (inDegree[neighbor] === 0) {\\n          queue.push("
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 81,
+      "timestamp": "2026-12-13T21:51:52.591591+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "neighbor);\\n        }\\n      }\\n    }\\n  }\\n\\n  // Check for cycles\\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 82,
+      "timestamp": "2026-12-13T21:51:52.706936+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "  if (order.length !== nodes.size) {\\n    return null;\\n  }\\n\\n  return"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 83,
+      "timestamp": "2026-12-13T21:51:52.719256+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " order;\\n}\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 84,
+      "timestamp": "2026-12-13T21:51:52.724244+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "optimizer-1",
+        "elapsed_ms": 4138,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1971,
+          "total_tokens": 2463,
+          "completion_tokens": 492,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 85,
+      "timestamp": "2026-12-13T21:51:52.728586+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "cdd07677e84d49718a33092689e4fa7d",
+          "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+          "producing_task_id": "optimizer-1",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "39cec637925743a596da3821a54b1c11",
+            "bb7da4e77ef441e08d57663012398d78",
+            "c9e772de37604f3e86dbf176c1b17f02",
+            "519675bd0a234e4599d0b97590b1ccee"
+          ],
+          "created_at": "2026-12-13T21:51:52.728526+00:00",
+          "content": "type Dependencies = Record<string, string[]>;\n\n/**\n * Performs a topological sort on the given dependencies using Kahn's algorithm.\n * @param dependencies - An object where keys are node names and values are arrays of their dependencies.\n * @returns A lexicographically ordered array of nodes in topological order, or null if a cycle is detected.\n */\nfunction solve(dependencies: Dependencies): string[] | null {\n  const inDegree: Record<string, number> = {};\n  const graph: Record<string, string[]> = {};\n  const nodes = new Set<string>();\n\n  // Initialize inDegree and graph, and collect all nodes\n  for (const [name, deps] of Object.entries(dependencies)) {\n    nodes.add(name);\n    for (const dep of deps) {\n      nodes.add(dep);\n      if (!graph[dep]) graph[dep] = [];\n      graph[dep].push(name);\n      inDegree[name] = (inDegree[name] || 0) + 1;\n    }\n  }\n\n  // Initialize queue with nodes having zero in-degree\n  const queue: string[] = [...nodes].filter(node => !inDegree[node]).sort();\n  const order: string[] = [];\n\n  // Process nodes in the queue\n  while (queue.length > 0) {\n    const node = queue.shift()!;\n    order.push(node);\n\n    // Reduce in-degree of adjacent nodes\n    if (graph[node]) {\n      for (const neighbor of graph[node]) {\n        inDegree[neighbor]--;\n        if (inDegree[neighbor] === 0) {\n          queue.push(neighbor);\n        }\n      }\n    }\n  }\n\n  // Check for cycles\n  if (order.length !== nodes.size) {\n    return null;\n  }\n\n  return order;\n}",
+          "summary": "Revised topological sorting algorithm with cycle detection, Kahn's algorithm for lexicographical ordering, handling of leaf nodes, deduplication of repeated edges, and self-dependency detection. Input is not mutated.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 86,
+      "timestamp": "2026-12-13T21:51:52.732632+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "cdd07677e84d49718a33092689e4fa7d",
+        "task_id": "optimizer-1",
+        "parents": [
+          "39cec637925743a596da3821a54b1c11",
+          "bb7da4e77ef441e08d57663012398d78",
+          "c9e772de37604f3e86dbf176c1b17f02",
+          "519675bd0a234e4599d0b97590b1ccee"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 87,
+      "timestamp": "2026-12-13T21:51:52.737376+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "verify-1",
+        "role": "verification",
+        "objective": "Evaluate the candidate against fixed acceptance criteria.",
+        "dependencies": [
+          "optimizer-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 88,
+      "timestamp": "2026-12-13T21:51:52.744818+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "verify-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 89,
+      "timestamp": "2026-12-13T21:51:52.749359+00:00",
+      "type": "evaluation.requested",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "cdd07677e84d49718a33092689e4fa7d",
+        "source": "type Dependencies = Record<string, string[]>;\n\n/**\n * Performs a topological sort on the given dependencies using Kahn's algorithm.\n * @param dependencies - An object where keys are node names and values are arrays of their dependencies.\n * @returns A lexicographically ordered array of nodes in topological order, or null if a cycle is detected.\n */\nfunction solve(dependencies: Dependencies): string[] | null {\n  const inDegree: Record<string, number> = {};\n  const graph: Record<string, string[]> = {};\n  const nodes = new Set<string>();\n\n  // Initialize inDegree and graph, and collect all nodes\n  for (const [name, deps] of Object.entries(dependencies)) {\n    nodes.add(name);\n    for (const dep of deps) {\n      nodes.add(dep);\n      if (!graph[dep]) graph[dep] = [];\n      graph[dep].push(name);\n      inDegree[name] = (inDegree[name] || 0) + 1;\n    }\n  }\n\n  // Initialize queue with nodes having zero in-degree\n  const queue: string[] = [...nodes].filter(node => !inDegree[node]).sort();\n  const order: string[] = [];\n\n  // Process nodes in the queue\n  while (queue.length > 0) {\n    const node = queue.shift()!;\n    order.push(node);\n\n    // Reduce in-degree of adjacent nodes\n    if (graph[node]) {\n      for (const neighbor of graph[node]) {\n        inDegree[neighbor]--;\n        if (inDegree[neighbor] === 0) {\n          queue.push(neighbor);\n        }\n      }\n    }\n  }\n\n  // Check for cycles\n  if (order.length !== nodes.size) {\n    return null;\n  }\n\n  return order;\n}",
+        "experiment_id": "build-order",
+        "cases": [
+          {
+            "id": "case-1",
+            "label": "Transitive chain",
+            "args": [
+              {
+                "app": [
+                  "lib"
+                ],
+                "lib": [
+                  "core"
+                ],
+                "core": []
+              }
+            ],
+            "expected": [
+              "core",
+              "lib",
+              "app"
+            ]
+          },
+          {
+            "id": "case-2",
+            "label": "Stable ready queue",
+            "args": [
+              {
+                "z": [],
+                "a": [],
+                "m": []
+              }
+            ],
+            "expected": [
+              "a",
+              "m",
+              "z"
+            ]
+          },
+          {
+            "id": "case-3",
+            "label": "Cycle",
+            "args": [
+              {
+                "a": [
+                  "b"
+                ],
+                "b": [
+                  "a"
+                ]
+              }
+            ],
+            "expected": null
+          },
+          {
+            "id": "case-4",
+            "label": "Referenced leaf",
+            "args": [
+              {
+                "app": [
+                  "util"
+                ]
+              }
+            ],
+            "expected": [
+              "util",
+              "app"
+            ]
+          },
+          {
+            "id": "case-5",
+            "label": "Duplicate edges",
+            "args": [
+              {
+                "b": [
+                  "a",
+                  "a"
+                ],
+                "a": []
+              }
+            ],
+            "expected": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "id": "case-6",
+            "label": "Empty build",
+            "args": [
+              {}
+            ],
+            "expected": []
+          },
+          {
+            "id": "case-7",
+            "label": "Self dependency",
+            "args": [
+              {
+                "a": [
+                  "a"
+                ]
+              }
+            ],
+            "expected": null
+          }
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 90,
+      "timestamp": "2026-12-13T21:51:53.107763+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "754bf6a48eb44424a7c443b24f1b26d0",
+          "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+          "producing_task_id": "verify-1",
+          "type": "evaluation_result",
+          "schema_version": 1,
+          "parents": [
+            "cdd07677e84d49718a33092689e4fa7d"
+          ],
+          "created_at": "2026-12-13T21:51:53.107715+00:00",
+          "content": "{\"artifact_id\":\"cdd07677e84d49718a33092689e4fa7d\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-7\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+          "summary": "Browser-reported evaluation; not independently trusted.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 91,
+      "timestamp": "2026-12-13T21:51:53.114132+00:00",
+      "type": "evaluation.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "cdd07677e84d49718a33092689e4fa7d",
+        "report": {
+          "artifact_id": "cdd07677e84d49718a33092689e4fa7d",
+          "cases": [
+            {
+              "id": "case-1",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-2",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-3",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-4",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-5",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-6",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-7",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "environment": "isolated_browser"
+        },
+        "passed": true,
+        "trust": "browser_reported"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 92,
+      "timestamp": "2026-12-13T21:51:53.118960+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "model": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+      "sequence": 93,
+      "timestamp": "2026-12-13T21:51:53.123860+00:00",
+      "type": "run.completed",
+      "payload": {
+        "outcome": "browser_reported_pass",
+        "final_artifact_id": "cdd07677e84d49718a33092689e4fa7d",
+        "calls": 3,
+        "attempts": 3
+      }
+    }
+  ]
+}

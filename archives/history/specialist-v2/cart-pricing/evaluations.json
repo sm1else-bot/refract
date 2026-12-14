@@ -1,0 +1,200 @@
+[
+  {
+    "artifact_id": "89033d610fc04b1fbf25773e7bb2def0",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "failed",
+        "detail": "Expected [[\"a\",1]]; got [[\"a\",2]]"
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "failed",
+        "detail": "Expected [[\"A\",0]]; got [[\"A\",200]]"
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "failed",
+        "detail": "Expected [[\"A\",150],[\"B\",150]]; got [[\"A\",200],[\"B\",200]]"
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "f00e515e30d641eeb7c3ba263fd8f18d",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "failed",
+        "detail": "Expected [[\"a\",1]]; got [[\"a\",2]]"
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "failed",
+        "detail": "Expected [[\"A\",0]]; got [[\"A\",200]]"
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "failed",
+        "detail": "Expected [[\"A\",150],[\"B\",150]]; got [[\"A\",200],[\"B\",200]]"
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "9b56fa1e7d83454dacf8dadc45abe4ef",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "failed",
+        "detail": "Expected [[\"a\",1]]; got [[\"a\",2]]"
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "failed",
+        "detail": "Expected [[\"A\",0]]; got [[\"A\",200]]"
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "failed",
+        "detail": "Expected [[\"A\",150],[\"B\",150]]; got [[\"A\",200],[\"B\",200]]"
+      }
+    ],
+    "environment": "isolated_browser"
+  }
+]

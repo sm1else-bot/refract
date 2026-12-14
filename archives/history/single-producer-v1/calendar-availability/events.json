@@ -1,0 +1,1556 @@
+{
+  "schema_version": 1,
+  "kind": "captured_execution",
+  "title": "Find bookable calendar gaps",
+  "description": "Interval clipping, overlapping meetings and minimum slot lengths.",
+  "events": [
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 1,
+      "timestamp": "2026-12-13T21:51:32.559877+00:00",
+      "type": "run.created",
+      "payload": {
+        "experiment": {
+          "id": "calendar-availability",
+          "version": "1",
+          "category": "debugging",
+          "title": "Find bookable calendar gaps",
+          "description": "Interval clipping, overlapping meetings and minimum slot lengths.",
+          "difficulty": "Intermediate",
+          "language": "javascript",
+          "source": "function solve(window, meetings, minimum) {\n  meetings.sort((a, b) => a[0] - b[0]);\n  const gaps = [];\n  let cursor = window[0];\n  for (const [start, end] of meetings) {\n    if (start - cursor > minimum) gaps.push([cursor, start]);\n    cursor = end;\n  }\n  if (window[1] - cursor > minimum) gaps.push([cursor, window[1]]);\n  return gaps;\n}\n",
+          "specification": "Return all maximal free intervals within the half-open working window [start,end).\nClip meetings to the working window and merge overlaps and touching meetings. Ignore zero-length meetings.\nInclude gaps whose length equals minimum; preserve the meeting array and return gaps chronologically.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "requirements": [
+            "Return all maximal free intervals within the half-open working window [start,end).",
+            "Clip meetings to the working window and merge overlaps and touching meetings. Ignore zero-length meetings.",
+            "Include gaps whose length equals minimum; preserve the meeting array and return gaps chronologically."
+          ],
+          "expected_behavior": "Return all maximal free intervals within the half-open working window [start,end).\nClip meetings to the working window and merge overlaps and touching meetings. Ignore zero-length meetings.\nInclude gaps whose length equals minimum; preserve the meeting array and return gaps chronologically.",
+          "public_examples": [
+            {
+              "id": "case-1",
+              "label": "Exact slot length",
+              "args": [
+                [
+                  0,
+                  60
+                ],
+                [
+                  [
+                    20,
+                    40
+                  ]
+                ],
+                20
+              ],
+              "expected": [
+                [
+                  0,
+                  20
+                ],
+                [
+                  40,
+                  60
+                ]
+              ]
+            }
+          ],
+          "evaluation_cases": [
+            {
+              "id": "case-1",
+              "label": "Exact slot length",
+              "args": [
+                [
+                  0,
+                  60
+                ],
+                [
+                  [
+                    20,
+                    40
+                  ]
+                ],
+                20
+              ],
+              "expected": [
+                [
+                  0,
+                  20
+                ],
+                [
+                  40,
+                  60
+                ]
+              ]
+            },
+            {
+              "id": "case-2",
+              "label": "Nested meetings",
+              "args": [
+                [
+                  0,
+                  100
+                ],
+                [
+                  [
+                    10,
+                    80
+                  ],
+                  [
+                    20,
+                    30
+                  ]
+                ],
+                10
+              ],
+              "expected": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  80,
+                  100
+                ]
+              ]
+            },
+            {
+              "id": "case-3",
+              "label": "Outside working hours",
+              "args": [
+                [
+                  10,
+                  50
+                ],
+                [
+                  [
+                    -10,
+                    15
+                  ],
+                  [
+                    45,
+                    70
+                  ]
+                ],
+                5
+              ],
+              "expected": [
+                [
+                  15,
+                  45
+                ]
+              ]
+            },
+            {
+              "id": "case-4",
+              "label": "No meetings",
+              "args": [
+                [
+                  0,
+                  30
+                ],
+                [],
+                10
+              ],
+              "expected": [
+                [
+                  0,
+                  30
+                ]
+              ]
+            },
+            {
+              "id": "case-5",
+              "label": "Fully booked",
+              "args": [
+                [
+                  0,
+                  30
+                ],
+                [
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                1
+              ],
+              "expected": []
+            },
+            {
+              "id": "case-6",
+              "label": "Unsorted overlaps",
+              "args": [
+                [
+                  0,
+                  60
+                ],
+                [
+                  [
+                    30,
+                    50
+                  ],
+                  [
+                    10,
+                    35
+                  ]
+                ],
+                5
+              ],
+              "expected": [
+                [
+                  0,
+                  10
+                ],
+                [
+                  50,
+                  60
+                ]
+              ]
+            },
+            {
+              "id": "case-7",
+              "label": "Zero-length meeting",
+              "args": [
+                [
+                  0,
+                  20
+                ],
+                [
+                  [
+                    10,
+                    10
+                  ]
+                ],
+                5
+              ],
+              "expected": [
+                [
+                  0,
+                  20
+                ]
+              ]
+            }
+          ],
+          "entrypoint": "solve",
+          "execution_limits": {
+            "timeout_ms": 5000,
+            "max_output_chars": 10000
+          },
+          "allowed_capabilities": [
+            "architect",
+            "programmer",
+            "optimizer",
+            "test_engineer",
+            "reviewer",
+            "documentarian"
+          ],
+          "max_inference_budget": 8,
+          "expected_artifact_types": [
+            "analysis",
+            "code_revision",
+            "test_suite",
+            "final_explanation",
+            "evaluation_result"
+          ]
+        },
+        "mock": false,
+        "policy_version": "adaptive-v1",
+        "prompt_version": "contracts-v1",
+        "inference_budget": 8
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 2,
+      "timestamp": "2026-12-13T21:51:32.564533+00:00",
+      "type": "run.started",
+      "payload": {}
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 3,
+      "timestamp": "2026-12-13T21:51:32.567558+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "input",
+        "role": "experiment",
+        "objective": "Original source and acceptance criteria",
+        "dependencies": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 4,
+      "timestamp": "2026-12-13T21:51:32.570655+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "001970dec3264468a7b84e8e0720de0f",
+          "run_id": "ef5073ec3b16472aa093288f0662ec85",
+          "producing_task_id": "input",
+          "type": "original_source",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:32.570622+00:00",
+          "content": "function solve(window, meetings, minimum) {\n  meetings.sort((a, b) => a[0] - b[0]);\n  const gaps = [];\n  let cursor = window[0];\n  for (const [start, end] of meetings) {\n    if (start - cursor > minimum) gaps.push([cursor, start]);\n    cursor = end;\n  }\n  if (window[1] - cursor > minimum) gaps.push([cursor, window[1]]);\n  return gaps;\n}\n",
+          "summary": "Immutable original source",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 5,
+      "timestamp": "2026-12-13T21:51:32.573710+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "f498f9df82ce48a4bc3fe497151a44f4",
+          "run_id": "ef5073ec3b16472aa093288f0662ec85",
+          "producing_task_id": "input",
+          "type": "specification",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:32.573681+00:00",
+          "content": "Return all maximal free intervals within the half-open working window [start,end).\nClip meetings to the working window and merge overlaps and touching meetings. Ignore zero-length meetings.\nInclude gaps whose length equals minimum; preserve the meeting array and return gaps chronologically.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 6,
+      "timestamp": "2026-12-13T21:51:32.576566+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "input"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 7,
+      "timestamp": "2026-12-13T21:51:32.579677+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "planner",
+        "role": "planner",
+        "objective": "Select specialists and construct a bounded execution graph.",
+        "dependencies": [
+          "input"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 8,
+      "timestamp": "2026-12-13T21:51:32.582892+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "001970dec3264468a7b84e8e0720de0f"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 9,
+      "timestamp": "2026-12-13T21:51:32.585857+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "f498f9df82ce48a4bc3fe497151a44f4"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 10,
+      "timestamp": "2026-12-13T21:51:32.588791+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 11,
+      "timestamp": "2026-12-13T21:51:32.594658+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 1,
+        "attempts": 1,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 12,
+      "timestamp": "2026-12-13T21:51:32.597586+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 13,
+      "timestamp": "2026-12-13T21:51:33.116301+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 14,
+      "timestamp": "2026-12-13T21:51:33.233693+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "tasks\": [{\"id\": \"architect-1\", \"role\": \"architect\", \"objective\": \"Analyze the"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 15,
+      "timestamp": "2026-12-13T21:51:33.346589+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " provided JavaScript function to find bookable calendar gaps. Identify the current approach, its strengths, and potential weaknesses. Highlight any edge cases"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 16,
+      "timestamp": "2026-12-13T21:51:33.453885+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " or missing requirements.\", \"dependencies\": [], \"expected_artifact\": \"analysis\", \"validation\": \""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 17,
+      "timestamp": "2026-12-13T21:51:33.578859+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "The analysis should include a clear description of the function's current behavior, its strengths, and any identified weaknesses or missing requirements"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 18,
+      "timestamp": "2026-12-13T21:51:33.685070+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": ". It should also highlight any edge cases that need to be addressed.\"}, {\"id\": \"optimizer-1\", \"role\": \"optimizer\","
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 19,
+      "timestamp": "2026-12-13T21:51:33.797738+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " \"objective\": \"Optimize the provided JavaScript function to improve its performance and readability. Ensure the optimized function meets all the"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 20,
+      "timestamp": "2026-12-13T21:51:33.909737+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " specified requirements and handles edge cases correctly.\", \"dependencies\": [\"architect-1\"], \"expected_artifact\": \"code_revision"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 21,
+      "timestamp": "2026-12-13T21:51:34.073668+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\", \"validation\": \"The optimized function should meet all the specified requirements and handle edge"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 22,
+      "timestamp": "2026-12-13T21:51:34.187979+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " cases correctly. It should also be more performant and readable than the original function"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 23,
+      "timestamp": "2026-12-13T21:51:34.296918+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": ".\"}], \"completion_criteria\": \"The plan should include an analysis of the current function and an optimized version of the function that meets"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 24,
+      "timestamp": "2026-12-13T21:51:34.333134+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " all the specified requirements and handles edge cases correctly.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 25,
+      "timestamp": "2026-12-13T21:51:34.337627+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "planner",
+        "elapsed_ms": 1746,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1782,
+          "total_tokens": 2038,
+          "completion_tokens": 256,
+          "prompt_tokens_details": {
+            "cached_tokens": 740
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 26,
+      "timestamp": "2026-12-13T21:51:34.341019+00:00",
+      "type": "plan.proposed",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the provided JavaScript function to find bookable calendar gaps. Identify the current approach, its strengths, and potential weaknesses. Highlight any edge cases or missing requirements.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should include a clear description of the function's current behavior, its strengths, and any identified weaknesses or missing requirements. It should also highlight any edge cases that need to be addressed."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Optimize the provided JavaScript function to improve its performance and readability. Ensure the optimized function meets all the specified requirements and handles edge cases correctly.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The optimized function should meet all the specified requirements and handle edge cases correctly. It should also be more performant and readable than the original function."
+            }
+          ],
+          "completion_criteria": "The plan should include an analysis of the current function and an optimized version of the function that meets all the specified requirements and handles edge cases correctly."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 27,
+      "timestamp": "2026-12-13T21:51:34.344200+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "1c20753c698a49e889edc8bccbfcff75",
+          "run_id": "ef5073ec3b16472aa093288f0662ec85",
+          "producing_task_id": "planner",
+          "type": "execution_plan",
+          "schema_version": 1,
+          "parents": [
+            "001970dec3264468a7b84e8e0720de0f",
+            "f498f9df82ce48a4bc3fe497151a44f4"
+          ],
+          "created_at": "2026-12-13T21:51:34.344174+00:00",
+          "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the provided JavaScript function to find bookable calendar gaps. Identify the current approach, its strengths, and potential weaknesses. Highlight any edge cases or missing requirements.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should include a clear description of the function's current behavior, its strengths, and any identified weaknesses or missing requirements. It should also highlight any edge cases that need to be addressed.\"},{\"id\":\"optimizer-1\",\"role\":\"optimizer\",\"objective\":\"Optimize the provided JavaScript function to improve its performance and readability. Ensure the optimized function meets all the specified requirements and handles edge cases correctly.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The optimized function should meet all the specified requirements and handle edge cases correctly. It should also be more performant and readable than the original function.\"}],\"completion_criteria\":\"The plan should include an analysis of the current function and an optimized version of the function that meets all the specified requirements and handles edge cases correctly.\"}",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 28,
+      "timestamp": "2026-12-13T21:51:34.347277+00:00",
+      "type": "plan.validated",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the provided JavaScript function to find bookable calendar gaps. Identify the current approach, its strengths, and potential weaknesses. Highlight any edge cases or missing requirements.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should include a clear description of the function's current behavior, its strengths, and any identified weaknesses or missing requirements. It should also highlight any edge cases that need to be addressed."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Optimize the provided JavaScript function to improve its performance and readability. Ensure the optimized function meets all the specified requirements and handles edge cases correctly.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The optimized function should meet all the specified requirements and handle edge cases correctly. It should also be more performant and readable than the original function."
+            }
+          ],
+          "completion_criteria": "The plan should include an analysis of the current function and an optimized version of the function that meets all the specified requirements and handles edge cases correctly."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 29,
+      "timestamp": "2026-12-13T21:51:34.350671+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "architect-1",
+        "role": "architect",
+        "objective": "Analyze the provided JavaScript function to find bookable calendar gaps. Identify the current approach, its strengths, and potential weaknesses. Highlight any edge cases or missing requirements.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 30,
+      "timestamp": "2026-12-13T21:51:34.353719+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "optimizer-1",
+        "role": "optimizer",
+        "objective": "Optimize the provided JavaScript function to improve its performance and readability. Ensure the optimized function meets all the specified requirements and handles edge cases correctly.",
+        "dependencies": [
+          "architect-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 31,
+      "timestamp": "2026-12-13T21:51:34.356841+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "001970dec3264468a7b84e8e0720de0f"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 32,
+      "timestamp": "2026-12-13T21:51:34.360008+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "f498f9df82ce48a4bc3fe497151a44f4"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 33,
+      "timestamp": "2026-12-13T21:51:34.363191+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "architect-1",
+        "artifact_id": "1c20753c698a49e889edc8bccbfcff75"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 34,
+      "timestamp": "2026-12-13T21:51:34.366557+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 35,
+      "timestamp": "2026-12-13T21:51:34.372535+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 2,
+        "attempts": 2,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 36,
+      "timestamp": "2026-12-13T21:51:34.375607+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 37,
+      "timestamp": "2026-12-13T21:51:34.851008+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 38,
+      "timestamp": "2026-12-13T21:51:34.958117+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "artifact_type\": \"analysis\", \"summary\": \"The function solve identifies bookable calendar gaps by sorting meetings, iterating through them,"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 39,
+      "timestamp": "2026-12-13T21:51:35.066356+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " and checking for gaps between meetings and the window boundaries. It has strengths in simplicity and efficiency but lacks handling of overlapping or touching meetings"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 40,
+      "timestamp": "2026-12-13T21:51:35.174881+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": ", zero-length meetings, and edge cases like empty windows or meetings.\", \"content\": \"The function solve takes a window,"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 41,
+      "timestamp": "2026-12-13T21:51:35.280246+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " a list of meetings, and a minimum gap length, then returns all"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 42,
+      "timestamp": "2026-12-13T21:51:35.392428+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " maximal free intervals within the window. It sorts meetings by start time, iterates through them, and checks for gaps between meetings and the window boundaries. The function has strengths in simplicity and"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 43,
+      "timestamp": "2026-12-13T21:51:35.515539+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " efficiency but lacks handling of overlapping or touching meetings, zero-length meetings, and edge cases like empty windows or meetings. It also"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 44,
+      "timestamp": "2026-12-13T21:51:35.581253+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " does not clip meetings to the working window or merge overlaps and touching meetings as specified.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 45,
+      "timestamp": "2026-12-13T21:51:35.586776+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "architect-1",
+        "elapsed_ms": 1217,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1339,
+          "total_tokens": 1512,
+          "completion_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 46,
+      "timestamp": "2026-12-13T21:51:35.589706+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "2abe9bb3c29c4493ad3a2e5d12964ae8",
+          "run_id": "ef5073ec3b16472aa093288f0662ec85",
+          "producing_task_id": "architect-1",
+          "type": "analysis",
+          "schema_version": 1,
+          "parents": [
+            "001970dec3264468a7b84e8e0720de0f",
+            "f498f9df82ce48a4bc3fe497151a44f4",
+            "1c20753c698a49e889edc8bccbfcff75"
+          ],
+          "created_at": "2026-12-13T21:51:35.589675+00:00",
+          "content": "The function solve takes a window, a list of meetings, and a minimum gap length, then returns all maximal free intervals within the window. It sorts meetings by start time, iterates through them, and checks for gaps between meetings and the window boundaries. The function has strengths in simplicity and efficiency but lacks handling of overlapping or touching meetings, zero-length meetings, and edge cases like empty windows or meetings. It also does not clip meetings to the working window or merge overlaps and touching meetings as specified.",
+          "summary": "The function solve identifies bookable calendar gaps by sorting meetings, iterating through them, and checking for gaps between meetings and the window boundaries. It has strengths in simplicity and efficiency but lacks handling of overlapping or touching meetings, zero-length meetings, and edge cases like empty windows or meetings.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 47,
+      "timestamp": "2026-12-13T21:51:35.592942+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "001970dec3264468a7b84e8e0720de0f"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 48,
+      "timestamp": "2026-12-13T21:51:35.595703+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "f498f9df82ce48a4bc3fe497151a44f4"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 49,
+      "timestamp": "2026-12-13T21:51:35.598642+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "optimizer-1",
+        "artifact_id": "1c20753c698a49e889edc8bccbfcff75"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 50,
+      "timestamp": "2026-12-13T21:51:35.601443+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "architect-1",
+        "destination_task": "optimizer-1",
+        "artifact_id": "2abe9bb3c29c4493ad3a2e5d12964ae8"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 51,
+      "timestamp": "2026-12-13T21:51:35.604280+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 52,
+      "timestamp": "2026-12-13T21:51:35.609952+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 3,
+        "attempts": 3,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 53,
+      "timestamp": "2026-12-13T21:51:35.612647+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 54,
+      "timestamp": "2026-12-13T21:51:36.120556+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 55,
+      "timestamp": "2026-12-13T21:51:36.236351+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "artifact_type\": \"code_revision\", \"summary\": \"Optimized the solve function to handle overlapping or touching meetings, zero-length meetings, and"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 56,
+      "timestamp": "2026-12-13T21:51:36.342569+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " edge cases like empty windows or meetings. The function now clips meetings to the working window, merges overlaps and touching meetings"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 57,
+      "timestamp": "2026-12-13T21:51:36.449923+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ", and includes gaps whose length equals minimum. The optimized function is more performant and readable.\", \"content\": \"function solve(window"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 58,
+      "timestamp": "2026-12-13T21:51:36.563411+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ", meetings, minimum) {\\n  // Clip meetings to the working window and filter out zero-length meetings\\n  const clippedMeetings"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 59,
+      "timestamp": "2026-12-13T21:51:36.671827+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " = meetings\\n    .map(([start, end]) => [\\n      Math.max(start, window[0]),\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 60,
+      "timestamp": "2026-12-13T21:51:36.783362+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "n      Math.min(end, window[1])\\n    ])\\n    .filter(([start, end]) => start"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 61,
+      "timestamp": "2026-12-13T21:51:36.907674+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " < end);\\n\\n  // Sort meetings by start time\\n  clippedMeetings.sort((a, b)"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 62,
+      "timestamp": "2026-12-13T21:51:37.013011+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " => a[0] - b[0]);\\n\\n  // Merge overlapping or touching meetings\\n  const mergedMeetings = [];\\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 63,
+      "timestamp": "2026-12-13T21:51:37.126074+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "  for (const [start, end] of clippedMeetings) {\\n    if (mergedMeetings.length === 0)"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 64,
+      "timestamp": "2026-12-13T21:51:37.235458+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " {\\n      mergedMeetings.push([start, end]);\\n    } else {\\n      const lastMeeting = mergedMeet"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 65,
+      "timestamp": "2026-12-13T21:51:37.351507+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "ings[mergedMeetings.length - 1];\\n      if (start <= lastMeeting[1]) {\\n        //"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 66,
+      "timestamp": "2026-12-13T21:51:37.464897+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " Merge overlapping or touching meetings\\n        lastMeeting[1] = Math.max(lastMeeting[1], end);\\n      } else"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 67,
+      "timestamp": "2026-12-13T21:51:37.574445+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " {\\n        mergedMeetings.push([start, end]);\\n      }\\n    }\\n  }\\n\\n  // Find"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 68,
+      "timestamp": "2026-12-13T21:51:37.697776+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " gaps between meetings and the window boundaries\\n  const gaps = [];\\n  let cursor = window[0];\\n  for"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 69,
+      "timestamp": "2026-12-13T21:51:37.856759+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " (const [start, end] of mergedMeetings) {\\n    if"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 70,
+      "timestamp": "2026-12-13T21:51:38.055646+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " (start - cursor >= minimum) gaps.push([cursor, start]);\\n    cursor = end;\\n  }\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 71,
+      "timestamp": "2026-12-13T21:51:38.062306+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "n  if (window[1] - cursor >= minimum) gaps.push([cursor, window[1]]);\\n\\n  return gaps;\\n}\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 72,
+      "timestamp": "2026-12-13T21:51:38.065229+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "optimizer-1",
+        "elapsed_ms": 2458,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1729,
+          "total_tokens": 2177,
+          "completion_tokens": 448,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 73,
+      "timestamp": "2026-12-13T21:51:38.068446+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "cb67e40ecfc14f1a8d51bb5dda9812c8",
+          "run_id": "ef5073ec3b16472aa093288f0662ec85",
+          "producing_task_id": "optimizer-1",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "001970dec3264468a7b84e8e0720de0f",
+            "f498f9df82ce48a4bc3fe497151a44f4",
+            "1c20753c698a49e889edc8bccbfcff75",
+            "2abe9bb3c29c4493ad3a2e5d12964ae8"
+          ],
+          "created_at": "2026-12-13T21:51:38.068420+00:00",
+          "content": "function solve(window, meetings, minimum) {\n  // Clip meetings to the working window and filter out zero-length meetings\n  const clippedMeetings = meetings\n    .map(([start, end]) => [\n      Math.max(start, window[0]),\n      Math.min(end, window[1])\n    ])\n    .filter(([start, end]) => start < end);\n\n  // Sort meetings by start time\n  clippedMeetings.sort((a, b) => a[0] - b[0]);\n\n  // Merge overlapping or touching meetings\n  const mergedMeetings = [];\n  for (const [start, end] of clippedMeetings) {\n    if (mergedMeetings.length === 0) {\n      mergedMeetings.push([start, end]);\n    } else {\n      const lastMeeting = mergedMeetings[mergedMeetings.length - 1];\n      if (start <= lastMeeting[1]) {\n        // Merge overlapping or touching meetings\n        lastMeeting[1] = Math.max(lastMeeting[1], end);\n      } else {\n        mergedMeetings.push([start, end]);\n      }\n    }\n  }\n\n  // Find gaps between meetings and the window boundaries\n  const gaps = [];\n  let cursor = window[0];\n  for (const [start, end] of mergedMeetings) {\n    if (start - cursor >= minimum) gaps.push([cursor, start]);\n    cursor = end;\n  }\n  if (window[1] - cursor >= minimum) gaps.push([cursor, window[1]]);\n\n  return gaps;\n}",
+          "summary": "Optimized the solve function to handle overlapping or touching meetings, zero-length meetings, and edge cases like empty windows or meetings. The function now clips meetings to the working window, merges overlaps and touching meetings, and includes gaps whose length equals minimum. The optimized function is more performant and readable.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 74,
+      "timestamp": "2026-12-13T21:51:38.071195+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "cb67e40ecfc14f1a8d51bb5dda9812c8",
+        "task_id": "optimizer-1",
+        "parents": [
+          "001970dec3264468a7b84e8e0720de0f",
+          "f498f9df82ce48a4bc3fe497151a44f4",
+          "1c20753c698a49e889edc8bccbfcff75",
+          "2abe9bb3c29c4493ad3a2e5d12964ae8"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 75,
+      "timestamp": "2026-12-13T21:51:38.074268+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "verify-1",
+        "role": "verification",
+        "objective": "Evaluate the candidate against fixed acceptance criteria.",
+        "dependencies": [
+          "optimizer-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 76,
+      "timestamp": "2026-12-13T21:51:38.077259+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "verify-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 77,
+      "timestamp": "2026-12-13T21:51:38.080067+00:00",
+      "type": "evaluation.requested",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "cb67e40ecfc14f1a8d51bb5dda9812c8",
+        "source": "function solve(window, meetings, minimum) {\n  // Clip meetings to the working window and filter out zero-length meetings\n  const clippedMeetings = meetings\n    .map(([start, end]) => [\n      Math.max(start, window[0]),\n      Math.min(end, window[1])\n    ])\n    .filter(([start, end]) => start < end);\n\n  // Sort meetings by start time\n  clippedMeetings.sort((a, b) => a[0] - b[0]);\n\n  // Merge overlapping or touching meetings\n  const mergedMeetings = [];\n  for (const [start, end] of clippedMeetings) {\n    if (mergedMeetings.length === 0) {\n      mergedMeetings.push([start, end]);\n    } else {\n      const lastMeeting = mergedMeetings[mergedMeetings.length - 1];\n      if (start <= lastMeeting[1]) {\n        // Merge overlapping or touching meetings\n        lastMeeting[1] = Math.max(lastMeeting[1], end);\n      } else {\n        mergedMeetings.push([start, end]);\n      }\n    }\n  }\n\n  // Find gaps between meetings and the window boundaries\n  const gaps = [];\n  let cursor = window[0];\n  for (const [start, end] of mergedMeetings) {\n    if (start - cursor >= minimum) gaps.push([cursor, start]);\n    cursor = end;\n  }\n  if (window[1] - cursor >= minimum) gaps.push([cursor, window[1]]);\n\n  return gaps;\n}",
+        "experiment_id": "calendar-availability",
+        "cases": [
+          {
+            "id": "case-1",
+            "label": "Exact slot length",
+            "args": [
+              [
+                0,
+                60
+              ],
+              [
+                [
+                  20,
+                  40
+                ]
+              ],
+              20
+            ],
+            "expected": [
+              [
+                0,
+                20
+              ],
+              [
+                40,
+                60
+              ]
+            ]
+          },
+          {
+            "id": "case-2",
+            "label": "Nested meetings",
+            "args": [
+              [
+                0,
+                100
+              ],
+              [
+                [
+                  10,
+                  80
+                ],
+                [
+                  20,
+                  30
+                ]
+              ],
+              10
+            ],
+            "expected": [
+              [
+                0,
+                10
+              ],
+              [
+                80,
+                100
+              ]
+            ]
+          },
+          {
+            "id": "case-3",
+            "label": "Outside working hours",
+            "args": [
+              [
+                10,
+                50
+              ],
+              [
+                [
+                  -10,
+                  15
+                ],
+                [
+                  45,
+                  70
+                ]
+              ],
+              5
+            ],
+            "expected": [
+              [
+                15,
+                45
+              ]
+            ]
+          },
+          {
+            "id": "case-4",
+            "label": "No meetings",
+            "args": [
+              [
+                0,
+                30
+              ],
+              [],
+              10
+            ],
+            "expected": [
+              [
+                0,
+                30
+              ]
+            ]
+          },
+          {
+            "id": "case-5",
+            "label": "Fully booked",
+            "args": [
+              [
+                0,
+                30
+              ],
+              [
+                [
+                  0,
+                  30
+                ]
+              ],
+              1
+            ],
+            "expected": []
+          },
+          {
+            "id": "case-6",
+            "label": "Unsorted overlaps",
+            "args": [
+              [
+                0,
+                60
+              ],
+              [
+                [
+                  30,
+                  50
+                ],
+                [
+                  10,
+                  35
+                ]
+              ],
+              5
+            ],
+            "expected": [
+              [
+                0,
+                10
+              ],
+              [
+                50,
+                60
+              ]
+            ]
+          },
+          {
+            "id": "case-7",
+            "label": "Zero-length meeting",
+            "args": [
+              [
+                0,
+                20
+              ],
+              [
+                [
+                  10,
+                  10
+                ]
+              ],
+              5
+            ],
+            "expected": [
+              [
+                0,
+                20
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 78,
+      "timestamp": "2026-12-13T21:51:38.118529+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "f27dc5e549874f84a46c58b42681424d",
+          "run_id": "ef5073ec3b16472aa093288f0662ec85",
+          "producing_task_id": "verify-1",
+          "type": "evaluation_result",
+          "schema_version": 1,
+          "parents": [
+            "cb67e40ecfc14f1a8d51bb5dda9812c8"
+          ],
+          "created_at": "2026-12-13T21:51:38.118500+00:00",
+          "content": "{\"artifact_id\":\"cb67e40ecfc14f1a8d51bb5dda9812c8\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-7\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+          "summary": "Browser-reported evaluation; not independently trusted.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 79,
+      "timestamp": "2026-12-13T21:51:38.123028+00:00",
+      "type": "evaluation.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "cb67e40ecfc14f1a8d51bb5dda9812c8",
+        "report": {
+          "artifact_id": "cb67e40ecfc14f1a8d51bb5dda9812c8",
+          "cases": [
+            {
+              "id": "case-1",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-2",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-3",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-4",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-5",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-6",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-7",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "environment": "isolated_browser"
+        },
+        "passed": true,
+        "trust": "browser_reported"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 80,
+      "timestamp": "2026-12-13T21:51:38.125983+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "model": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "ef5073ec3b16472aa093288f0662ec85",
+      "sequence": 81,
+      "timestamp": "2026-12-13T21:51:38.128925+00:00",
+      "type": "run.completed",
+      "payload": {
+        "outcome": "browser_reported_pass",
+        "final_artifact_id": "cb67e40ecfc14f1a8d51bb5dda9812c8",
+        "calls": 3,
+        "attempts": 3
+      }
+    }
+  ]
+}

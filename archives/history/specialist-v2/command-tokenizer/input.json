@@ -1,0 +1,134 @@
+{
+  "id": "command-tokenizer",
+  "version": "1",
+  "workflow": "refactor",
+  "category": "debugging",
+  "title": "Tokenize a command line",
+  "description": "Quoted arguments, escapes and malformed input.",
+  "difficulty": "Intermediate",
+  "language": "lua",
+  "source": "function solve(command)\n    local tokens = {}\n    for word in string.gmatch(command, \"%S+\") do\n        table.insert(tokens, word)\n    end\n    return tokens\nend\n",
+  "specification": "Tokenize a command string into an ordered array of argument strings. Whitespace separates tokens outside quotes.\nSingle and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token. Preserve explicitly empty quoted arguments.\nA backslash escapes the next character everywhere except within single quotes. Return the string ERROR for unmatched quotes or a trailing escape.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+  "requirements": [
+    "Tokenize a command string into an ordered array of argument strings. Whitespace separates tokens outside quotes.",
+    "Single and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token. Preserve explicitly empty quoted arguments.",
+    "A backslash escapes the next character everywhere except within single quotes. Return the string ERROR for unmatched quotes or a trailing escape."
+  ],
+  "expected_behavior": "Tokenize a command string into an ordered array of argument strings. Whitespace separates tokens outside quotes.\nSingle and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token. Preserve explicitly empty quoted arguments.\nA backslash escapes the next character everywhere except within single quotes. Return the string ERROR for unmatched quotes or a trailing escape.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Quoted spaces",
+      "args": [
+        "copy \"my file.txt\" dest"
+      ],
+      "expected": [
+        "copy",
+        "my file.txt",
+        "dest"
+      ]
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Quoted spaces",
+      "args": [
+        "copy \"my file.txt\" dest"
+      ],
+      "expected": [
+        "copy",
+        "my file.txt",
+        "dest"
+      ]
+    },
+    {
+      "id": "case-2",
+      "label": "Empty argument",
+      "args": [
+        "run '' x"
+      ],
+      "expected": [
+        "run",
+        "",
+        "x"
+      ]
+    },
+    {
+      "id": "case-3",
+      "label": "Escaped space",
+      "args": [
+        "open my\\ file"
+      ],
+      "expected": [
+        "open",
+        "my file"
+      ]
+    },
+    {
+      "id": "case-4",
+      "label": "Adjacent fragments",
+      "args": [
+        "pre\"mid dle\"post"
+      ],
+      "expected": [
+        "premid dlepost"
+      ]
+    },
+    {
+      "id": "case-5",
+      "label": "Unmatched quote",
+      "args": [
+        "run \"broken"
+      ],
+      "expected": "ERROR"
+    },
+    {
+      "id": "case-6",
+      "label": "Single-quote literal",
+      "args": [
+        "echo 'a\b'"
+      ],
+      "expected": [
+        "echo",
+        "a\b"
+      ]
+    },
+    {
+      "id": "case-7",
+      "label": "Whitespace only",
+      "args": [
+        " \t "
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-8",
+      "label": "Trailing escape",
+      "args": [
+        "run x\\"
+      ],
+      "expected": "ERROR"
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "syntax_fixer",
+    "optimizer",
+    "test_engineer",
+    "documentarian",
+    "programmer"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

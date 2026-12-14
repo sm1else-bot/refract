@@ -1,0 +1,200 @@
+[
+  {
+    "artifact_id": "8cf65c8f29b34c42968703abe484149c",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "failed",
+        "detail": "Expected [[0,2],[2,5],[5,10]]; got [[0,10]]"
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "06084c013aef4346966db8b903df48c9",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "failed",
+        "detail": "Expected [[0,2],[2,5],[5,10]]; got [[0,10]]"
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "d929a37b4a68476b805a8d090284fec3",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "failed",
+        "detail": "Expected [[0,2],[2,5],[5,10]]; got [[0,10]]"
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  }
+]

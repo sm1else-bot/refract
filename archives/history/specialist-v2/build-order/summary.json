@@ -1,0 +1,21 @@
+{
+  "id": "build-order",
+  "language": "typescript",
+  "title": "Order a build graph",
+  "description": "Dependency resolution, stable ordering and cycle detection.",
+  "run_id": "f5d35f34e8e1496a82e50b33223f8fc2",
+  "outcome": "failed_verification",
+  "calls": 7,
+  "tokens": 21710,
+  "checks": 12,
+  "passed": 9,
+  "baseline_passed": 3,
+  "baseline_checks": 7,
+  "pipeline_version": "specialist-handoffs-v2",
+  "revisions": 5,
+  "event_count": 235,
+  "model": "codestral-2508",
+  "started_at": "2026-12-14T00:06:11.346933+00:00",
+  "finished_at": "2026-12-14T00:06:30.910180+00:00",
+  "sha256": "e89d500b1e4f22639695c15be2d607ea698d0f6dec48b91d9052b5d2dee16e21"
+}

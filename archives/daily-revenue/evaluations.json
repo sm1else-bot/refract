@@ -1,6 +1,6 @@
 [
   {
-    "artifact_id": "cf2ff23bb6ba4fad873dff907465a1ae",
+    "artifact_id": "a7441dcbf19742e8959eada19ecfa0a2",
     "cases": [
       {
         "id": "case-1",
@@ -31,6 +31,31 @@
         "id": "case-6",
         "status": "passed",
         "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-2",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-3",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-4",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-5",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
       }
     ],
     "environment": "isolated_browser"

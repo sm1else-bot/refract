@@ -1,0 +1,21 @@
+{
+  "id": "island-survey",
+  "language": "lua",
+  "title": "Survey an island map",
+  "description": "Flood fill, disconnected components and diagonal boundaries.",
+  "run_id": "92f3ef3f39e44b739c2aeefcb23355d3",
+  "outcome": "browser_reported_pass",
+  "calls": 5,
+  "tokens": 13463,
+  "checks": 12,
+  "passed": 12,
+  "baseline_passed": 5,
+  "baseline_checks": 7,
+  "pipeline_version": "specialist-handoffs-v2",
+  "revisions": 3,
+  "event_count": 142,
+  "model": "codestral-2508",
+  "started_at": "2026-12-14T00:07:32.571466+00:00",
+  "finished_at": "2026-12-14T00:07:44.643143+00:00",
+  "sha256": "a9de2f1bb0ed467e63b95954061ed31b1ea4c7ebe7add5570d74a0d8dda7e200"
+}

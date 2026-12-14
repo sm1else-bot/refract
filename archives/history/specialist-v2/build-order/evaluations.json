@@ -1,0 +1,200 @@
+[
+  {
+    "artifact_id": "662f21859f8947bbb1a42b317b1a2ca3",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "failed",
+        "detail": "Expected [\"core\",\"lib\",\"app\"]; got [\"app\",\"lib\",\"core\"]"
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "failed",
+        "detail": "Expected [\"util\",\"app\"]; got [\"app\",\"util\"]"
+      },
+      {
+        "id": "case-5",
+        "status": "failed",
+        "detail": "Expected [\"a\",\"b\"]; got [\"b\",\"a\"]"
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "411f5dd4d9444a0fbb148320940e6c3e",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "failed",
+        "detail": "Expected [\"core\",\"lib\",\"app\"]; got [\"app\",\"lib\",\"core\"]"
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "failed",
+        "detail": "Expected [\"util\",\"app\"]; got [\"app\",\"util\"]"
+      },
+      {
+        "id": "case-5",
+        "status": "failed",
+        "detail": "Expected [\"a\",\"b\"]; got [\"b\",\"a\"]"
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "d6e04dd1f5c6420785a3882eb6d54d93",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "failed",
+        "detail": "Expected [\"core\",\"lib\",\"app\"]; got [\"app\",\"lib\",\"core\"]"
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "failed",
+        "detail": "Expected [\"util\",\"app\"]; got [\"app\",\"util\"]"
+      },
+      {
+        "id": "case-5",
+        "status": "failed",
+        "detail": "Expected [\"a\",\"b\"]; got [\"b\",\"a\"]"
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  }
+]

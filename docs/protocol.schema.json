@@ -130,6 +130,7 @@
           },
           "role": {
             "enum": [
+              "syntax_fixer",
               "architect",
               "programmer",
               "debugger",
@@ -371,6 +372,15 @@
         "title": "Version",
         "type": "string"
       },
+      "workflow": {
+        "default": "adaptive",
+        "enum": [
+          "adaptive",
+          "refactor"
+        ],
+        "title": "Workflow",
+        "type": "string"
+      },
       "category": {
         "enum": [
           "debugging",
@@ -452,6 +462,7 @@
       "allowed_capabilities": {
         "items": {
           "enum": [
+            "syntax_fixer",
             "architect",
             "programmer",
             "debugger",
@@ -515,6 +526,113 @@
     "title": "Experiment",
     "type": "object"
   },
+  "GeneratedSuite": {
+    "$defs": {
+      "Case": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "args": {
+            "items": {},
+            "title": "Args",
+            "type": "array"
+          },
+          "expected": {
+            "title": "Expected"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "args",
+          "expected"
+        ],
+        "title": "Case",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "cases": {
+        "items": {
+          "$ref": "#/$defs/Case"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "title": "Cases",
+        "type": "array"
+      }
+    },
+    "required": [
+      "cases"
+    ],
+    "title": "GeneratedSuite",
+    "type": "object"
+  },
+  "GeneratedTestsCompletion": {
+    "$defs": {
+      "Case": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "args": {
+            "items": {},
+            "title": "Args",
+            "type": "array"
+          },
+          "expected": {
+            "title": "Expected"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "args",
+          "expected"
+        ],
+        "title": "Case",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "summary": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Summary",
+        "type": "string"
+      },
+      "cases": {
+        "items": {
+          "$ref": "#/$defs/Case"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "title": "Cases",
+        "type": "array"
+      }
+    },
+    "required": [
+      "summary",
+      "cases"
+    ],
+    "title": "GeneratedTestsCompletion",
+    "type": "object"
+  },
   "event_payloads": {
     "run.created": {
       "$defs": {
@@ -556,6 +674,15 @@
             },
             "version": {
               "title": "Version",
+              "type": "string"
+            },
+            "workflow": {
+              "default": "adaptive",
+              "enum": [
+                "adaptive",
+                "refactor"
+              ],
+              "title": "Workflow",
               "type": "string"
             },
             "category": {
@@ -639,6 +766,7 @@
             "allowed_capabilities": {
               "items": {
                 "enum": [
+                  "syntax_fixer",
                   "architect",
                   "programmer",
                   "debugger",
@@ -779,6 +907,7 @@
             },
             "role": {
               "enum": [
+                "syntax_fixer",
                 "architect",
                 "programmer",
                 "debugger",
@@ -892,6 +1021,7 @@
             },
             "role": {
               "enum": [
+                "syntax_fixer",
                 "architect",
                 "programmer",
                 "debugger",

@@ -10,6 +10,7 @@
     ScanSearch,
     ShieldCheck,
     FlaskConical,
+    FileCode2,
     Circle,
     RotateCcw,
   } from '@lucide/svelte';
@@ -21,6 +22,7 @@
     streamedFields,
     safeJson,
     verificationForTask,
+    evaluationLabel,
   } from '../lib/presentation';
   import type { LabState, Task, Artifact } from '../lib/types';
   import VerificationResult from './VerificationResult.svelte';
@@ -54,6 +56,10 @@
   const icons: Record<string, typeof Circle> = {
     planner: GitBranch,
     programmer: Code2,
+    syntax_fixer: Code2,
+    documentarian: FileCode2,
+    optimizer: ScanSearch,
+    test_engineer: FlaskConical,
     debugger: ScanSearch,
     reviewer: ShieldCheck,
     verification: FlaskConical,
@@ -106,7 +112,7 @@
       class="p-agent-content"
       transition:slide={{ duration: reduced ? 0 : 180 }}
     >
-      {#if report}<VerificationResult {report} experiment={lab.experiment ?? undefined} />
+      {#if report}<VerificationResult {report} labels={Object.fromEntries(report.cases.map(c=>[c.id,evaluationLabel(lab,c.id)]))} experiment={lab.experiment ?? undefined} />
       {:else if plan}
         <div class="p-plan">
           <span class="p-output-label">EXECUTION PLAN</span>{#each plan.tasks as planned}<div
@@ -124,13 +130,12 @@
             <span class="p-output-label">{artifact.type.replaceAll('_', ' ')}</span>
             <p class="p-result-summary">{artifact.summary}</p>
             {#if artifact.type === 'code_revision'}<div class="p-revision-produced">
-                <Code2 size={14} /><span>New implementation preserved</span><button
+                <Code2 size={14} /><span>Source revision</span><button
                   onclick={() => onrevision(artifact)}
                 >
                   View revision <ArrowUpRight size={12} />
                 </button>
-              </div>{:else if artifact.type === 'test_suite'}<pre
-                class="p-code-output">{artifact.content}</pre>{:else}<div class="p-prose">
+              </div>{:else if artifact.type === 'test_suite'}<div class="p-revision-produced"><FlaskConical size={14} /><span>{safeJson<{cases: unknown[]}>(artifact.content)?.cases.length ?? ''} generated cases</span><button onclick={() => onrevision(artifact)}>View tests <ArrowUpRight size={12} /></button></div>{:else}<div class="p-prose">
                 {#each artifact.content.split('\n\n') as paragraph}<p>{paragraph}</p>{/each}
               </div>{/if}
           </div>{/each}
@@ -144,10 +149,10 @@
                 class="p-plan-preview"
               >
                 {objective}
-              </p>{/each}{:else if streamedContent}{#if ['programmer', 'optimizer', 'test_engineer'].includes(task.role)}<span
+              </p>{/each}{:else if streamedContent}{#if ['syntax_fixer', 'programmer', 'optimizer', 'test_engineer', 'documentarian'].includes(task.role)}<span
                 class="p-draft-label"
               >
-                Draft · not applied to source
+                Writing revision
               </span>
               <pre class="p-code-output">{streamedContent}</pre>{:else}<p class="p-prose">
                 {streamedContent}

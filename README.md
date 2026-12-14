@@ -14,6 +14,8 @@ Ten recorded code-refactoring runs across Python, JavaScript, TypeScript, SQL an
 | SQL | Warehouse inventory; cumulative daily revenue |
 | Lua | Command-line tokenization; island flood fill |
 
+The pipeline follows the original Refract sequence: Lead Programmer → Syntax Fixer → Performance Optimizer → Test Generator → Docstring Writer. Formatting, optimization and documentation each produce a separate source revision; generated cases execute with the fixed acceptance suite. Blue, orange and pink source annotations retain each surviving line’s author across later passes. Generated tests open in a green test view.
+
 The collection contains real Codestral runs through Lava, complete event traces, original source, every code revision, all artifacts and acceptance results. Recordings play without inference calls or API keys. The source repository is linked in both application views.
 
 ## Run locally

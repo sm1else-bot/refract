@@ -1,0 +1,68 @@
+[
+  {
+    "artifact_id": "de9ab891e8984c50bc57b5ec121e8fd6",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "environment": "isolated_browser"
+  }
+]

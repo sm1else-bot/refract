@@ -1,0 +1,216 @@
+{
+  "id": "cart-pricing",
+  "version": "1",
+  "workflow": "refactor",
+  "category": "debugging",
+  "title": "Price a shopping basket",
+  "description": "Integer money, repeated SKUs and correctly rounded discounts.",
+  "difficulty": "Intermediate",
+  "language": "typescript",
+  "source": "type Line = { sku: string; quantity: number; unitCents: number };\nfunction solve(lines: Line[], discounts: Record<string, number>): [string, number][] {\n  const totals: Record<string, number> = {};\n  for (const line of lines) {\n    totals[line.sku] = line.unitCents * line.quantity * (1 - (discounts[line.sku] || 0) / 100);\n  }\n  return Object.entries(totals) as [string, number][];\n}\n",
+  "specification": "Group basket lines by SKU and sum their integer-cent subtotals before applying discounts.\nDiscounts are integer percentages in [0,100], keyed by SKU; absent means zero. Round half cents upward once per SKU.\nIgnore zero-quantity lines; return [sku,totalCents] pairs sorted by SKU. Include fully discounted positive-quantity SKUs as zero. Use explicit TypeScript types.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+  "requirements": [
+    "Group basket lines by SKU and sum their integer-cent subtotals before applying discounts.",
+    "Discounts are integer percentages in [0,100], keyed by SKU; absent means zero. Round half cents upward once per SKU.",
+    "Ignore zero-quantity lines; return [sku,totalCents] pairs sorted by SKU. Include fully discounted positive-quantity SKUs as zero. Use explicit TypeScript types."
+  ],
+  "expected_behavior": "Group basket lines by SKU and sum their integer-cent subtotals before applying discounts.\nDiscounts are integer percentages in [0,100], keyed by SKU; absent means zero. Round half cents upward once per SKU.\nIgnore zero-quantity lines; return [sku,totalCents] pairs sorted by SKU. Include fully discounted positive-quantity SKUs as zero. Use explicit TypeScript types.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Repeated SKU",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "quantity": 2,
+            "unitCents": 100
+          },
+          {
+            "sku": "a",
+            "quantity": 1,
+            "unitCents": 50
+          }
+        ],
+        {}
+      ],
+      "expected": [
+        [
+          "a",
+          250
+        ]
+      ]
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Repeated SKU",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "quantity": 2,
+            "unitCents": 100
+          },
+          {
+            "sku": "a",
+            "quantity": 1,
+            "unitCents": 50
+          }
+        ],
+        {}
+      ],
+      "expected": [
+        [
+          "a",
+          250
+        ]
+      ]
+    },
+    {
+      "id": "case-2",
+      "label": "Half-cent rounding",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "quantity": 1,
+            "unitCents": 101
+          }
+        ],
+        {
+          "a": 50
+        }
+      ],
+      "expected": [
+        [
+          "a",
+          51
+        ]
+      ]
+    },
+    {
+      "id": "case-3",
+      "label": "Round after grouping",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "quantity": 1,
+            "unitCents": 1
+          },
+          {
+            "sku": "a",
+            "quantity": 1,
+            "unitCents": 1
+          }
+        ],
+        {
+          "a": 50
+        }
+      ],
+      "expected": [
+        [
+          "a",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "case-4",
+      "label": "Sorted products",
+      "args": [
+        [
+          {
+            "sku": "z",
+            "quantity": 1,
+            "unitCents": 10
+          },
+          {
+            "sku": "a",
+            "quantity": 1,
+            "unitCents": 20
+          }
+        ],
+        {}
+      ],
+      "expected": [
+        [
+          "a",
+          20
+        ],
+        [
+          "z",
+          10
+        ]
+      ]
+    },
+    {
+      "id": "case-5",
+      "label": "Zero quantity",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "quantity": 0,
+            "unitCents": 500
+          }
+        ],
+        {}
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-6",
+      "label": "Full discount",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "quantity": 1,
+            "unitCents": 100
+          }
+        ],
+        {
+          "a": 100
+        }
+      ],
+      "expected": [
+        [
+          "a",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "case-7",
+      "label": "Empty basket",
+      "args": [
+        [],
+        {}
+      ],
+      "expected": []
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "syntax_fixer",
+    "optimizer",
+    "test_engineer",
+    "documentarian",
+    "programmer"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "id": "inventory-ledger",
+  "version": "1",
+  "category": "debugging",
+  "title": "Aggregate warehouse inventory",
+  "description": "Signed stock movements, SKU consolidation and low-stock filtering.",
+  "difficulty": "Intermediate",
+  "language": "sql",
+  "source": "SELECT json_extract(data, '$.sku') AS sku,\n       MAX(json_extract(data, '$.delta')) AS quantity\nFROM records\nGROUP BY sku;\n",
+  "specification": "Each records.data row contains {\"sku\":string,\"delta\":integer}; deltas are signed inventory movements.\nReturn [sku,quantity] rows using the SUM of all movements, including negative balances.\nExclude SKUs with a final balance of zero and sort by SKU ascending. Use one SQLite query.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. SQL receives an in-memory records(data TEXT) table; every row is a JSON object. Return one SQLite SELECT query; its result rows are compared as arrays.",
+  "requirements": [
+    "Each records.data row contains {\"sku\":string,\"delta\":integer}; deltas are signed inventory movements.",
+    "Return [sku,quantity] rows using the SUM of all movements, including negative balances.",
+    "Exclude SKUs with a final balance of zero and sort by SKU ascending. Use one SQLite query."
+  ],
+  "expected_behavior": "Each records.data row contains {\"sku\":string,\"delta\":integer}; deltas are signed inventory movements.\nReturn [sku,quantity] rows using the SUM of all movements, including negative balances.\nExclude SKUs with a final balance of zero and sort by SKU ascending. Use one SQLite query.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Signed movements",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "delta": 10
+          },
+          {
+            "sku": "a",
+            "delta": -3
+          },
+          {
+            "sku": "b",
+            "delta": 2
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          7
+        ],
+        [
+          "b",
+          2
+        ]
+      ]
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Signed movements",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "delta": 10
+          },
+          {
+            "sku": "a",
+            "delta": -3
+          },
+          {
+            "sku": "b",
+            "delta": 2
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          7
+        ],
+        [
+          "b",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "case-2",
+      "label": "Zero balance",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "delta": 5
+          },
+          {
+            "sku": "a",
+            "delta": -5
+          }
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-3",
+      "label": "Negative balance",
+      "args": [
+        [
+          {
+            "sku": "x",
+            "delta": -2
+          },
+          {
+            "sku": "x",
+            "delta": 1
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "x",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "case-4",
+      "label": "Sorted warehouse",
+      "args": [
+        [
+          {
+            "sku": "z",
+            "delta": 1
+          },
+          {
+            "sku": "a",
+            "delta": 3
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          3
+        ],
+        [
+          "z",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "case-5",
+      "label": "Empty ledger",
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-6",
+      "label": "Repeated movement",
+      "args": [
+        [
+          {
+            "sku": "a",
+            "delta": 2
+          },
+          {
+            "sku": "a",
+            "delta": 2
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          4
+        ]
+      ]
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "architect",
+    "programmer",
+    "optimizer",
+    "test_engineer",
+    "reviewer",
+    "documentarian"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

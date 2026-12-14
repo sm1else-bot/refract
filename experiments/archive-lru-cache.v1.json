@@ -234,12 +234,11 @@
     "max_output_chars": 10000
   },
   "allowed_capabilities": [
-    "architect",
-    "programmer",
+    "syntax_fixer",
     "optimizer",
     "test_engineer",
-    "reviewer",
-    "documentarian"
+    "documentarian",
+    "programmer"
   ],
   "max_inference_budget": 8,
   "expected_artifact_types": [
@@ -248,5 +247,6 @@
     "test_suite",
     "final_explanation",
     "evaluation_result"
-  ]
+  ],
+  "workflow": "refactor"
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from '@xyflow/svelte';
   import { Check, Circle, LoaderCircle, X, FileCode2, GitBranch, ScanSearch, ShieldCheck, Braces, FlaskConical } from '@lucide/svelte';
+  import { identity } from '../lib/presentation';
   import { readable, roleName } from '../lib/state';
   import type { Task } from '../lib/types';
   let { data, selected }: NodeProps = $props();
@@ -11,8 +12,8 @@
 </script>
 
 <Handle type="target" position={data.sideEntry ? Position.Left : Position.Top} />
-<div class:selected class:running={task.status==='running'} class:failed={task.status==='failed'} class="task-node" style={`--role: var(--role-${task.role}, #6c8197)`}>
-  <div class="node-top"><span class="role-icon"><Icon size={15} strokeWidth={1.65}/></span><span>{roleName(task.role)}</span><span class="node-state" title={readable(task.status)}>{#if task.status==='completed'}<Check size={13}/>{:else if task.status==='failed'}<X size={13}/>{:else if task.status==='running'}<LoaderCircle size={13}/>{:else}<Circle size={9}/>{/if}</span></div>
+<div class:selected class:running={task.status==='running'} class:failed={task.status==='failed'} class="task-node" style={`--role:${identity(task.role).color}`}>
+  <div class="node-top"><span class="role-icon"><Icon size={15} strokeWidth={1.65}/></span><span>{identity(task.role).name}</span><span class="node-state" title={readable(task.status)}>{#if task.status==='completed'}<Check size={13}/>{:else if task.status==='failed'}<X size={13}/>{:else if task.status==='running'}<LoaderCircle size={13}/>{:else}<Circle size={9}/>{/if}</span></div>
   <p>{task.objective}</p>
   <div class="node-bottom"><span>{task.id.startsWith('revision') ? 'Revision' : readable(task.status)}</span><span>{count ? `${count} artifact${count>1?'s':''}` : task.elapsed_ms !== undefined ? `${(task.elapsed_ms/1000).toFixed(2)}s` : '—'}</span></div>
 </div>

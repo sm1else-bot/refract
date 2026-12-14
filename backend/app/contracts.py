@@ -17,7 +17,7 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
 
-Role = Literal['architect', 'programmer', 'debugger', 'optimizer', 'reviewer', 'adversary', 'test_engineer', 'documentarian']
+Role = Literal['syntax_fixer', 'architect', 'programmer', 'debugger', 'optimizer', 'reviewer', 'adversary', 'test_engineer', 'documentarian']
 ArtifactType = Literal['original_source', 'specification', 'execution_plan', 'analysis', 'defect_hypothesis', 'patch', 'code_revision', 'test_suite', 'counterexample', 'review_finding', 'evaluation_result', 'benchmark_result', 'final_explanation']
 
 
@@ -80,9 +80,19 @@ class Case(Strict):
     expected: Any
 
 
+class GeneratedSuite(Strict):
+    cases: list[Case] = Field(min_length=1, max_length=12)
+
+
+class GeneratedTestsCompletion(Strict):
+    summary: str = Field(min_length=1, max_length=4000)
+    cases: list[Case] = Field(min_length=1, max_length=12)
+
+
 class Experiment(Strict):
     id: str
     version: str
+    workflow: Literal['adaptive', 'refactor'] = 'adaptive'
     category: Literal['debugging', 'optimization', 'synthesis', 'adversarial_review']
     title: str
     description: str

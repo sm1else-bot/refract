@@ -21,7 +21,7 @@
     FileCode2,
   } from '@lucide/svelte';
   import { SESSION, type ExecutionSession } from '../lib/session.svelte';
-  import { pipelineStages, identity, changedRegions } from '../lib/presentation';
+  import { pipelineStages, identity, changedRegions, revisionAttribution } from '../lib/presentation';
   import { elapsed, readable } from '../lib/state';
   import type { Artifact } from '../lib/types';
   import PipelineTask from '../components/PipelineTask.svelte';
@@ -46,6 +46,9 @@
   let tasks = $derived(stages.flatMap((stage) => stage.tasks));
   let latestDepth = $derived(Math.max(0, ...tasks.map((task) => task.depth)));
   let revision = $derived(session.revision);
+  let selectedTest = $derived(session.selectedTest);
+  let attribution = $derived(revision ? revisionAttribution(lab, revision) : []);
+  let contributors = $derived([...new Set(attribution.map(region => region.role!))]);
   let parent = $derived(
     revision?.parents.map((id) => lab.artifacts[id]).find((a) => a?.type === 'code_revision'),
   );
@@ -133,7 +136,7 @@
     previousTaskCount = tasks.length;
   });
   function viewRevision(artifact: Artifact) {
-    session.sourceSelection = artifact.id;
+    session.sourceSelection = artifact.type === 'test_suite' ? `test:${artifact.id}` : artifact.id;
   }
   function scrollChanged() {
     if (Date.now() < manualScrollUntil)
@@ -244,7 +247,7 @@
     <section class="p-source" aria-label="Source code">
       <div class="p-panel-heading">
         <span><Code2 size={15} />SOURCE</span><span class="p-source-state">
-          {revision
+          {selectedTest ? 'GENERATED TESTS' : revision
             ? `REVISION ${session.allRevisions.indexOf(revision) + 1}`
             : 'ORIGINAL SOURCE'}<i class:p-source-changed={!!revision}></i>
         </span>
@@ -264,7 +267,7 @@
           </ul>{/if}
       </div>
       <div class="p-file-toolbar">
-        <span class="p-file-name"><FileCode2 size={13} />{(session.experiment?.id ?? 'source').replaceAll('-', '_')}.{({python:'py',javascript:'js',typescript:'ts',sql:'sql',lua:'lua'} as Record<string,string>)[session.experiment?.language ?? 'python']}</span>
+        <span class="p-file-name"><FileCode2 size={13} />{selectedTest ? 'generated_tests.json' : (session.experiment?.id ?? 'source').replaceAll('-', '_') + '.' + ({python:'py',javascript:'js',typescript:'ts',sql:'sql',lua:'lua'} as Record<string,string>)[session.experiment?.language ?? 'python']}</span>
         <div class="p-revision-segment">
           <button
             class:p-selected={session.sourceSelection === 'original'}
@@ -281,13 +284,14 @@
         {#if session.allRevisions.length}<select
             class="p-history"
             aria-label="Revision history"
-            value={revision?.id ?? 'original'}
+            value={selectedTest ? `test:${selectedTest.id}` : revision?.id ?? 'original'}
             onchange={(e) => (session.sourceSelection = e.currentTarget.value)}
           >
+            {#if selectedTest}<option value={`test:${selectedTest.id}`}>Generated tests</option>{/if}
             <option value="original">
               Original
             </option>{#each session.allRevisions as item, index}<option value={item.id}>
-                Revision {index + 1}
+                Revision {index + 1} · {identity(lab.tasks[item.producing_task_id]?.role ?? 'programmer').name}
               </option>{/each}
           </select>{/if}<button class="p-icon-button" aria-label="Copy source code" onclick={copy}>
           {#if copied}<Check size={14} />{:else}<Copy size={14} />{/if}
@@ -296,13 +300,13 @@
       <div class="p-primary-editor" data-displayed-revision={revision?.id ?? 'original'}>
         {#if CodeEditor}<CodeEditor
             source={session.source}
-            language={session.experiment?.language}
+            language={selectedTest ? 'json' : session.experiment?.language}
             original={parent?.content ?? session.originalSource}
             {active}
             dark
-            highlight={revision
+            highlight={selectedTest ? {regions:[{start:1,end:session.source.split('\n').length,kind:'added',role:'test_engineer'}],role:'test_engineer',label:'Test Generator'} : revision
               ? {
-                  regions: changes.regions,
+                  regions: attribution,
                   role: lab.tasks[revision.producing_task_id]?.role ?? 'programmer',
                   label: author.name,
                 }
@@ -312,7 +316,8 @@
           />{:else}<pre>{session.source}</pre>{/if}
       </div>
       <div class="p-change-strip">
-        {#if revision}<span class="p-author" style={`--agent:${author.color}`}>
+        {#if selectedTest}<span class="p-author" style="--agent:#4ade80"><i></i>Test Generator<span>Generated cases</span></span>
+        {:else if revision}<span class="p-author" style={`--agent:${author.color}`}>
             <i></i>{author.name}<span>Revision {session.allRevisions.indexOf(revision) + 1}</span>
           </span><span class="p-diff-count">
             <b>+{changes.added}</b><em>−{changes.removed}</em>
@@ -322,10 +327,13 @@
             {session.source.split('\n').length} lines
           </span>{/if}
       </div>
+      {#if contributors.length && !selectedTest}<div class="p-contributors" aria-label="Source contributions">
+        {#each contributors as role}<span style={`--agent:${identity(role).color}`}><i></i>{identity(role).name}</span>{/each}
+      </div>{/if}
       <div class="p-source-controls">
         <div class="p-language">
           <span class="p-python-dot"></span><select aria-label="Programming language">
-            <option>{session.experiment?.language ?? 'python'}</option>
+            <option>{selectedTest ? 'json' : session.experiment?.language ?? 'python'}</option>
           </select>
         </div>
         <button class="p-reset" onclick={() => session.resetSource()} disabled={session.isRunning}>

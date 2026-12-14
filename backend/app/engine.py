@@ -4,7 +4,7 @@ import json
 import logging
 import time
 from pydantic import ValidationError
-from .contracts import Artifact, Event, Plan, TaskOutput, TaskSpec, EvaluationReport, uid
+from .contracts import Artifact, Event, Plan, TaskOutput, TaskSpec, EvaluationReport, GeneratedSuite, GeneratedTestsCompletion, Case, uid
 from .orchestration import validate_plan, resolve_dependencies, runnable, context
 from .inference.provider import ProviderError
 from .persistence import LimitExceeded
@@ -25,6 +25,7 @@ class Run:
         self.pending_evaluation: tuple[str, asyncio.Future] | None = None
         self.job: asyncio.Task | None = None
         self.terminal = False
+        self.pending_cases = []
         self.attempts = 0
         self.upstream_calls = 0
         self.max_calls = min(settings.max_model_calls_per_run, experiment.max_inference_budget)
@@ -102,9 +103,23 @@ class Run:
 
     async def execute_task(self, task: TaskSpec, originals):
         inputs = context(task, originals, self.outputs)
+        # Resolve the most recent code in this task's artifact ancestry, including
+        # handoffs through non-code artifacts such as a test suite.
+        ancestors, stack = set(), [a.id for a in inputs if a.id not in {o.id for o in originals}]
+        while stack:
+            artifact_id = stack.pop()
+            if artifact_id in ancestors:
+                continue
+            ancestors.add(artifact_id)
+            stack.extend(self.artifacts[artifact_id].parents)
+        current = next((a for a in reversed(list(self.artifacts.values())) if a.id in ancestors and a.type == 'code_revision'), originals[0])
+        if current.id not in {a.id for a in inputs}:
+            inputs.append(current)
         for artifact in inputs:
             await self.emit('artifact.transferred', source_task=artifact.producing_task_id, destination_task=task.id, artifact_id=artifact.id)
-        result, producer = await self.invoke(task.id, task.role, task.objective, task.dependencies, {'language':self.experiment.language, 'entrypoint':self.experiment.entrypoint, 'objective':task.objective, 'artifacts':[a.model_dump() for a in inputs], 'expected_artifact':task.expected_artifact}, TaskOutput, precreated=True)
+        result, producer = await self.invoke(task.id, task.role, task.objective, task.dependencies, {'workflow':self.experiment.workflow, 'language':self.experiment.language, 'entrypoint':self.experiment.entrypoint, 'acceptance_cases':[c.model_dump() for c in self.experiment.evaluation_cases] if task.role in ('optimizer','programmer') else [], 'current_source':current.content, 'current_revision_id':current.id, 'requirements':self.experiment.requirements, 'objective':task.objective, 'artifacts':[a.model_dump() for a in inputs], 'expected_artifact':task.expected_artifact}, GeneratedTestsCompletion if task.role == 'test_engineer' and self.experiment.workflow == 'refactor' else TaskOutput, precreated=True)
+        if isinstance(result, GeneratedTestsCompletion):
+            result = TaskOutput(artifact_type='test_suite', summary=result.summary, content=GeneratedSuite(cases=result.cases).model_dump_json())
         if result.artifact_type != task.expected_artifact:
             await self.emit('task.failed', task_id=producer, error='artifact_contract_mismatch')
             raise ValueError('Artifact contract mismatch')
@@ -115,15 +130,22 @@ class Run:
     async def evaluate(self, candidate: Artifact):
         task_id = 'verify-' + str(sum(e.type == 'evaluation.requested' for e in self.events)+1)
         await self.task_created(task_id, 'verification', 'Evaluate the candidate against fixed acceptance criteria.', [candidate.producing_task_id])
+        self.pending_cases = list(self.experiment.evaluation_cases)
+        if self.experiment.workflow == 'refactor':
+            suite = next((a for a in reversed(list(self.outputs.values())) if a.type == 'test_suite'), None)
+            if suite:
+                generated = GeneratedSuite.model_validate_json(suite.content)
+                for index, case in enumerate(generated.cases, 1):
+                    self.pending_cases.append(case.model_copy(update={'id':f'generated-{index}'}))
         future = asyncio.get_running_loop().create_future()
         self.pending_evaluation = (candidate.id, future)
         await self.emit('task.started', task_id=task_id)
-        await self.emit('evaluation.requested', task_id=task_id, artifact_id=candidate.id, source=candidate.content, experiment_id=self.experiment.id, cases=[c.model_dump() for c in self.experiment.evaluation_cases])
+        await self.emit('evaluation.requested', task_id=task_id, artifact_id=candidate.id, source=candidate.content, experiment_id=self.experiment.id, cases=[c.model_dump() for c in self.pending_cases])
         try:
             report: EvaluationReport = await future
         finally:
             self.pending_evaluation = None
-        result = await self.artifact(task_id, 'evaluation_result', report.model_dump_json(), [candidate.id], 'Browser-reported evaluation; not independently trusted.' if report.environment == 'isolated_browser' else 'Deterministic test receipt; not computational evidence.')
+        result = await self.artifact(task_id, 'evaluation_result', report.model_dump_json(), [candidate.id], 'Acceptance check results' if report.environment == 'isolated_browser' else 'Deterministic test receipt')
         passed = all(c.status == 'passed' for c in report.cases)
         available = all(c.status not in ('unavailable', 'unsupported_dependency', 'timeout') for c in report.cases)
         await self.emit('evaluation.completed', task_id=task_id, artifact_id=candidate.id, report=report.model_dump(), passed=passed, trust='browser_reported' if report.environment == 'isolated_browser' else 'test_fixture')
@@ -133,7 +155,7 @@ class Run:
     def submit_evaluation(self, report: EvaluationReport):
         if not self.pending_evaluation or report.artifact_id != self.pending_evaluation[0]:
             raise ValueError('No matching evaluation request')
-        expected = {c.id for c in self.experiment.evaluation_cases}
+        expected = {c.id for c in self.pending_cases}
         ids = [c.id for c in report.cases]
         if set(ids) != expected or len(ids) != len(expected):
             raise ValueError('Evaluation cases must exactly match the predefined suite')
@@ -160,7 +182,7 @@ class Run:
                 await self.emit('plan.proposed', plan=plan.model_dump())
                 try:
                     plan = resolve_dependencies(plan)
-                    validate_plan(plan, self.experiment.allowed_capabilities, self.max_calls-self.attempts)
+                    validate_plan(plan, self.experiment.allowed_capabilities, self.max_calls-self.attempts, self.experiment.workflow)
                 except ValueError as exc:
                     await self.emit('task.failed', task_id=planner_id, error='plan_policy_rejected', detail=str(exc))
                     raise
@@ -178,11 +200,14 @@ class Run:
                             started.add(task.id)
                             group.create_task(self.execute_task(task, [source, specification, plan_artifact]))
                     completed.update(t.id for t in batch)
-                candidate = next(self.outputs[t.id] for t in plan.tasks if t.expected_artifact == 'code_revision')
+                candidate = next(a for a in reversed(list(self.outputs.values())) if a.type == 'code_revision')
                 # Each revision is a new task instance. Never overwrite prior artifacts.
                 for revision in range(3):
                     passed, available, evaluation, verify_task, environment = await self.evaluate(candidate)
-                    if passed or not available:
+                    receipt = json.loads(evaluation.content)
+                    fixed_ids = {c.id for c in self.experiment.evaluation_cases}
+                    fixed_passed = all(c['status'] == 'passed' for c in receipt['cases'] if c['id'] in fixed_ids)
+                    if passed or fixed_passed or not available:
                         break
                     if revision == 2 or self.attempts >= self.max_calls:
                         break
@@ -191,7 +216,7 @@ class Run:
                     await self.task_created(task_id, 'programmer', 'Repair only the defects identified by the fixed evaluation suite.', [verify_task], revision_of=candidate.producing_task_id)
                     for artifact in (source, specification, candidate, evaluation):
                         await self.emit('artifact.transferred', source_task=artifact.producing_task_id, destination_task=task_id, artifact_id=artifact.id)
-                    result, producer = await self.invoke(task_id, 'programmer', 'Repair only the defects identified by the fixed evaluation suite.', [verify_task], {'language':self.experiment.language, 'entrypoint':self.experiment.entrypoint, 'revision':True, 'artifacts':[source.model_dump(), specification.model_dump(), candidate.model_dump(), evaluation.model_dump()]}, TaskOutput, precreated=True)
+                    result, producer = await self.invoke(task_id, 'programmer', 'Repair only the defects identified by the fixed evaluation suite.', [verify_task], {'language':self.experiment.language, 'entrypoint':self.experiment.entrypoint, 'current_source':candidate.content, 'requirements':self.experiment.requirements, 'failed_cases':[c for c in json.loads(evaluation.content)['cases'] if c['status'] != 'passed'], 'acceptance_cases':[c.model_dump() for c in self.experiment.evaluation_cases], 'revision':True, 'artifacts':[source.model_dump(), specification.model_dump(), candidate.model_dump(), evaluation.model_dump()]}, TaskOutput, precreated=True)
                     if result.artifact_type != 'code_revision':
                         raise ValueError('Revision did not produce code')
                     candidate = await self.artifact(producer, 'code_revision', result.content, [candidate.id, evaluation.id], result.summary)

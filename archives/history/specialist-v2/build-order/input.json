@@ -1,0 +1,165 @@
+{
+  "id": "build-order",
+  "version": "1",
+  "workflow": "refactor",
+  "category": "debugging",
+  "title": "Order a build graph",
+  "description": "Dependency resolution, stable ordering and cycle detection.",
+  "difficulty": "Intermediate",
+  "language": "typescript",
+  "source": "type Dependencies = Record<string, string[]>;\nfunction solve(dependencies: Dependencies): string[] | null {\n  const order: string[] = [];\n  for (const name of Object.keys(dependencies)) {\n    for (const dependency of dependencies[name]) {\n      if (!order.includes(dependency)) order.push(dependency);\n    }\n    if (!order.includes(name)) order.push(name);\n  }\n  return order;\n}\n",
+  "specification": "Return a topological order of build targets and their dependencies, including referenced leaf targets absent as keys.\nWhen several targets are ready, choose the lexicographically smallest target at each step (Kahn ordering).\nReturn null for any cycle, including self-dependencies. Deduplicate repeated edges; do not mutate input. Use explicit TypeScript types.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+  "requirements": [
+    "Return a topological order of build targets and their dependencies, including referenced leaf targets absent as keys.",
+    "When several targets are ready, choose the lexicographically smallest target at each step (Kahn ordering).",
+    "Return null for any cycle, including self-dependencies. Deduplicate repeated edges; do not mutate input. Use explicit TypeScript types."
+  ],
+  "expected_behavior": "Return a topological order of build targets and their dependencies, including referenced leaf targets absent as keys.\nWhen several targets are ready, choose the lexicographically smallest target at each step (Kahn ordering).\nReturn null for any cycle, including self-dependencies. Deduplicate repeated edges; do not mutate input. Use explicit TypeScript types.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Transitive chain",
+      "args": [
+        {
+          "app": [
+            "lib"
+          ],
+          "lib": [
+            "core"
+          ],
+          "core": []
+        }
+      ],
+      "expected": [
+        "core",
+        "lib",
+        "app"
+      ]
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Transitive chain",
+      "args": [
+        {
+          "app": [
+            "lib"
+          ],
+          "lib": [
+            "core"
+          ],
+          "core": []
+        }
+      ],
+      "expected": [
+        "core",
+        "lib",
+        "app"
+      ]
+    },
+    {
+      "id": "case-2",
+      "label": "Stable ready queue",
+      "args": [
+        {
+          "z": [],
+          "a": [],
+          "m": []
+        }
+      ],
+      "expected": [
+        "a",
+        "m",
+        "z"
+      ]
+    },
+    {
+      "id": "case-3",
+      "label": "Cycle",
+      "args": [
+        {
+          "a": [
+            "b"
+          ],
+          "b": [
+            "a"
+          ]
+        }
+      ],
+      "expected": null
+    },
+    {
+      "id": "case-4",
+      "label": "Referenced leaf",
+      "args": [
+        {
+          "app": [
+            "util"
+          ]
+        }
+      ],
+      "expected": [
+        "util",
+        "app"
+      ]
+    },
+    {
+      "id": "case-5",
+      "label": "Duplicate edges",
+      "args": [
+        {
+          "b": [
+            "a",
+            "a"
+          ],
+          "a": []
+        }
+      ],
+      "expected": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "case-6",
+      "label": "Empty build",
+      "args": [
+        {}
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-7",
+      "label": "Self dependency",
+      "args": [
+        {
+          "a": [
+            "a"
+          ]
+        }
+      ],
+      "expected": null
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "syntax_fixer",
+    "optimizer",
+    "test_engineer",
+    "documentarian",
+    "programmer"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

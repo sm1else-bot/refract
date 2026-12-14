@@ -1,0 +1,21 @@
+{
+  "id": "inventory-ledger",
+  "language": "sql",
+  "title": "Aggregate warehouse inventory",
+  "description": "Signed stock movements, SKU consolidation and low-stock filtering.",
+  "run_id": "cc2be748de55464184853b2bdb1c2c15",
+  "outcome": "failed_verification",
+  "calls": 7,
+  "tokens": 16185,
+  "checks": 12,
+  "passed": 2,
+  "baseline_passed": 2,
+  "baseline_checks": 6,
+  "pipeline_version": "specialist-handoffs-v2",
+  "revisions": 5,
+  "event_count": 177,
+  "model": "codestral-2508",
+  "started_at": "2026-12-14T00:06:52.603899+00:00",
+  "finished_at": "2026-12-14T00:07:04.688872+00:00",
+  "sha256": "d2c220efd4a589facc5ccab8bee55141530d15784fb347942488712c02773e87"
+}

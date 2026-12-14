@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Check, X, Minus } from '@lucide/svelte';
   import type { EvaluationReport, Experiment } from '../lib/types';
-  let { report, experiment }: { report: EvaluationReport; experiment?: Experiment } = $props();
+  let { report, experiment, labels = {} }: { report: EvaluationReport; experiment?: Experiment; labels?: Record<string,string> } = $props();
   let passed = $derived(report.cases.filter((c) => c.status === 'passed').length);
   let unavailable = $derived(report.cases.every((c) => c.status === 'unavailable'));
   let fixture = $derived(report.environment === 'deterministic_test');
@@ -25,7 +25,7 @@
                 size={12}
               />{:else if c.status === 'unavailable'}<Minus size={12} />{:else}<X size={12} />{/if}
           </span><span>
-            {experiment?.evaluation_cases.find((v) => v.id === c.id)?.label ?? c.id}
+            {labels[c.id] ?? experiment?.evaluation_cases.find((v) => v.id === c.id)?.label ?? c.id}
           </span><small>{c.status.replaceAll('_', ' ')}</small>
         </summary>
         <p>{c.detail || 'Passed'}</p>

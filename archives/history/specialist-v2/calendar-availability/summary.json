@@ -1,0 +1,21 @@
+{
+  "id": "calendar-availability",
+  "language": "javascript",
+  "title": "Find bookable calendar gaps",
+  "description": "Interval clipping, overlapping meetings and minimum slot lengths.",
+  "run_id": "b6ac6915aeae4314bf7d43cdb755eff2",
+  "outcome": "failed_verification",
+  "calls": 7,
+  "tokens": 19973,
+  "checks": 12,
+  "passed": 11,
+  "baseline_passed": 4,
+  "baseline_checks": 7,
+  "pipeline_version": "specialist-handoffs-v2",
+  "revisions": 5,
+  "event_count": 243,
+  "model": "codestral-2508",
+  "started_at": "2026-12-14T00:05:38.024987+00:00",
+  "finished_at": "2026-12-14T00:05:59.465090+00:00",
+  "sha256": "4ea7bd8de33f38a4bd3fa9374d5fe93d95155e36843bde78759f05c4441d4d83"
+}

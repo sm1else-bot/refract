@@ -1,0 +1,19 @@
+{
+  "id": "build-order",
+  "language": "typescript",
+  "title": "Order a build graph",
+  "description": "Dependency resolution, stable ordering and cycle detection.",
+  "run_id": "ae86fc7fbbf04e62b286643bc279652b",
+  "outcome": "browser_reported_pass",
+  "calls": 3,
+  "tokens": 6168,
+  "checks": 7,
+  "passed": 7,
+  "baseline_passed": 3,
+  "revisions": 1,
+  "event_count": 93,
+  "model": "codestral-2508",
+  "started_at": "2026-12-13T21:51:44.543614+00:00",
+  "finished_at": "2026-12-13T21:51:53.123860+00:00",
+  "sha256": "e12ff42db40477706571fb2c17fa0eacf4ac23ab8d6b730967f2bf3599ebbc3d"
+}

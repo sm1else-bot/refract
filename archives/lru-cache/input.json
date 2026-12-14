@@ -1,6 +1,7 @@
 {
   "id": "lru-cache",
   "version": "1",
+  "workflow": "refactor",
   "category": "optimization",
   "title": "Repair an LRU cache",
   "description": "Cache recency, replacement and falsey values under an operation stream.",
@@ -234,12 +235,11 @@
     "max_output_chars": 10000
   },
   "allowed_capabilities": [
-    "architect",
-    "programmer",
+    "syntax_fixer",
     "optimizer",
     "test_engineer",
-    "reviewer",
-    "documentarian"
+    "documentarian",
+    "programmer"
   ],
   "max_inference_budget": 8,
   "expected_artifact_types": [

@@ -1,6 +1,7 @@
 {
   "id": "island-survey",
   "version": "1",
+  "workflow": "refactor",
   "category": "debugging",
   "title": "Survey an island map",
   "description": "Flood fill, disconnected components and diagonal boundaries.",
@@ -166,12 +167,11 @@
     "max_output_chars": 10000
   },
   "allowed_capabilities": [
-    "architect",
-    "programmer",
+    "syntax_fixer",
     "optimizer",
     "test_engineer",
-    "reviewer",
-    "documentarian"
+    "documentarian",
+    "programmer"
   ],
   "max_inference_budget": 8,
   "expected_artifact_types": [

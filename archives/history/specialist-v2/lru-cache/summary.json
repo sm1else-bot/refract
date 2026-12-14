@@ -1,0 +1,21 @@
+{
+  "id": "lru-cache",
+  "language": "javascript",
+  "title": "Repair an LRU cache",
+  "description": "Cache recency, replacement and falsey values under an operation stream.",
+  "run_id": "fce5b00f848b4d5a9ade520e8b8bae70",
+  "outcome": "incomplete",
+  "calls": 5,
+  "tokens": 7235,
+  "checks": 0,
+  "passed": 0,
+  "baseline_passed": 3,
+  "baseline_checks": 6,
+  "pipeline_version": "specialist-handoffs-v2",
+  "revisions": 2,
+  "event_count": 134,
+  "model": "codestral-2508",
+  "started_at": "2026-12-14T00:05:59.533888+00:00",
+  "finished_at": "2026-12-14T00:06:11.184683+00:00",
+  "sha256": "19468aca1477f6c8f3355c0f9845ac0d48cd72c9143e1ac76073bbb6d5e4159f"
+}

@@ -7,7 +7,7 @@
   import 'monaco-editor/languages/definitions/sql/register';
   import 'monaco-editor/languages/definitions/lua/register';
   import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
-  import type { ChangeRegion } from '../lib/presentation';
+  import { identity, type ChangeRegion } from '../lib/presentation';
 
   let {
     source,
@@ -178,17 +178,19 @@
     if (!mounted) return;
     const role = /^[a-z_]+$/.test(highlight?.role ?? '') ? highlight!.role : 'programmer';
     decorations?.set(
-      (highlight?.regions ?? []).map((region) => ({
+      (highlight?.regions ?? []).map((region) => {
+        const owner = /^[a-z_]+$/.test(region.role ?? '') ? region.role! : role;
+        return ({
         range: new monaco.Range(region.start, 1, region.end, 1),
         options: {
           isWholeLine: true,
-          className: `refract-change-${role}`,
-          linesDecorationsClassName: `refract-gutter-${role}${region.kind === 'removed' ? ' refract-deletion' : ''}`,
+          className: `refract-change-${owner}`,
+          linesDecorationsClassName: `refract-gutter-${owner}${region.kind === 'removed' ? ' refract-deletion' : ''}`,
           hoverMessage: {
-            value: `${highlight?.label}: ${region.kind === 'removed' ? 'removed lines before this location' : 'new or modified lines'}`,
+            value: `${identity(owner).name}: ${region.kind === 'removed' ? 'removed lines before this location' : 'new or modified lines'}`,
           },
         },
-      })),
+      }); }),
     );
     editor?.updateOptions({ readOnly });
   });

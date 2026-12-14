@@ -28,7 +28,7 @@ async def main():
   await provider.eligible()
   for item in catalog:
    directory=ROOT/'archives'/item['id'];directory.mkdir(exist_ok=True)
-   if (directory/'summary.json').exists():
+   if (directory/'summary.json').exists() and (previous := json.loads((directory/'summary.json').read_text())).get('pipeline_version') == 'specialist-handoffs-v3' and previous.get('checks', 0) > 0:
     summary=json.loads((directory/'summary.json').read_text());manifest.append(summary);print('EXISTS '+item['id'],flush=True);continue
    experiment=experiments[item['id']]
    baseline=await evaluate(experiment.source,experiment)
@@ -38,7 +38,7 @@ async def main():
    while not run.job.done():
     if run.pending_evaluation and run.pending_evaluation[0] not in handled:
      artifact_id=run.pending_evaluation[0];handled.add(artifact_id)
-     cases=await evaluate(run.artifacts[artifact_id].content,experiment)
+     cases=await evaluate(run.artifacts[artifact_id].content,experiment.model_copy(update={'evaluation_cases':run.pending_cases}))
      run.submit_evaluation(EvaluationReport(artifact_id=artifact_id,environment='isolated_browser',cases=cases))
     await asyncio.sleep(.05)
    await run.job
@@ -57,8 +57,10 @@ async def main():
    (directory/'evaluations.json').write_text(json.dumps(reports,indent=2),encoding='utf-8')
    artifacts=[a.model_dump() for a in run.artifacts.values()]
    (directory/'artifacts.json').write_text(json.dumps(artifacts,indent=2),encoding='utf-8')
+   for artifact in run.artifacts.values():
+    if artifact.type == 'test_suite':(directory/'generated-tests.json').write_text(artifact.content,encoding='utf-8')
    final=reports[-1]['cases'] if reports else []
-   summary={**item,'run_id':run.id,'outcome':terminal['payload'].get('outcome',terminal['type']),'calls':run.upstream_calls,'tokens':sum((e['payload'].get('usage') or {}).get('total_tokens',0) for e in events if e['type']=='task.completed'),'checks':len(final),'passed':sum(c['status']=='passed' for c in final),'baseline_passed':sum(c['status']=='passed' for c in baseline),'revisions':len(revisions),'event_count':len(events),'model':provider.model,'started_at':events[0]['timestamp'],'finished_at':events[-1]['timestamp'],'sha256':hashlib.sha256((directory/'events.json').read_bytes()).hexdigest()}
+   summary={**item,'run_id':run.id,'outcome':terminal['payload'].get('outcome',terminal['type']),'calls':run.upstream_calls,'tokens':sum((e['payload'].get('usage') or {}).get('total_tokens',0) for e in events if e['type']=='task.completed'),'checks':len(final),'passed':sum(c['status']=='passed' for c in final),'baseline_passed':sum(c['status']=='passed' for c in baseline),'baseline_checks':len(baseline),'pipeline_version':'specialist-handoffs-v3','revisions':len(revisions),'event_count':len(events),'model':provider.model,'started_at':events[0]['timestamp'],'finished_at':events[-1]['timestamp'],'sha256':hashlib.sha256((directory/'events.json').read_bytes()).hexdigest()}
    (directory/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8');manifest.append(summary)
    (ROOT/'archives/manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
    print('DONE '+json.dumps(summary),flush=True)

@@ -1,0 +1,1439 @@
+{
+  "schema_version": 1,
+  "kind": "captured_execution",
+  "title": "Route a delivery network",
+  "description": "Weighted directed graphs, cheaper detours and unreachable destinations.",
+  "events": [
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 1,
+      "timestamp": "2026-12-13T21:51:25.332010+00:00",
+      "type": "run.created",
+      "payload": {
+        "experiment": {
+          "id": "weighted-routing",
+          "version": "1",
+          "category": "debugging",
+          "title": "Route a delivery network",
+          "description": "Weighted directed graphs, cheaper detours and unreachable destinations.",
+          "difficulty": "Intermediate",
+          "language": "python",
+          "source": "def solve(edges, start, target):\n    graph = {}\n    for a, b, cost in edges:\n        graph.setdefault(a, []).append((b, cost))\n    queue = [(start, 0)]\n    seen = set()\n    while queue:\n        node, cost = queue.pop(0)\n        if node == target:\n            return cost\n        if node in seen:\n            continue\n        seen.add(node)\n        for nxt, weight in graph.get(node, []):\n            queue.append((nxt, cost + weight))\n    return -1\n",
+          "specification": "Find the minimum total cost from start to target in a directed graph with nonnegative weights.\nUse an efficient priority-queue shortest-path algorithm, not breadth-first traversal.\nReturn -1 if unreachable and 0 when start equals target; handle cycles, zero weights and parallel edges.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "requirements": [
+            "Find the minimum total cost from start to target in a directed graph with nonnegative weights.",
+            "Use an efficient priority-queue shortest-path algorithm, not breadth-first traversal.",
+            "Return -1 if unreachable and 0 when start equals target; handle cycles, zero weights and parallel edges."
+          ],
+          "expected_behavior": "Find the minimum total cost from start to target in a directed graph with nonnegative weights.\nUse an efficient priority-queue shortest-path algorithm, not breadth-first traversal.\nReturn -1 if unreachable and 0 when start equals target; handle cycles, zero weights and parallel edges.",
+          "public_examples": [
+            {
+              "id": "case-1",
+              "label": "Cheaper detour",
+              "args": [
+                [
+                  [
+                    "a",
+                    "c",
+                    20
+                  ],
+                  [
+                    "a",
+                    "b",
+                    2
+                  ],
+                  [
+                    "b",
+                    "c",
+                    3
+                  ]
+                ],
+                "a",
+                "c"
+              ],
+              "expected": 5
+            }
+          ],
+          "evaluation_cases": [
+            {
+              "id": "case-1",
+              "label": "Cheaper detour",
+              "args": [
+                [
+                  [
+                    "a",
+                    "c",
+                    20
+                  ],
+                  [
+                    "a",
+                    "b",
+                    2
+                  ],
+                  [
+                    "b",
+                    "c",
+                    3
+                  ]
+                ],
+                "a",
+                "c"
+              ],
+              "expected": 5
+            },
+            {
+              "id": "case-2",
+              "label": "Unreachable",
+              "args": [
+                [
+                  [
+                    "a",
+                    "b",
+                    1
+                  ]
+                ],
+                "b",
+                "a"
+              ],
+              "expected": -1
+            },
+            {
+              "id": "case-3",
+              "label": "Same node",
+              "args": [
+                [],
+                "a",
+                "a"
+              ],
+              "expected": 0
+            },
+            {
+              "id": "case-4",
+              "label": "Zero-cost cycle",
+              "args": [
+                [
+                  [
+                    "a",
+                    "b",
+                    0
+                  ],
+                  [
+                    "b",
+                    "a",
+                    0
+                  ],
+                  [
+                    "b",
+                    "c",
+                    4
+                  ]
+                ],
+                "a",
+                "c"
+              ],
+              "expected": 4
+            },
+            {
+              "id": "case-5",
+              "label": "Parallel edges",
+              "args": [
+                [
+                  [
+                    "a",
+                    "b",
+                    8
+                  ],
+                  [
+                    "a",
+                    "b",
+                    2
+                  ],
+                  [
+                    "b",
+                    "c",
+                    1
+                  ]
+                ],
+                "a",
+                "c"
+              ],
+              "expected": 3
+            },
+            {
+              "id": "case-6",
+              "label": "Disconnected graph",
+              "args": [
+                [],
+                "x",
+                "y"
+              ],
+              "expected": -1
+            }
+          ],
+          "entrypoint": "solve",
+          "execution_limits": {
+            "timeout_ms": 5000,
+            "max_output_chars": 10000
+          },
+          "allowed_capabilities": [
+            "architect",
+            "programmer",
+            "optimizer",
+            "test_engineer",
+            "reviewer",
+            "documentarian"
+          ],
+          "max_inference_budget": 8,
+          "expected_artifact_types": [
+            "analysis",
+            "code_revision",
+            "test_suite",
+            "final_explanation",
+            "evaluation_result"
+          ]
+        },
+        "mock": false,
+        "policy_version": "adaptive-v1",
+        "prompt_version": "contracts-v1",
+        "inference_budget": 8
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 2,
+      "timestamp": "2026-12-13T21:51:25.337561+00:00",
+      "type": "run.started",
+      "payload": {}
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 3,
+      "timestamp": "2026-12-13T21:51:25.341607+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "input",
+        "role": "experiment",
+        "objective": "Original source and acceptance criteria",
+        "dependencies": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 4,
+      "timestamp": "2026-12-13T21:51:25.346298+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "56e1c4bd1a58431691b27239e909961c",
+          "run_id": "550266b53c6440d8819ab4be5238d08c",
+          "producing_task_id": "input",
+          "type": "original_source",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:25.346245+00:00",
+          "content": "def solve(edges, start, target):\n    graph = {}\n    for a, b, cost in edges:\n        graph.setdefault(a, []).append((b, cost))\n    queue = [(start, 0)]\n    seen = set()\n    while queue:\n        node, cost = queue.pop(0)\n        if node == target:\n            return cost\n        if node in seen:\n            continue\n        seen.add(node)\n        for nxt, weight in graph.get(node, []):\n            queue.append((nxt, cost + weight))\n    return -1\n",
+          "summary": "Immutable original source",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 5,
+      "timestamp": "2026-12-13T21:51:25.350537+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "8d3b9afe7f08465abe618685ff0d09dd",
+          "run_id": "550266b53c6440d8819ab4be5238d08c",
+          "producing_task_id": "input",
+          "type": "specification",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-13T21:51:25.350481+00:00",
+          "content": "Find the minimum total cost from start to target in a directed graph with nonnegative weights.\nUse an efficient priority-queue shortest-path algorithm, not breadth-first traversal.\nReturn -1 if unreachable and 0 when start equals target; handle cycles, zero weights and parallel edges.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 6,
+      "timestamp": "2026-12-13T21:51:25.354812+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "input"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 7,
+      "timestamp": "2026-12-13T21:51:25.358753+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "planner",
+        "role": "planner",
+        "objective": "Select specialists and construct a bounded execution graph.",
+        "dependencies": [
+          "input"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 8,
+      "timestamp": "2026-12-13T21:51:25.362748+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "56e1c4bd1a58431691b27239e909961c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 9,
+      "timestamp": "2026-12-13T21:51:25.366581+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "8d3b9afe7f08465abe618685ff0d09dd"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 10,
+      "timestamp": "2026-12-13T21:51:25.370402+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 11,
+      "timestamp": "2026-12-13T21:51:25.377922+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 1,
+        "attempts": 1,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 12,
+      "timestamp": "2026-12-13T21:51:25.381902+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 13,
+      "timestamp": "2026-12-13T21:51:25.899709+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 14,
+      "timestamp": "2026-12-13T21:51:26.010438+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "tasks\": [{\"id\": \"architect-1\", \"role\": \"architect\", \"objective\": \"Analyze"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 15,
+      "timestamp": "2026-12-13T21:51:26.120953+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " the provided source code and identify the key components and their interactions. Focus on the current implementation's approach to solving the problem and its potential"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 16,
+      "timestamp": "2026-12-13T21:51:26.227690+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " limitations.\", \"dependencies\": [], \"expected_artifact\": \"analysis\", \"validation\": \"The analysis should clearly describe the"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 17,
+      "timestamp": "2026-12-13T21:51:26.336264+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " current implementation's approach, its strengths, and any identified limitations. It should also highlight the need for a more efficient priority-"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 18,
+      "timestamp": "2026-12-13T21:51:26.456046+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "queue shortest-path algorithm.\"}, {\"id\": \"optimizer-1\", \"role\": \"optimizer\", \"objective"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 19,
+      "timestamp": "2026-12-13T21:51:26.570545+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\": \"Improve the current implementation by replacing the breadth-first traversal with a priority-queue shortest-path algorithm. Ensure the solution handles cycles, zero weights"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 20,
+      "timestamp": "2026-12-13T21:51:26.681740+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": ", and parallel edges correctly.\", \"dependencies\": [\"architect-1\"], \"expected_artifact\": \"code_revision\", \"validation"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 21,
+      "timestamp": "2026-12-13T21:51:26.806035+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\": \"The code revision should implement a priority-queue shortest-path algorithm, handle cycles"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 22,
+      "timestamp": "2026-12-13T21:51:26.915867+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": ", zero weights, and parallel edges, and return -1 for unreachable nodes and 0 when start equals target.\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 23,
+      "timestamp": "2026-12-13T21:51:27.027332+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "}], \"completion_criteria\": \"The plan should include an analysis of the current implementation and a code revision that addresses the identified limitations and requirements"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 24,
+      "timestamp": "2026-12-13T21:51:27.041604+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": ".\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 25,
+      "timestamp": "2026-12-13T21:51:27.048089+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "planner",
+        "elapsed_ms": 1674,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1725,
+          "total_tokens": 1983,
+          "completion_tokens": 258,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 26,
+      "timestamp": "2026-12-13T21:51:27.056773+00:00",
+      "type": "plan.proposed",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the provided source code and identify the key components and their interactions. Focus on the current implementation's approach to solving the problem and its potential limitations.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should clearly describe the current implementation's approach, its strengths, and any identified limitations. It should also highlight the need for a more efficient priority-queue shortest-path algorithm."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Improve the current implementation by replacing the breadth-first traversal with a priority-queue shortest-path algorithm. Ensure the solution handles cycles, zero weights, and parallel edges correctly.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The code revision should implement a priority-queue shortest-path algorithm, handle cycles, zero weights, and parallel edges, and return -1 for unreachable nodes and 0 when start equals target."
+            }
+          ],
+          "completion_criteria": "The plan should include an analysis of the current implementation and a code revision that addresses the identified limitations and requirements."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 27,
+      "timestamp": "2026-12-13T21:51:27.060497+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "7d1b29ca645c4d75b45a329ab7fa4685",
+          "run_id": "550266b53c6440d8819ab4be5238d08c",
+          "producing_task_id": "planner",
+          "type": "execution_plan",
+          "schema_version": 1,
+          "parents": [
+            "56e1c4bd1a58431691b27239e909961c",
+            "8d3b9afe7f08465abe618685ff0d09dd"
+          ],
+          "created_at": "2026-12-13T21:51:27.060474+00:00",
+          "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the provided source code and identify the key components and their interactions. Focus on the current implementation's approach to solving the problem and its potential limitations.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should clearly describe the current implementation's approach, its strengths, and any identified limitations. It should also highlight the need for a more efficient priority-queue shortest-path algorithm.\"},{\"id\":\"optimizer-1\",\"role\":\"optimizer\",\"objective\":\"Improve the current implementation by replacing the breadth-first traversal with a priority-queue shortest-path algorithm. Ensure the solution handles cycles, zero weights, and parallel edges correctly.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The code revision should implement a priority-queue shortest-path algorithm, handle cycles, zero weights, and parallel edges, and return -1 for unreachable nodes and 0 when start equals target.\"}],\"completion_criteria\":\"The plan should include an analysis of the current implementation and a code revision that addresses the identified limitations and requirements.\"}",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 28,
+      "timestamp": "2026-12-13T21:51:27.063967+00:00",
+      "type": "plan.validated",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "architect-1",
+              "role": "architect",
+              "objective": "Analyze the provided source code and identify the key components and their interactions. Focus on the current implementation's approach to solving the problem and its potential limitations.",
+              "dependencies": [],
+              "expected_artifact": "analysis",
+              "validation": "The analysis should clearly describe the current implementation's approach, its strengths, and any identified limitations. It should also highlight the need for a more efficient priority-queue shortest-path algorithm."
+            },
+            {
+              "id": "optimizer-1",
+              "role": "optimizer",
+              "objective": "Improve the current implementation by replacing the breadth-first traversal with a priority-queue shortest-path algorithm. Ensure the solution handles cycles, zero weights, and parallel edges correctly.",
+              "dependencies": [
+                "architect-1"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The code revision should implement a priority-queue shortest-path algorithm, handle cycles, zero weights, and parallel edges, and return -1 for unreachable nodes and 0 when start equals target."
+            }
+          ],
+          "completion_criteria": "The plan should include an analysis of the current implementation and a code revision that addresses the identified limitations and requirements."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 29,
+      "timestamp": "2026-12-13T21:51:27.071691+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "architect-1",
+        "role": "architect",
+        "objective": "Analyze the provided source code and identify the key components and their interactions. Focus on the current implementation's approach to solving the problem and its potential limitations.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 30,
+      "timestamp": "2026-12-13T21:51:27.083285+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "optimizer-1",
+        "role": "optimizer",
+        "objective": "Improve the current implementation by replacing the breadth-first traversal with a priority-queue shortest-path algorithm. Ensure the solution handles cycles, zero weights, and parallel edges correctly.",
+        "dependencies": [
+          "architect-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 31,
+      "timestamp": "2026-12-13T21:51:27.089201+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "56e1c4bd1a58431691b27239e909961c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 32,
+      "timestamp": "2026-12-13T21:51:27.093897+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "architect-1",
+        "artifact_id": "8d3b9afe7f08465abe618685ff0d09dd"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 33,
+      "timestamp": "2026-12-13T21:51:27.098649+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "architect-1",
+        "artifact_id": "7d1b29ca645c4d75b45a329ab7fa4685"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 34,
+      "timestamp": "2026-12-13T21:51:27.105584+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 35,
+      "timestamp": "2026-12-13T21:51:27.118899+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 2,
+        "attempts": 2,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 36,
+      "timestamp": "2026-12-13T21:51:27.126812+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "architect-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 37,
+      "timestamp": "2026-12-13T21:51:27.720017+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 38,
+      "timestamp": "2026-12-13T21:51:27.841715+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "artifact_type\": \"analysis\", \"summary\": \"The current implementation uses breadth-first traversal to find the minimum cost path, which is inefficient for graphs with non"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 39,
+      "timestamp": "2026-12-13T21:51:27.951207+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "negative weights. It lacks proper handling of cycles, zero weights, and parallel edges. The solution should be revised to use a"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 40,
+      "timestamp": "2026-12-13T21:51:28.065846+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " priority-queue shortest-path algorithm.\", \"content\": \"The current implementation uses a breadth-first traversal approach to find the"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 41,
+      "timestamp": "2026-12-13T21:51:28.177033+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " minimum cost path from start to target in a directed graph. The key components are:\\n\\n1. Graph construction: The graph is"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 42,
+      "timestamp": "2026-12-13T21:51:28.299342+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " built using a dictionary where each node maps to a list of tuples representing connected nodes and their associated costs.\\n2. Queue initialization: The queue is initialized"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 43,
+      "timestamp": "2026-12-13T21:51:28.417193+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " with the start node and an initial cost of 0.\\n3. Seen set: A set is used to keep track of visited nodes to"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 44,
+      "timestamp": "2026-12-13T21:51:28.528630+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " avoid cycles.\\n4. Queue processing: Nodes are processed in the order they are added to the queue, and their neighbors"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 45,
+      "timestamp": "2026-12-13T21:51:28.640568+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " are enqueued with updated costs.\\n\\nThe current approach has several limitations:\\n\\n1. Inefficiency: Bread"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 46,
+      "timestamp": "2026-12-13T21:51:28.761677+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": "th-first traversal is not optimal for finding the minimum cost path in graphs with"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 47,
+      "timestamp": "2026-12-13T21:51:28.875819+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " nonnegative weights. It may explore unnecessary paths.\\n2. Cycle handling: The implementation uses"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 48,
+      "timestamp": "2026-12-13T21:51:28.986903+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " a seen set to avoid cycles, but it does not handle all cases of cycles correctly, especially those with"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 49,
+      "timestamp": "2026-12-13T21:51:29.098823+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " zero weights.\\n3. Zero weights and parallel edges: The current implementation does not explicitly handle zero weights or parallel edges, which can lead to incorrect results.\\n\\nThe solution should"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 50,
+      "timestamp": "2026-12-13T21:51:29.208561+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": " be revised to use a priority-queue shortest-path algorithm, such as Dijkstra's algorithm, to ensure efficiency and correctness. The revised implementation should handle cycles, zero weights"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 51,
+      "timestamp": "2026-12-13T21:51:29.239939+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "architect-1",
+        "text": ", and parallel edges properly.\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 52,
+      "timestamp": "2026-12-13T21:51:29.246056+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "architect-1",
+        "elapsed_ms": 2134,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1364,
+          "total_tokens": 1720,
+          "completion_tokens": 356,
+          "prompt_tokens_details": {
+            "cached_tokens": 228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 53,
+      "timestamp": "2026-12-13T21:51:29.251532+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "c9c671a085914057808a36b8b0828df8",
+          "run_id": "550266b53c6440d8819ab4be5238d08c",
+          "producing_task_id": "architect-1",
+          "type": "analysis",
+          "schema_version": 1,
+          "parents": [
+            "56e1c4bd1a58431691b27239e909961c",
+            "8d3b9afe7f08465abe618685ff0d09dd",
+            "7d1b29ca645c4d75b45a329ab7fa4685"
+          ],
+          "created_at": "2026-12-13T21:51:29.251371+00:00",
+          "content": "The current implementation uses a breadth-first traversal approach to find the minimum cost path from start to target in a directed graph. The key components are:\n\n1. Graph construction: The graph is built using a dictionary where each node maps to a list of tuples representing connected nodes and their associated costs.\n2. Queue initialization: The queue is initialized with the start node and an initial cost of 0.\n3. Seen set: A set is used to keep track of visited nodes to avoid cycles.\n4. Queue processing: Nodes are processed in the order they are added to the queue, and their neighbors are enqueued with updated costs.\n\nThe current approach has several limitations:\n\n1. Inefficiency: Breadth-first traversal is not optimal for finding the minimum cost path in graphs with nonnegative weights. It may explore unnecessary paths.\n2. Cycle handling: The implementation uses a seen set to avoid cycles, but it does not handle all cases of cycles correctly, especially those with zero weights.\n3. Zero weights and parallel edges: The current implementation does not explicitly handle zero weights or parallel edges, which can lead to incorrect results.\n\nThe solution should be revised to use a priority-queue shortest-path algorithm, such as Dijkstra's algorithm, to ensure efficiency and correctness. The revised implementation should handle cycles, zero weights, and parallel edges properly.",
+          "summary": "The current implementation uses breadth-first traversal to find the minimum cost path, which is inefficient for graphs with nonnegative weights. It lacks proper handling of cycles, zero weights, and parallel edges. The solution should be revised to use a priority-queue shortest-path algorithm.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 54,
+      "timestamp": "2026-12-13T21:51:29.256296+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "56e1c4bd1a58431691b27239e909961c"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 55,
+      "timestamp": "2026-12-13T21:51:29.259815+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimizer-1",
+        "artifact_id": "8d3b9afe7f08465abe618685ff0d09dd"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 56,
+      "timestamp": "2026-12-13T21:51:29.263493+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "optimizer-1",
+        "artifact_id": "7d1b29ca645c4d75b45a329ab7fa4685"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 57,
+      "timestamp": "2026-12-13T21:51:29.267049+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "architect-1",
+        "destination_task": "optimizer-1",
+        "artifact_id": "c9c671a085914057808a36b8b0828df8"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 58,
+      "timestamp": "2026-12-13T21:51:29.276667+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 59,
+      "timestamp": "2026-12-13T21:51:29.291392+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 3,
+        "attempts": 3,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 60,
+      "timestamp": "2026-12-13T21:51:29.298832+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "optimizer-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 61,
+      "timestamp": "2026-12-13T21:51:29.947069+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 62,
+      "timestamp": "2026-12-13T21:51:30.089648+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "artifact_type\": \"code_revision\", \"summary\": \"Revised implementation using Dijkstra's algorithm with a priority queue to find the minimum cost path in a directed graph with nonnegative weights. Handles cycles, zero weights, and parallel edges correctly.\", \"content\": \"import heapq\\n\\ndef"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 63,
+      "timestamp": "2026-12-13T21:51:30.203320+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " solve(edges, start, target):\\n    \\\"\\\"\\\"Find the minimum total cost from start to target in a directed graph with nonnegative weights.\\n\\n    Args:\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 64,
+      "timestamp": "2026-12-13T21:51:30.322581+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "n        edges: List of tuples representing directed edges as (source, destination, cost).\\n        start: Starting node.\\n        target"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 65,
+      "timestamp": "2026-12-13T21:51:30.442172+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ": Target node.\\n\\n    Returns:\\n        int: Minimum cost from start to target"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 66,
+      "timestamp": "2026-12-13T21:51:30.553695+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": ", or -1 if unreachable.\\n    \\\"\\\"\\\"\\n    if start == target:\\n        return"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 67,
+      "timestamp": "2026-12-13T21:51:30.661918+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " 0\\n\\n    graph = {}\\n    for a, b, cost in edges:\\n        graph.set"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 68,
+      "timestamp": "2026-12-13T21:51:30.772056+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "default(a, []).append((b, cost))\\n\\n    heap = [(0, start)]\\n    seen"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 69,
+      "timestamp": "2026-12-13T21:51:30.886015+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " = set()\\n\\n    while heap:\\n        cost, node = heapq.heappop(heap)\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 70,
+      "timestamp": "2026-12-13T21:51:31.008927+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "n        if node == target:\\n            return cost\\n        if node in seen:\\n           "
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 71,
+      "timestamp": "2026-12-13T21:51:31.122770+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": " continue\\n        seen.add(node)\\n        for nxt, weight in graph.get(node, []):\\n            if nxt not in seen:\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 72,
+      "timestamp": "2026-12-13T21:51:31.226132+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimizer-1",
+        "text": "n                heapq.heappush(heap, (cost + weight, nxt))\\n\\n    return -1\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 73,
+      "timestamp": "2026-12-13T21:51:31.230504+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "optimizer-1",
+        "elapsed_ms": 1947,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1955,
+          "total_tokens": 2276,
+          "completion_tokens": 321,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 74,
+      "timestamp": "2026-12-13T21:51:31.233650+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "32efd93550074d318e232b426619e264",
+          "run_id": "550266b53c6440d8819ab4be5238d08c",
+          "producing_task_id": "optimizer-1",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "56e1c4bd1a58431691b27239e909961c",
+            "8d3b9afe7f08465abe618685ff0d09dd",
+            "7d1b29ca645c4d75b45a329ab7fa4685",
+            "c9c671a085914057808a36b8b0828df8"
+          ],
+          "created_at": "2026-12-13T21:51:31.233625+00:00",
+          "content": "import heapq\n\ndef solve(edges, start, target):\n    \"\"\"Find the minimum total cost from start to target in a directed graph with nonnegative weights.\n\n    Args:\n        edges: List of tuples representing directed edges as (source, destination, cost).\n        start: Starting node.\n        target: Target node.\n\n    Returns:\n        int: Minimum cost from start to target, or -1 if unreachable.\n    \"\"\"\n    if start == target:\n        return 0\n\n    graph = {}\n    for a, b, cost in edges:\n        graph.setdefault(a, []).append((b, cost))\n\n    heap = [(0, start)]\n    seen = set()\n\n    while heap:\n        cost, node = heapq.heappop(heap)\n        if node == target:\n            return cost\n        if node in seen:\n            continue\n        seen.add(node)\n        for nxt, weight in graph.get(node, []):\n            if nxt not in seen:\n                heapq.heappush(heap, (cost + weight, nxt))\n\n    return -1",
+          "summary": "Revised implementation using Dijkstra's algorithm with a priority queue to find the minimum cost path in a directed graph with nonnegative weights. Handles cycles, zero weights, and parallel edges correctly.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 75,
+      "timestamp": "2026-12-13T21:51:31.236463+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "32efd93550074d318e232b426619e264",
+        "task_id": "optimizer-1",
+        "parents": [
+          "56e1c4bd1a58431691b27239e909961c",
+          "8d3b9afe7f08465abe618685ff0d09dd",
+          "7d1b29ca645c4d75b45a329ab7fa4685",
+          "c9c671a085914057808a36b8b0828df8"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 76,
+      "timestamp": "2026-12-13T21:51:31.239420+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "verify-1",
+        "role": "verification",
+        "objective": "Evaluate the candidate against fixed acceptance criteria.",
+        "dependencies": [
+          "optimizer-1"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 77,
+      "timestamp": "2026-12-13T21:51:31.242460+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "verify-1"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 78,
+      "timestamp": "2026-12-13T21:51:31.245534+00:00",
+      "type": "evaluation.requested",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "32efd93550074d318e232b426619e264",
+        "source": "import heapq\n\ndef solve(edges, start, target):\n    \"\"\"Find the minimum total cost from start to target in a directed graph with nonnegative weights.\n\n    Args:\n        edges: List of tuples representing directed edges as (source, destination, cost).\n        start: Starting node.\n        target: Target node.\n\n    Returns:\n        int: Minimum cost from start to target, or -1 if unreachable.\n    \"\"\"\n    if start == target:\n        return 0\n\n    graph = {}\n    for a, b, cost in edges:\n        graph.setdefault(a, []).append((b, cost))\n\n    heap = [(0, start)]\n    seen = set()\n\n    while heap:\n        cost, node = heapq.heappop(heap)\n        if node == target:\n            return cost\n        if node in seen:\n            continue\n        seen.add(node)\n        for nxt, weight in graph.get(node, []):\n            if nxt not in seen:\n                heapq.heappush(heap, (cost + weight, nxt))\n\n    return -1",
+        "experiment_id": "weighted-routing",
+        "cases": [
+          {
+            "id": "case-1",
+            "label": "Cheaper detour",
+            "args": [
+              [
+                [
+                  "a",
+                  "c",
+                  20
+                ],
+                [
+                  "a",
+                  "b",
+                  2
+                ],
+                [
+                  "b",
+                  "c",
+                  3
+                ]
+              ],
+              "a",
+              "c"
+            ],
+            "expected": 5
+          },
+          {
+            "id": "case-2",
+            "label": "Unreachable",
+            "args": [
+              [
+                [
+                  "a",
+                  "b",
+                  1
+                ]
+              ],
+              "b",
+              "a"
+            ],
+            "expected": -1
+          },
+          {
+            "id": "case-3",
+            "label": "Same node",
+            "args": [
+              [],
+              "a",
+              "a"
+            ],
+            "expected": 0
+          },
+          {
+            "id": "case-4",
+            "label": "Zero-cost cycle",
+            "args": [
+              [
+                [
+                  "a",
+                  "b",
+                  0
+                ],
+                [
+                  "b",
+                  "a",
+                  0
+                ],
+                [
+                  "b",
+                  "c",
+                  4
+                ]
+              ],
+              "a",
+              "c"
+            ],
+            "expected": 4
+          },
+          {
+            "id": "case-5",
+            "label": "Parallel edges",
+            "args": [
+              [
+                [
+                  "a",
+                  "b",
+                  8
+                ],
+                [
+                  "a",
+                  "b",
+                  2
+                ],
+                [
+                  "b",
+                  "c",
+                  1
+                ]
+              ],
+              "a",
+              "c"
+            ],
+            "expected": 3
+          },
+          {
+            "id": "case-6",
+            "label": "Disconnected graph",
+            "args": [
+              [],
+              "x",
+              "y"
+            ],
+            "expected": -1
+          }
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 79,
+      "timestamp": "2026-12-13T21:51:32.485489+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "802047cb1ab547c59b883bdf188016a6",
+          "run_id": "550266b53c6440d8819ab4be5238d08c",
+          "producing_task_id": "verify-1",
+          "type": "evaluation_result",
+          "schema_version": 1,
+          "parents": [
+            "32efd93550074d318e232b426619e264"
+          ],
+          "created_at": "2026-12-13T21:51:32.485460+00:00",
+          "content": "{\"artifact_id\":\"32efd93550074d318e232b426619e264\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+          "summary": "Browser-reported evaluation; not independently trusted.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 80,
+      "timestamp": "2026-12-13T21:51:32.490343+00:00",
+      "type": "evaluation.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "artifact_id": "32efd93550074d318e232b426619e264",
+        "report": {
+          "artifact_id": "32efd93550074d318e232b426619e264",
+          "cases": [
+            {
+              "id": "case-1",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-2",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-3",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-4",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-5",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "id": "case-6",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "environment": "isolated_browser"
+        },
+        "passed": true,
+        "trust": "browser_reported"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 81,
+      "timestamp": "2026-12-13T21:51:32.493606+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "verify-1",
+        "model": null,
+        "usage": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "550266b53c6440d8819ab4be5238d08c",
+      "sequence": 82,
+      "timestamp": "2026-12-13T21:51:32.496759+00:00",
+      "type": "run.completed",
+      "payload": {
+        "outcome": "browser_reported_pass",
+        "final_artifact_id": "32efd93550074d318e232b426619e264",
+        "calls": 3,
+        "attempts": 3
+      }
+    }
+  ]
+}

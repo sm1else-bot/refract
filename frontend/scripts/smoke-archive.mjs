@@ -8,6 +8,11 @@ await page.goto('http://127.0.0.1:8765');
 await page.getByRole('button',{name:'Play Recording',exact:true}).waitFor();
 mkdirSync('../docs/screenshots/archive',{recursive:true});
 for(const item of manifest){
+ const recording=JSON.parse(readFileSync(`../archives/${item.id}/events.json`,'utf8'));
+ const specialists=recording.events.filter(e=>e.type==='task.created').map(e=>e.payload.role);
+ for(const role of ['syntax_fixer','optimizer','test_engineer','documentarian'])if(!specialists.includes(role))throw Error(item.id+' missing '+role);
+ if(item.revisions<3)throw Error(item.id+' missing specialist revisions');
+
  await page.locator('#primary-experiment').selectOption(item.id);
  await page.waitForFunction(title=>document.querySelector('h1')?.textContent===title,item.title);
  await page.locator('.p-playback input[type=range]').evaluate(input=>{input.value=input.max;input.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -20,6 +25,16 @@ for(const item of manifest){
  await page.screenshot({path:`../docs/screenshots/archive/${item.id}.png`});
  console.log(item.id+': '+checks.trim());
 }
+await page.locator('#primary-experiment').selectOption('build-order');
+await page.waitForFunction(()=>document.querySelector('h1')?.textContent==='Order a build graph');
+await page.locator('.p-playback input[type=range]').evaluate(input=>{input.value=input.max;input.dispatchEvent(new Event('input',{bubbles:true}))});
+await page.locator('[data-task-id="tests"] .p-agent-head').click();
+await page.getByRole('button',{name:'View tests',exact:true}).click();
+await page.waitForFunction(()=>document.querySelector('.p-file-name')?.textContent?.includes('generated_tests.json'));
+await page.waitForFunction(()=>document.querySelector('.refract-gutter-test_engineer')!==null);
+if(!(await page.locator('.p-history').inputValue()).startsWith('test:'))throw Error('Test selection label mismatch');
+console.log('Generated cases open in a separate green test view.');
+await page.screenshot({path:'../docs/screenshots/archive/generated-tests.png'});
 await page.getByRole('link',{name:'Execution Lab',exact:true}).click();
 await page.locator('.view-host:not([hidden]) .canvas-body .svelte-flow').waitFor();
 const body=await page.locator('body').innerText();

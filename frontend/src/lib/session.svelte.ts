@@ -71,7 +71,11 @@ export class ExecutionSession {
       ? this.allRevisions.at(-1)
       : this.allRevisions.find((a) => a.id === this.sourceSelection);
   }
+  get selectedTest() {
+    return this.sourceSelection.startsWith('test:') ? this.lab.artifacts[this.sourceSelection.slice(5)] : undefined;
+  }
   get source() {
+    if (this.selectedTest) { try { return JSON.stringify(JSON.parse(this.selectedTest.content), null, 2); } catch { return this.selectedTest.content; } }
     return this.revision?.content ?? this.originalSource;
   }
   get isRunning() {
@@ -243,7 +247,7 @@ export class ExecutionSession {
           this.lab = reduceEvent(this.lab, event);
           this.events = [...this.events, event];
           if (event.type === 'evaluation.requested') {
-            void evaluate(String(event.payload.source), this.lab.experiment!).then(cases =>
+            void evaluate(String(event.payload.source), {...this.lab.experiment!, evaluation_cases:event.payload.cases as Experiment['evaluation_cases']}).then(cases =>
               api(`/api/runs/${result.run_id}/evaluation`, {
                 artifact_id: event.payload.artifact_id,
                 environment: 'isolated_browser', cases,

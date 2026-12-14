@@ -1,0 +1,212 @@
+{
+  "id": "daily-revenue",
+  "version": "1",
+  "category": "debugging",
+  "title": "Calculate cumulative revenue",
+  "description": "Daily aggregation followed by a running-total window.",
+  "difficulty": "Intermediate",
+  "language": "sql",
+  "source": "SELECT json_extract(data, '$.day') AS day,\n       json_extract(data, '$.cents') AS revenue,\n       SUM(json_extract(data, '$.cents')) OVER () AS cumulative\nFROM records\nORDER BY day;\n",
+  "specification": "Each records.data row contains {\"day\":\"YYYY-MM-DD\",\"cents\":integer}, including negative refunds.\nFirst group all transactions by day and sum their cents.\nReturn [day,dailyCents,cumulativeCents] rows ordered by day ascending, with a running total through that day. Keep days with zero net revenue.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. SQL receives an in-memory records(data TEXT) table; every row is a JSON object. Return one SQLite SELECT query; its result rows are compared as arrays.",
+  "requirements": [
+    "Each records.data row contains {\"day\":\"YYYY-MM-DD\",\"cents\":integer}, including negative refunds.",
+    "First group all transactions by day and sum their cents.",
+    "Return [day,dailyCents,cumulativeCents] rows ordered by day ascending, with a running total through that day. Keep days with zero net revenue."
+  ],
+  "expected_behavior": "Each records.data row contains {\"day\":\"YYYY-MM-DD\",\"cents\":integer}, including negative refunds.\nFirst group all transactions by day and sum their cents.\nReturn [day,dailyCents,cumulativeCents] rows ordered by day ascending, with a running total through that day. Keep days with zero net revenue.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Daily aggregation",
+      "args": [
+        [
+          {
+            "day": "2026-01-01",
+            "cents": 100
+          },
+          {
+            "day": "2026-01-01",
+            "cents": 50
+          },
+          {
+            "day": "2026-01-02",
+            "cents": 30
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "2026-01-01",
+          150,
+          150
+        ],
+        [
+          "2026-01-02",
+          30,
+          180
+        ]
+      ]
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Daily aggregation",
+      "args": [
+        [
+          {
+            "day": "2026-01-01",
+            "cents": 100
+          },
+          {
+            "day": "2026-01-01",
+            "cents": 50
+          },
+          {
+            "day": "2026-01-02",
+            "cents": 30
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "2026-01-01",
+          150,
+          150
+        ],
+        [
+          "2026-01-02",
+          30,
+          180
+        ]
+      ]
+    },
+    {
+      "id": "case-2",
+      "label": "Unsorted days",
+      "args": [
+        [
+          {
+            "day": "2026-01-03",
+            "cents": 9
+          },
+          {
+            "day": "2026-01-01",
+            "cents": 5
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "2026-01-01",
+          5,
+          5
+        ],
+        [
+          "2026-01-03",
+          9,
+          14
+        ]
+      ]
+    },
+    {
+      "id": "case-3",
+      "label": "Refunds",
+      "args": [
+        [
+          {
+            "day": "2026-01-01",
+            "cents": 100
+          },
+          {
+            "day": "2026-01-02",
+            "cents": -40
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "2026-01-01",
+          100,
+          100
+        ],
+        [
+          "2026-01-02",
+          -40,
+          60
+        ]
+      ]
+    },
+    {
+      "id": "case-4",
+      "label": "Zero day",
+      "args": [
+        [
+          {
+            "day": "2026-01-01",
+            "cents": 10
+          },
+          {
+            "day": "2026-01-01",
+            "cents": -10
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "2026-01-01",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "case-5",
+      "label": "Empty revenue",
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-6",
+      "label": "Single transaction",
+      "args": [
+        [
+          {
+            "day": "2026-06-01",
+            "cents": 7
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "2026-06-01",
+          7,
+          7
+        ]
+      ]
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "architect",
+    "programmer",
+    "optimizer",
+    "test_engineer",
+    "reviewer",
+    "documentarian"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

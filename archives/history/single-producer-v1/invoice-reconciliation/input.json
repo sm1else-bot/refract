@@ -1,0 +1,214 @@
+{
+  "id": "invoice-reconciliation",
+  "version": "1",
+  "category": "debugging",
+  "title": "Reconcile invoice payments",
+  "description": "Currency conversion, partial payments and deterministic customer totals.",
+  "difficulty": "Intermediate",
+  "language": "python",
+  "source": "def solve(invoices, payments):\n    paid = {p['invoice']: float(p['amount']) for p in payments}\n    totals = {}\n    for inv in invoices:\n        due = float(inv['amount']) - paid.get(inv['id'], 0)\n        totals[inv['customer']] = due\n    return [[name, round(amount * 100)] for name, amount in totals.items()]\n",
+  "specification": "Convert decimal currency strings to integer cents exactly, without binary floating-point drift.\nSum all payments by invoice ID; ignore payments for unknown invoices.\nSum outstanding amounts per customer, clamping overpaid invoices to zero.\nReturn only customers with positive balances, sorted by customer name; preserve all inputs.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+  "requirements": [
+    "Convert decimal currency strings to integer cents exactly, without binary floating-point drift.",
+    "Sum all payments by invoice ID; ignore payments for unknown invoices.",
+    "Sum outstanding amounts per customer, clamping overpaid invoices to zero.",
+    "Return only customers with positive balances, sorted by customer name; preserve all inputs."
+  ],
+  "expected_behavior": "Convert decimal currency strings to integer cents exactly, without binary floating-point drift.\nSum all payments by invoice ID; ignore payments for unknown invoices.\nSum outstanding amounts per customer, clamping overpaid invoices to zero.\nReturn only customers with positive balances, sorted by customer name; preserve all inputs.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Partial payments",
+      "args": [
+        [
+          {
+            "id": "a",
+            "customer": "Ada",
+            "amount": "10.00"
+          }
+        ],
+        [
+          {
+            "invoice": "a",
+            "amount": "2.50"
+          },
+          {
+            "invoice": "a",
+            "amount": "3.00"
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "Ada",
+          450
+        ]
+      ]
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Partial payments",
+      "args": [
+        [
+          {
+            "id": "a",
+            "customer": "Ada",
+            "amount": "10.00"
+          }
+        ],
+        [
+          {
+            "invoice": "a",
+            "amount": "2.50"
+          },
+          {
+            "invoice": "a",
+            "amount": "3.00"
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "Ada",
+          450
+        ]
+      ]
+    },
+    {
+      "id": "case-2",
+      "label": "Customer consolidation",
+      "args": [
+        [
+          {
+            "id": "a",
+            "customer": "Zoe",
+            "amount": "5.00"
+          },
+          {
+            "id": "b",
+            "customer": "Ada",
+            "amount": "1.20"
+          },
+          {
+            "id": "c",
+            "customer": "Zoe",
+            "amount": "3.00"
+          }
+        ],
+        []
+      ],
+      "expected": [
+        [
+          "Ada",
+          120
+        ],
+        [
+          "Zoe",
+          800
+        ]
+      ]
+    },
+    {
+      "id": "case-3",
+      "label": "Overpaid invoice",
+      "args": [
+        [
+          {
+            "id": "a",
+            "customer": "Ada",
+            "amount": "2.00"
+          }
+        ],
+        [
+          {
+            "invoice": "a",
+            "amount": "3.00"
+          }
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-4",
+      "label": "Decimal cents",
+      "args": [
+        [
+          {
+            "id": "a",
+            "customer": "Ada",
+            "amount": "0.30"
+          }
+        ],
+        [
+          {
+            "invoice": "a",
+            "amount": "0.10"
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "Ada",
+          20
+        ]
+      ]
+    },
+    {
+      "id": "case-5",
+      "label": "Empty ledger",
+      "args": [
+        [],
+        []
+      ],
+      "expected": []
+    },
+    {
+      "id": "case-6",
+      "label": "Unknown payment",
+      "args": [
+        [
+          {
+            "id": "a",
+            "customer": "Ada",
+            "amount": "1.00"
+          }
+        ],
+        [
+          {
+            "invoice": "x",
+            "amount": "9.00"
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "Ada",
+          100
+        ]
+      ]
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "architect",
+    "programmer",
+    "optimizer",
+    "test_engineer",
+    "reviewer",
+    "documentarian"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

@@ -1,6 +1,6 @@
 [
   {
-    "artifact_id": "cb67e40ecfc14f1a8d51bb5dda9812c8",
+    "artifact_id": "7a2c0421f43d48b393b97b8201f3e73d",
     "cases": [
       {
         "id": "case-1",
@@ -34,6 +34,31 @@
       },
       {
         "id": "case-7",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
         "status": "passed",
         "detail": ""
       }

@@ -1,0 +1,88 @@
+[
+  {
+    "id": "8a18fbe591b54176bfbd5e8ef8b3a71f",
+    "run_id": "642e4caad11243f6a13f5c3f4ac7af48",
+    "producing_task_id": "input",
+    "type": "original_source",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:51:59.715093+00:00",
+    "content": "SELECT json_extract(data, '$.sku') AS sku,\n       MAX(json_extract(data, '$.delta')) AS quantity\nFROM records\nGROUP BY sku;\n",
+    "summary": "Immutable original source",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "06e442eb4d1b444faaa5ec2a2b2e0da2",
+    "run_id": "642e4caad11243f6a13f5c3f4ac7af48",
+    "producing_task_id": "input",
+    "type": "specification",
+    "schema_version": 1,
+    "parents": [],
+    "created_at": "2026-12-13T21:51:59.718158+00:00",
+    "content": "Each records.data row contains {\"sku\":string,\"delta\":integer}; deltas are signed inventory movements.\nReturn [sku,quantity] rows using the SUM of all movements, including negative balances.\nExclude SKUs with a final balance of zero and sort by SKU ascending. Use one SQLite query.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. SQL receives an in-memory records(data TEXT) table; every row is a JSON object. Return one SQLite SELECT query; its result rows are compared as arrays.",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "f4c463452d8e4b96a4bb16563aabab36",
+    "run_id": "642e4caad11243f6a13f5c3f4ac7af48",
+    "producing_task_id": "planner",
+    "type": "execution_plan",
+    "schema_version": 1,
+    "parents": [
+      "8a18fbe591b54176bfbd5e8ef8b3a71f",
+      "06e442eb4d1b444faaa5ec2a2b2e0da2"
+    ],
+    "created_at": "2026-12-13T21:52:01.242902+00:00",
+    "content": "{\"tasks\":[{\"id\":\"architect-1\",\"role\":\"architect\",\"objective\":\"Analyze the given SQL query and identify potential issues or improvements. Focus on the requirements: signed stock movements, SKU consolidation, and low-stock filtering.\",\"dependencies\":[],\"expected_artifact\":\"analysis\",\"validation\":\"The analysis should include a summary of the query's current behavior, potential issues, and suggestions for improvement. It should be concise and focused on the given requirements.\"},{\"id\":\"optimizer-1\",\"role\":\"optimizer\",\"objective\":\"Improve the given SQL query based on the analysis from architect-1. Ensure the query meets the requirements: signed stock movements, SKU consolidation, and low-stock filtering.\",\"dependencies\":[\"architect-1\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The code revision should be a complete SQL query that meets the given requirements. It should include concise useful documentation.\"}],\"completion_criteria\":\"The plan is complete when the optimizer has produced a code revision that meets the given requirements and the architect has provided a concise analysis.\"}",
+    "summary": "",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "3b8675a462dc4461b6225e1996b59f45",
+    "run_id": "642e4caad11243f6a13f5c3f4ac7af48",
+    "producing_task_id": "architect-1",
+    "type": "analysis",
+    "schema_version": 1,
+    "parents": [
+      "8a18fbe591b54176bfbd5e8ef8b3a71f",
+      "06e442eb4d1b444faaa5ec2a2b2e0da2",
+      "f4c463452d8e4b96a4bb16563aabab36"
+    ],
+    "created_at": "2026-12-13T21:52:03.017117+00:00",
+    "content": "The original query has several issues:\n1. It uses MAX(json_extract(data, '$.delta')) instead of SUM(json_extract(data, '$.delta')) to calculate the quantity, which does not meet the requirement of summing signed stock movements.\n2. It does not filter out SKUs with a final balance of zero.\n3. It does not sort the results by SKU in ascending order.\n\nTo improve the query, we need to:\n1. Replace MAX with SUM to correctly aggregate signed stock movements.\n2. Add a HAVING clause to filter out SKUs with a final balance of zero.\n3. Add an ORDER BY clause to sort the results by SKU in ascending order.",
+    "summary": "The original query uses MAX instead of SUM for quantity, which does not meet the requirement of summing signed stock movements. It also lacks filtering for zero balances and sorting by SKU.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "27014dfa3d6e45749a0b41d9e859f014",
+    "run_id": "642e4caad11243f6a13f5c3f4ac7af48",
+    "producing_task_id": "optimizer-1",
+    "type": "code_revision",
+    "schema_version": 1,
+    "parents": [
+      "8a18fbe591b54176bfbd5e8ef8b3a71f",
+      "06e442eb4d1b444faaa5ec2a2b2e0da2",
+      "f4c463452d8e4b96a4bb16563aabab36",
+      "3b8675a462dc4461b6225e1996b59f45"
+    ],
+    "created_at": "2026-12-13T21:52:04.123234+00:00",
+    "content": "-- solve: Returns [sku, quantity] rows for non-zero balances, sorted by SKU.\n-- Input: records(data TEXT) table with JSON objects.\n-- Output: Rows of [sku, quantity] arrays.\nSELECT json_extract(data, '$.sku') AS sku,\n       SUM(json_extract(data, '$.delta')) AS quantity\nFROM records\nGROUP BY sku\nHAVING SUM(json_extract(data, '$.delta')) != 0\nORDER BY sku ASC;",
+    "summary": "Improved SQL query that sums signed stock movements, filters out zero balances, and sorts by SKU.",
+    "validation_status": "schema_valid"
+  },
+  {
+    "id": "0c267d8db4154edab7e27fe494c33747",
+    "run_id": "642e4caad11243f6a13f5c3f4ac7af48",
+    "producing_task_id": "verify-1",
+    "type": "evaluation_result",
+    "schema_version": 1,
+    "parents": [
+      "27014dfa3d6e45749a0b41d9e859f014"
+    ],
+    "created_at": "2026-12-13T21:52:04.198763+00:00",
+    "content": "{\"artifact_id\":\"27014dfa3d6e45749a0b41d9e859f014\",\"cases\":[{\"id\":\"case-1\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-2\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-3\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-4\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-5\",\"status\":\"passed\",\"detail\":\"\"},{\"id\":\"case-6\",\"status\":\"passed\",\"detail\":\"\"}],\"environment\":\"isolated_browser\"}",
+    "summary": "Browser-reported evaluation; not independently trusted.",
+    "validation_status": "schema_valid"
+  }
+]

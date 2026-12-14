@@ -2,20 +2,22 @@
 from .contracts import Plan, TaskSpec, Artifact
 
 REGISTRY = {
+    'syntax_fixer': 'Fix syntax, formatting, naming and style in the current source. Preserve its behavior and algorithms. Return a complete code_revision, not commentary.',
     'architect': 'Interpret requirements and propose bounded designs.',
     'programmer': 'Implement targeted corrections as complete revisions in the experiment language.',
     'debugger': 'Identify root causes and testable defect hypotheses.',
-    'optimizer': 'Propose algorithmic improvements preserving behavior.',
+    'optimizer': 'Work on the current source from the Syntax Fixer. Repair logical defects against all requirements and improve algorithms, complexity and data structures. Return a complete code_revision. Preserve prior style improvements.',
     'reviewer': 'Independently assess correctness and concrete failure risks.',
     'adversary': 'Find concrete counterexamples to invalid assumptions.',
-    'test_engineer': 'Produce supplemental tests without changing acceptance criteria.',
-    'documentarian': 'Explain observable results and limitations.',
+    'test_engineer': 'Produce 3 to 5 concrete additional cases based on the specification, not the candidate behavior. Return JSON with summary and a cases array matching the provided schema. Arguments must exactly follow the solve signature. Expected values must be independently derived. Use JSON arrays, never Python tuples. Keep individual cases small and readable.',
+    'documentarian': 'Work on the latest complete source and the test engineer artifact. For code_revision add precise idiomatic function/API documentation and useful comments while preserving all existing behavior, formatting and algorithms. Return the complete documented source, never just an explanation. For final_explanation summarize concrete changes.',
 }
 OUTPUTS = {
+    'syntax_fixer': {'code_revision'},
     'architect': {'analysis'}, 'programmer': {'code_revision'},
     'debugger': {'defect_hypothesis', 'analysis'}, 'optimizer': {'code_revision', 'analysis'},
     'reviewer': {'review_finding'}, 'adversary': {'counterexample', 'review_finding'},
-    'test_engineer': {'test_suite'}, 'documentarian': {'final_explanation'},
+    'test_engineer': {'test_suite'}, 'documentarian': {'final_explanation', 'code_revision'},
 }
 
 
@@ -41,14 +43,15 @@ def resolve_dependencies(plan: Plan):
     return resolved
 
 
-def validate_plan(plan: Plan, allowed: list[str], remaining: int):
+def validate_plan(plan: Plan, allowed: list[str], remaining: int, workflow: str = 'adaptive'):
     tasks = {t.id: t for t in plan.tasks}
     if len(tasks) != len(plan.tasks):
         raise ValueError('Duplicate task ID')
     if len(tasks) > remaining:
         raise ValueError('Plan exceeds remaining call budget')
-    if sum(t.expected_artifact == 'code_revision' for t in plan.tasks) != 1:
-        raise ValueError('Initial plan requires one explicit candidate producer')
+    producers = [t for t in plan.tasks if t.expected_artifact == 'code_revision']
+    if not producers:
+        raise ValueError('Plan requires an explicit candidate producer')
     for task in plan.tasks:
         if task.role not in allowed or task.role not in REGISTRY:
             raise ValueError('Capability not allowed')
@@ -70,6 +73,24 @@ def validate_plan(plan: Plan, allowed: list[str], remaining: int):
         visited.add(key)
     for key in tasks:
         visit(key)
+    def ancestors(key):
+        found = set()
+        for parent in tasks[key].dependencies:
+            found.add(parent)
+            found.update(ancestors(parent))
+        return found
+    for i, left in enumerate(producers):
+        for right in producers[i+1:]:
+            if left.id not in ancestors(right.id) and right.id not in ancestors(left.id):
+                raise ValueError('Code revisions must form one ordered handoff chain')
+    if workflow == 'refactor':
+        roles = ['syntax_fixer', 'optimizer', 'test_engineer', 'documentarian']
+        if [t.role for t in plan.tasks] != roles:
+            raise ValueError('Refactoring requires syntax, optimization, tests and documentation in order')
+        for index, task in enumerate(plan.tasks):
+            expected = [plan.tasks[index-1].id] if index else []
+            if task.dependencies != expected or task.expected_artifact != ('test_suite' if index == 2 else 'code_revision'):
+                raise ValueError('Each refactoring specialist must consume the previous specialist output')
     if max((sum(t.id in x.dependencies for x in plan.tasks) for t in plan.tasks), default=0) > 3:
         raise ValueError('Excessive fan-out')
     return plan

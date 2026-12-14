@@ -1,11 +1,11 @@
 [
   {
-    "artifact_id": "405be8e5ba2242e18c439bdae924413a",
+    "artifact_id": "ca2826c2aa014e3ba801d9a9dc6ae556",
     "cases": [
       {
         "id": "case-1",
-        "status": "failed",
-        "detail": "Expected [['Ada', 450]]; got [['Ada', 700]]"
+        "status": "passed",
+        "detail": ""
       },
       {
         "id": "case-2",
@@ -31,76 +31,29 @@
         "id": "case-6",
         "status": "passed",
         "detail": ""
-      }
-    ],
-    "environment": "isolated_browser"
-  },
-  {
-    "artifact_id": "03c537307b5547c599e02cf0fe20cce1",
-    "cases": [
-      {
-        "id": "case-1",
-        "status": "failed",
-        "detail": "Expected [['Ada', 450]]; got [['Ada', 700]]"
       },
       {
-        "id": "case-2",
+        "id": "generated-1",
         "status": "passed",
         "detail": ""
       },
       {
-        "id": "case-3",
+        "id": "generated-2",
         "status": "passed",
         "detail": ""
       },
       {
-        "id": "case-4",
+        "id": "generated-3",
         "status": "passed",
         "detail": ""
       },
       {
-        "id": "case-5",
+        "id": "generated-4",
         "status": "passed",
         "detail": ""
       },
       {
-        "id": "case-6",
-        "status": "passed",
-        "detail": ""
-      }
-    ],
-    "environment": "isolated_browser"
-  },
-  {
-    "artifact_id": "b85ef2c062bd40fcab4753eb08cf2d44",
-    "cases": [
-      {
-        "id": "case-1",
-        "status": "failed",
-        "detail": "Expected [['Ada', 450]]; got [['Ada', 700]]"
-      },
-      {
-        "id": "case-2",
-        "status": "passed",
-        "detail": ""
-      },
-      {
-        "id": "case-3",
-        "status": "passed",
-        "detail": ""
-      },
-      {
-        "id": "case-4",
-        "status": "passed",
-        "detail": ""
-      },
-      {
-        "id": "case-5",
-        "status": "passed",
-        "detail": ""
-      },
-      {
-        "id": "case-6",
+        "id": "generated-5",
         "status": "passed",
         "detail": ""
       }

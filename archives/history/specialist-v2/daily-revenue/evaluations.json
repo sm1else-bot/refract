@@ -1,0 +1,185 @@
+[
+  {
+    "artifact_id": "a662e1e52a664556a3c1f1f8b107264c",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-2",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-3",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-4",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-5",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "239351beb36d46f2a0093aafaaf4d36f",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-2",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-3",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-4",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-5",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "cfcc3119bc5a4375b197781878dd23b6",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-2",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-3",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-4",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-5",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      }
+    ],
+    "environment": "isolated_browser"
+  }
+]

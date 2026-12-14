@@ -1,6 +1,6 @@
 [
   {
-    "artifact_id": "82df0c56602346b0b1f09b685c85ec59",
+    "artifact_id": "cb746759ba9e4d43b31f83b63c0f61c9",
     "cases": [
       {
         "id": "case-1",
@@ -39,6 +39,31 @@
       },
       {
         "id": "case-8",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "failed",
+        "detail": "Expected [\"echo\",\"\\\"Hello World\\\"\"]; got [\"echo\",\"\\\"Hello\",\"World\\\"\"]"
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
         "status": "passed",
         "detail": ""
       }
@@ -46,7 +71,7 @@
     "environment": "isolated_browser"
   },
   {
-    "artifact_id": "b3377af985f2485e81f2fedc47196d5f",
+    "artifact_id": "cb92e2e10a484019b3bc93fd66f3a928",
     "cases": [
       {
         "id": "case-1",
@@ -85,6 +110,31 @@
       },
       {
         "id": "case-8",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "failed",
+        "detail": "Expected [\"echo\",\"\\\"Hello World\\\"\"]; got [\"echo\",\"\\\"Hello\",\"World\\\"\"]"
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
         "status": "passed",
         "detail": ""
       }
@@ -92,7 +142,7 @@
     "environment": "isolated_browser"
   },
   {
-    "artifact_id": "b25e455cf5c344ae96639f7e8aeffe76",
+    "artifact_id": "600f0a1082064ba39c17af08ea6d5857",
     "cases": [
       {
         "id": "case-1",
@@ -131,6 +181,31 @@
       },
       {
         "id": "case-8",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-1",
+        "status": "failed",
+        "detail": "Expected [\"echo\",\"\\\"Hello World\\\"\"]; got [\"echo\",\"\\\"Hello\",\"World\\\"\"]"
+      },
+      {
+        "id": "generated-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-3",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-4",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "generated-5",
         "status": "passed",
         "detail": ""
       }

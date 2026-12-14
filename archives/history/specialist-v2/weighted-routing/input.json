@@ -1,0 +1,182 @@
+{
+  "id": "weighted-routing",
+  "version": "1",
+  "workflow": "refactor",
+  "category": "debugging",
+  "title": "Route a delivery network",
+  "description": "Weighted directed graphs, cheaper detours and unreachable destinations.",
+  "difficulty": "Intermediate",
+  "language": "python",
+  "source": "def solve(edges, start, target):\n    graph = {}\n    for a, b, cost in edges:\n        graph.setdefault(a, []).append((b, cost))\n    queue = [(start, 0)]\n    seen = set()\n    while queue:\n        node, cost = queue.pop(0)\n        if node == target:\n            return cost\n        if node in seen:\n            continue\n        seen.add(node)\n        for nxt, weight in graph.get(node, []):\n            queue.append((nxt, cost + weight))\n    return -1\n",
+  "specification": "Find the minimum total cost from start to target in a directed graph with nonnegative weights.\nUse an efficient priority-queue shortest-path algorithm, not breadth-first traversal.\nReturn -1 if unreachable and 0 when start equals target; handle cycles, zero weights and parallel edges.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+  "requirements": [
+    "Find the minimum total cost from start to target in a directed graph with nonnegative weights.",
+    "Use an efficient priority-queue shortest-path algorithm, not breadth-first traversal.",
+    "Return -1 if unreachable and 0 when start equals target; handle cycles, zero weights and parallel edges."
+  ],
+  "expected_behavior": "Find the minimum total cost from start to target in a directed graph with nonnegative weights.\nUse an efficient priority-queue shortest-path algorithm, not breadth-first traversal.\nReturn -1 if unreachable and 0 when start equals target; handle cycles, zero weights and parallel edges.",
+  "public_examples": [
+    {
+      "id": "case-1",
+      "label": "Cheaper detour",
+      "args": [
+        [
+          [
+            "a",
+            "c",
+            20
+          ],
+          [
+            "a",
+            "b",
+            2
+          ],
+          [
+            "b",
+            "c",
+            3
+          ]
+        ],
+        "a",
+        "c"
+      ],
+      "expected": 5
+    }
+  ],
+  "evaluation_cases": [
+    {
+      "id": "case-1",
+      "label": "Cheaper detour",
+      "args": [
+        [
+          [
+            "a",
+            "c",
+            20
+          ],
+          [
+            "a",
+            "b",
+            2
+          ],
+          [
+            "b",
+            "c",
+            3
+          ]
+        ],
+        "a",
+        "c"
+      ],
+      "expected": 5
+    },
+    {
+      "id": "case-2",
+      "label": "Unreachable",
+      "args": [
+        [
+          [
+            "a",
+            "b",
+            1
+          ]
+        ],
+        "b",
+        "a"
+      ],
+      "expected": -1
+    },
+    {
+      "id": "case-3",
+      "label": "Same node",
+      "args": [
+        [],
+        "a",
+        "a"
+      ],
+      "expected": 0
+    },
+    {
+      "id": "case-4",
+      "label": "Zero-cost cycle",
+      "args": [
+        [
+          [
+            "a",
+            "b",
+            0
+          ],
+          [
+            "b",
+            "a",
+            0
+          ],
+          [
+            "b",
+            "c",
+            4
+          ]
+        ],
+        "a",
+        "c"
+      ],
+      "expected": 4
+    },
+    {
+      "id": "case-5",
+      "label": "Parallel edges",
+      "args": [
+        [
+          [
+            "a",
+            "b",
+            8
+          ],
+          [
+            "a",
+            "b",
+            2
+          ],
+          [
+            "b",
+            "c",
+            1
+          ]
+        ],
+        "a",
+        "c"
+      ],
+      "expected": 3
+    },
+    {
+      "id": "case-6",
+      "label": "Disconnected graph",
+      "args": [
+        [],
+        "x",
+        "y"
+      ],
+      "expected": -1
+    }
+  ],
+  "entrypoint": "solve",
+  "execution_limits": {
+    "timeout_ms": 5000,
+    "max_output_chars": 10000
+  },
+  "allowed_capabilities": [
+    "syntax_fixer",
+    "optimizer",
+    "test_engineer",
+    "documentarian",
+    "programmer"
+  ],
+  "max_inference_budget": 8,
+  "expected_artifact_types": [
+    "analysis",
+    "code_revision",
+    "test_suite",
+    "final_explanation",
+    "evaluation_result"
+  ]
+}

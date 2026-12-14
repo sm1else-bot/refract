@@ -1,0 +1,200 @@
+[
+  {
+    "artifact_id": "976bcba0d53045f68acb1940397a5203",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "failed",
+        "detail": "Expected [[\"a\",7],[\"b\",2]]; got []"
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "failed",
+        "detail": "Expected [[\"x\",-1]]; got []"
+      },
+      {
+        "id": "case-4",
+        "status": "failed",
+        "detail": "Expected [[\"a\",3],[\"z\",1]]; got []"
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "failed",
+        "detail": "Expected [[\"a\",4]]; got []"
+      },
+      {
+        "id": "generated-1",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-2",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-3",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-4",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-5",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-6",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "ad44a0dcd6b54ee495ce270d5089be3f",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "failed",
+        "detail": "Expected [[\"a\",7],[\"b\",2]]; got []"
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "failed",
+        "detail": "Expected [[\"x\",-1]]; got []"
+      },
+      {
+        "id": "case-4",
+        "status": "failed",
+        "detail": "Expected [[\"a\",3],[\"z\",1]]; got []"
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "failed",
+        "detail": "Expected [[\"a\",4]]; got []"
+      },
+      {
+        "id": "generated-1",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-2",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-3",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-4",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-5",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-6",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      }
+    ],
+    "environment": "isolated_browser"
+  },
+  {
+    "artifact_id": "9ed94ea63d614af5a0d494e61417a6f1",
+    "cases": [
+      {
+        "id": "case-1",
+        "status": "failed",
+        "detail": "Expected [[\"a\",7],[\"b\",2]]; got []"
+      },
+      {
+        "id": "case-2",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-3",
+        "status": "failed",
+        "detail": "Expected [[\"x\",-1]]; got []"
+      },
+      {
+        "id": "case-4",
+        "status": "failed",
+        "detail": "Expected [[\"a\",3],[\"z\",1]]; got []"
+      },
+      {
+        "id": "case-5",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "id": "case-6",
+        "status": "failed",
+        "detail": "Expected [[\"a\",4]]; got []"
+      },
+      {
+        "id": "generated-1",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-2",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-3",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-4",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-5",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      },
+      {
+        "id": "generated-6",
+        "status": "runtime_error",
+        "detail": "c.args[0] is not iterable"
+      }
+    ],
+    "environment": "isolated_browser"
+  }
+]

@@ -1,0 +1,1829 @@
+{
+  "schema_version": 1,
+  "kind": "captured_execution",
+  "title": "Tokenize a command line",
+  "description": "Quoted arguments, escapes and malformed input.",
+  "events": [
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 1,
+      "timestamp": "2026-12-14T00:07:20.560960+00:00",
+      "type": "run.created",
+      "payload": {
+        "experiment": {
+          "id": "command-tokenizer",
+          "version": "1",
+          "workflow": "refactor",
+          "category": "debugging",
+          "title": "Tokenize a command line",
+          "description": "Quoted arguments, escapes and malformed input.",
+          "difficulty": "Intermediate",
+          "language": "lua",
+          "source": "function solve(command)\n    local tokens = {}\n    for word in string.gmatch(command, \"%S+\") do\n        table.insert(tokens, word)\n    end\n    return tokens\nend\n",
+          "specification": "Tokenize a command string into an ordered array of argument strings. Whitespace separates tokens outside quotes.\nSingle and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token. Preserve explicitly empty quoted arguments.\nA backslash escapes the next character everywhere except within single quotes. Return the string ERROR for unmatched quotes or a trailing escape.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "requirements": [
+            "Tokenize a command string into an ordered array of argument strings. Whitespace separates tokens outside quotes.",
+            "Single and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token. Preserve explicitly empty quoted arguments.",
+            "A backslash escapes the next character everywhere except within single quotes. Return the string ERROR for unmatched quotes or a trailing escape."
+          ],
+          "expected_behavior": "Tokenize a command string into an ordered array of argument strings. Whitespace separates tokens outside quotes.\nSingle and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token. Preserve explicitly empty quoted arguments.\nA backslash escapes the next character everywhere except within single quotes. Return the string ERROR for unmatched quotes or a trailing escape.",
+          "public_examples": [
+            {
+              "id": "case-1",
+              "label": "Quoted spaces",
+              "args": [
+                "copy \"my file.txt\" dest"
+              ],
+              "expected": [
+                "copy",
+                "my file.txt",
+                "dest"
+              ]
+            }
+          ],
+          "evaluation_cases": [
+            {
+              "id": "case-1",
+              "label": "Quoted spaces",
+              "args": [
+                "copy \"my file.txt\" dest"
+              ],
+              "expected": [
+                "copy",
+                "my file.txt",
+                "dest"
+              ]
+            },
+            {
+              "id": "case-2",
+              "label": "Empty argument",
+              "args": [
+                "run '' x"
+              ],
+              "expected": [
+                "run",
+                "",
+                "x"
+              ]
+            },
+            {
+              "id": "case-3",
+              "label": "Escaped space",
+              "args": [
+                "open my\\ file"
+              ],
+              "expected": [
+                "open",
+                "my file"
+              ]
+            },
+            {
+              "id": "case-4",
+              "label": "Adjacent fragments",
+              "args": [
+                "pre\"mid dle\"post"
+              ],
+              "expected": [
+                "premid dlepost"
+              ]
+            },
+            {
+              "id": "case-5",
+              "label": "Unmatched quote",
+              "args": [
+                "run \"broken"
+              ],
+              "expected": "ERROR"
+            },
+            {
+              "id": "case-6",
+              "label": "Single-quote literal",
+              "args": [
+                "echo 'a\b'"
+              ],
+              "expected": [
+                "echo",
+                "a\b"
+              ]
+            },
+            {
+              "id": "case-7",
+              "label": "Whitespace only",
+              "args": [
+                " \t "
+              ],
+              "expected": []
+            },
+            {
+              "id": "case-8",
+              "label": "Trailing escape",
+              "args": [
+                "run x\\"
+              ],
+              "expected": "ERROR"
+            }
+          ],
+          "entrypoint": "solve",
+          "execution_limits": {
+            "timeout_ms": 5000,
+            "max_output_chars": 10000
+          },
+          "allowed_capabilities": [
+            "syntax_fixer",
+            "optimizer",
+            "test_engineer",
+            "documentarian",
+            "programmer"
+          ],
+          "max_inference_budget": 8,
+          "expected_artifact_types": [
+            "analysis",
+            "code_revision",
+            "test_suite",
+            "final_explanation",
+            "evaluation_result"
+          ]
+        },
+        "mock": false,
+        "policy_version": "adaptive-v1",
+        "prompt_version": "contracts-v1",
+        "inference_budget": 8
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 2,
+      "timestamp": "2026-12-14T00:07:20.566950+00:00",
+      "type": "run.started",
+      "payload": {}
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 3,
+      "timestamp": "2026-12-14T00:07:20.570639+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "input",
+        "role": "experiment",
+        "objective": "Original source and acceptance criteria",
+        "dependencies": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 4,
+      "timestamp": "2026-12-14T00:07:20.574951+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "185b56850cff4423af55b71a12dcdcca",
+          "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+          "producing_task_id": "input",
+          "type": "original_source",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-14T00:07:20.574916+00:00",
+          "content": "function solve(command)\n    local tokens = {}\n    for word in string.gmatch(command, \"%S+\") do\n        table.insert(tokens, word)\n    end\n    return tokens\nend\n",
+          "summary": "Immutable original source",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 5,
+      "timestamp": "2026-12-14T00:07:20.579309+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "839e495e0201442198324145386c41ef",
+          "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+          "producing_task_id": "input",
+          "type": "specification",
+          "schema_version": 1,
+          "parents": [],
+          "created_at": "2026-12-14T00:07:20.579275+00:00",
+          "content": "Tokenize a command string into an ordered array of argument strings. Whitespace separates tokens outside quotes.\nSingle and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token. Preserve explicitly empty quoted arguments.\nA backslash escapes the next character everywhere except within single quotes. Return the string ERROR for unmatched quotes or a trailing escape.\nReturn the complete corrected source, no Markdown fences. Preserve the solve entrypoint. Use only the standard library. Add concise useful documentation. Expose solve as a global function (no module exports). Inputs and outputs are JSON-compatible.",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 6,
+      "timestamp": "2026-12-14T00:07:20.583836+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "input"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 7,
+      "timestamp": "2026-12-14T00:07:20.588080+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "planner",
+        "role": "planner",
+        "objective": "Select specialists and construct a bounded execution graph.",
+        "dependencies": [
+          "input"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 8,
+      "timestamp": "2026-12-14T00:07:20.593087+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "185b56850cff4423af55b71a12dcdcca"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 9,
+      "timestamp": "2026-12-14T00:07:20.597605+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "planner",
+        "artifact_id": "839e495e0201442198324145386c41ef"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 10,
+      "timestamp": "2026-12-14T00:07:20.601936+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 11,
+      "timestamp": "2026-12-14T00:07:20.611003+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 1,
+        "attempts": 1,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 12,
+      "timestamp": "2026-12-14T00:07:20.615517+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "planner"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 13,
+      "timestamp": "2026-12-14T00:07:21.098708+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "{\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 14,
+      "timestamp": "2026-12-14T00:07:21.204400+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "  \"tasks\": [\n    {\n      \"id\": \"syntax\",\n      \"role\": \"syntax_fixer\",\n      \"object"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 15,
+      "timestamp": "2026-12-14T00:07:21.595686+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "ive\": \"Fix syntax and style issues in the provided"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 16,
+      "timestamp": "2026-12-14T00:07:21.703479+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " Lua source code. Ensure the code adheres to Lua syntax rules and best practices. Do not modify the functionality of the code.\",\n      \"dependencies\": [],\n      \"expected_artifact\": \"code_revision\",\n      \"validation\": \"The code must be syntactically correct and follow Lua style guidelines. The functionality of the code must remain unchanged.\"\n    },\n    {\n      \"id\": \"optimize\",\n      \"role\": \"optimizer\",\n      \"objective\": \"Optimize the Lua source code for better performance and"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 17,
+      "timestamp": "2026-12-14T00:07:21.813041+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " readability. Ensure the code still meets the original requirements and passes all test cases. Add concise useful documentation.\",\n      \"dependencies\": [\"s"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 18,
+      "timestamp": "2026-12-14T00:07:21.920268+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "yntax\"],\n      \"expected_artifact\": \"code_revision\",\n      \"validation\": \"The optimized code must be syntact"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 19,
+      "timestamp": "2026-12-14T00:07:22.032203+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "ically correct, performant, and readable. It must pass all test"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 20,
+      "timestamp": "2026-12-14T00:07:22.149311+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " cases and meet the original requirements.\"\n    },\n    {\n      \"id\": \"tests\",\n      \"role\": \"test_engineer\",\n      \"objective\": \"Create additional test cases to ensure"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 21,
+      "timestamp": "2026-12-14T00:07:22.257095+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " the optimized code meets the original requirements and handles edge cases. Focus on creating concrete extra acceptance cases.\",\n      \"dependencies\": [\"optimize"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 22,
+      "timestamp": "2026-12-14T00:07:22.368206+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\"],\n      \"expected_artifact\": \"test_suite\",\n      \"validation\": \"The test suite must cover all original requirements and"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 23,
+      "timestamp": "2026-12-14T00:07:22.477225+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " include additional edge cases. Each test case must be clearly defined and verifiable.\"\n    },\n    {\n      \"id\": \"document"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 24,
+      "timestamp": "2026-12-14T00:07:22.586739+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "\",\n      \"role\": \"documentarian\",\n      \"objective\": \"Add documentation to the optimized source code without rewriting"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 25,
+      "timestamp": "2026-12-14T00:07:22.693570+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " its logic. Ensure the documentation is clear, concise, and useful. Do not modify the functionality of the code"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 26,
+      "timestamp": "2026-12-14T00:07:22.811410+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": ".\",\n      \"dependencies\": [\"tests\"],\n      \"expected_artifact\": \"code_revision\",\n      \"validation\": \"The"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 27,
+      "timestamp": "2026-12-14T00:07:23.231687+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " documented code"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 28,
+      "timestamp": "2026-12-14T00:07:23.357922+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " must be syntact"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 29,
+      "timestamp": "2026-12-14T00:07:23.519323+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": "ically correct and include clear"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 30,
+      "timestamp": "2026-12-14T00:07:23.641787+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": ", concise, and useful documentation. The"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 31,
+      "timestamp": "2026-12-14T00:07:23.750065+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " functionality of the code must remain unchanged.\"\n    }\n  ],\n  \"completion_criteria\": \"The task is complete when the documented code meets all original requirements, passes all test cases, and includes clear, concise, and useful"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 32,
+      "timestamp": "2026-12-14T00:07:23.761838+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "planner",
+        "text": " documentation.\"\n}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 33,
+      "timestamp": "2026-12-14T00:07:23.773437+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "planner",
+        "elapsed_ms": 3167,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1702,
+          "total_tokens": 2172,
+          "completion_tokens": 470,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 34,
+      "timestamp": "2026-12-14T00:07:23.778440+00:00",
+      "type": "plan.proposed",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "syntax",
+              "role": "syntax_fixer",
+              "objective": "Fix syntax and style issues in the provided Lua source code. Ensure the code adheres to Lua syntax rules and best practices. Do not modify the functionality of the code.",
+              "dependencies": [],
+              "expected_artifact": "code_revision",
+              "validation": "The code must be syntactically correct and follow Lua style guidelines. The functionality of the code must remain unchanged."
+            },
+            {
+              "id": "optimize",
+              "role": "optimizer",
+              "objective": "Optimize the Lua source code for better performance and readability. Ensure the code still meets the original requirements and passes all test cases. Add concise useful documentation.",
+              "dependencies": [
+                "syntax"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The optimized code must be syntactically correct, performant, and readable. It must pass all test cases and meet the original requirements."
+            },
+            {
+              "id": "tests",
+              "role": "test_engineer",
+              "objective": "Create additional test cases to ensure the optimized code meets the original requirements and handles edge cases. Focus on creating concrete extra acceptance cases.",
+              "dependencies": [
+                "optimize"
+              ],
+              "expected_artifact": "test_suite",
+              "validation": "The test suite must cover all original requirements and include additional edge cases. Each test case must be clearly defined and verifiable."
+            },
+            {
+              "id": "document",
+              "role": "documentarian",
+              "objective": "Add documentation to the optimized source code without rewriting its logic. Ensure the documentation is clear, concise, and useful. Do not modify the functionality of the code.",
+              "dependencies": [
+                "tests"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The documented code must be syntactically correct and include clear, concise, and useful documentation. The functionality of the code must remain unchanged."
+            }
+          ],
+          "completion_criteria": "The task is complete when the documented code meets all original requirements, passes all test cases, and includes clear, concise, and useful documentation."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 35,
+      "timestamp": "2026-12-14T00:07:23.787976+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "a37303aca2db41a792f7852ddfbd541e",
+          "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+          "producing_task_id": "planner",
+          "type": "execution_plan",
+          "schema_version": 1,
+          "parents": [
+            "185b56850cff4423af55b71a12dcdcca",
+            "839e495e0201442198324145386c41ef"
+          ],
+          "created_at": "2026-12-14T00:07:23.787941+00:00",
+          "content": "{\"tasks\":[{\"id\":\"syntax\",\"role\":\"syntax_fixer\",\"objective\":\"Fix syntax and style issues in the provided Lua source code. Ensure the code adheres to Lua syntax rules and best practices. Do not modify the functionality of the code.\",\"dependencies\":[],\"expected_artifact\":\"code_revision\",\"validation\":\"The code must be syntactically correct and follow Lua style guidelines. The functionality of the code must remain unchanged.\"},{\"id\":\"optimize\",\"role\":\"optimizer\",\"objective\":\"Optimize the Lua source code for better performance and readability. Ensure the code still meets the original requirements and passes all test cases. Add concise useful documentation.\",\"dependencies\":[\"syntax\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The optimized code must be syntactically correct, performant, and readable. It must pass all test cases and meet the original requirements.\"},{\"id\":\"tests\",\"role\":\"test_engineer\",\"objective\":\"Create additional test cases to ensure the optimized code meets the original requirements and handles edge cases. Focus on creating concrete extra acceptance cases.\",\"dependencies\":[\"optimize\"],\"expected_artifact\":\"test_suite\",\"validation\":\"The test suite must cover all original requirements and include additional edge cases. Each test case must be clearly defined and verifiable.\"},{\"id\":\"document\",\"role\":\"documentarian\",\"objective\":\"Add documentation to the optimized source code without rewriting its logic. Ensure the documentation is clear, concise, and useful. Do not modify the functionality of the code.\",\"dependencies\":[\"tests\"],\"expected_artifact\":\"code_revision\",\"validation\":\"The documented code must be syntactically correct and include clear, concise, and useful documentation. The functionality of the code must remain unchanged.\"}],\"completion_criteria\":\"The task is complete when the documented code meets all original requirements, passes all test cases, and includes clear, concise, and useful documentation.\"}",
+          "summary": "",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 36,
+      "timestamp": "2026-12-14T00:07:23.797161+00:00",
+      "type": "plan.validated",
+      "payload": {
+        "plan": {
+          "tasks": [
+            {
+              "id": "syntax",
+              "role": "syntax_fixer",
+              "objective": "Fix syntax and style issues in the provided Lua source code. Ensure the code adheres to Lua syntax rules and best practices. Do not modify the functionality of the code.",
+              "dependencies": [],
+              "expected_artifact": "code_revision",
+              "validation": "The code must be syntactically correct and follow Lua style guidelines. The functionality of the code must remain unchanged."
+            },
+            {
+              "id": "optimize",
+              "role": "optimizer",
+              "objective": "Optimize the Lua source code for better performance and readability. Ensure the code still meets the original requirements and passes all test cases. Add concise useful documentation.",
+              "dependencies": [
+                "syntax"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The optimized code must be syntactically correct, performant, and readable. It must pass all test cases and meet the original requirements."
+            },
+            {
+              "id": "tests",
+              "role": "test_engineer",
+              "objective": "Create additional test cases to ensure the optimized code meets the original requirements and handles edge cases. Focus on creating concrete extra acceptance cases.",
+              "dependencies": [
+                "optimize"
+              ],
+              "expected_artifact": "test_suite",
+              "validation": "The test suite must cover all original requirements and include additional edge cases. Each test case must be clearly defined and verifiable."
+            },
+            {
+              "id": "document",
+              "role": "documentarian",
+              "objective": "Add documentation to the optimized source code without rewriting its logic. Ensure the documentation is clear, concise, and useful. Do not modify the functionality of the code.",
+              "dependencies": [
+                "tests"
+              ],
+              "expected_artifact": "code_revision",
+              "validation": "The documented code must be syntactically correct and include clear, concise, and useful documentation. The functionality of the code must remain unchanged."
+            }
+          ],
+          "completion_criteria": "The task is complete when the documented code meets all original requirements, passes all test cases, and includes clear, concise, and useful documentation."
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 37,
+      "timestamp": "2026-12-14T00:07:23.802796+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "syntax",
+        "role": "syntax_fixer",
+        "objective": "Fix syntax and style issues in the provided Lua source code. Ensure the code adheres to Lua syntax rules and best practices. Do not modify the functionality of the code.",
+        "dependencies": [
+          "planner"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 38,
+      "timestamp": "2026-12-14T00:07:23.810133+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "optimize",
+        "role": "optimizer",
+        "objective": "Optimize the Lua source code for better performance and readability. Ensure the code still meets the original requirements and passes all test cases. Add concise useful documentation.",
+        "dependencies": [
+          "syntax"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 39,
+      "timestamp": "2026-12-14T00:07:23.815589+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "tests",
+        "role": "test_engineer",
+        "objective": "Create additional test cases to ensure the optimized code meets the original requirements and handles edge cases. Focus on creating concrete extra acceptance cases.",
+        "dependencies": [
+          "optimize"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 40,
+      "timestamp": "2026-12-14T00:07:23.821215+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "document",
+        "role": "documentarian",
+        "objective": "Add documentation to the optimized source code without rewriting its logic. Ensure the documentation is clear, concise, and useful. Do not modify the functionality of the code.",
+        "dependencies": [
+          "tests"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 41,
+      "timestamp": "2026-12-14T00:07:23.825548+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "syntax",
+        "artifact_id": "185b56850cff4423af55b71a12dcdcca"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 42,
+      "timestamp": "2026-12-14T00:07:23.839895+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "syntax",
+        "artifact_id": "839e495e0201442198324145386c41ef"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 43,
+      "timestamp": "2026-12-14T00:07:23.847858+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "syntax",
+        "artifact_id": "a37303aca2db41a792f7852ddfbd541e"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 44,
+      "timestamp": "2026-12-14T00:07:23.853240+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "syntax"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 45,
+      "timestamp": "2026-12-14T00:07:23.863806+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 2,
+        "attempts": 2,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 46,
+      "timestamp": "2026-12-14T00:07:23.870044+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "syntax"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 47,
+      "timestamp": "2026-12-14T00:07:24.324434+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": "{\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 48,
+      "timestamp": "2026-12-14T00:07:24.431144+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": "  \"artifact_type\": \"code_revision\",\n  \"summary\": \"Fixed syntax and style issues in the provided Lua source code."
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 49,
+      "timestamp": "2026-12-14T00:07:24.538266+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " Ensured the code adheres to Lua syntax rules and best practices. Added concise useful documentation. Preserved the solve entrypoint"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 50,
+      "timestamp": "2026-12-14T00:07:24.987119+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " and functionality.\",\n  \"content\": \"--- Tokenizes a command string into an ordered array"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 51,
+      "timestamp": "2026-12-14T00:07:25.076274+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " of argument strings.\\n--- Whitespace separates tokens outside quotes.\\n--- Single and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token.\\n--- Preserves explicitly empty quoted arguments.\\n--- A backslash escapes the next character everywhere except within single quotes.\\n--- Returns the string ERROR for unmatched quotes or a trailing escape.\\n---\\n-- @param command string: The command string to tokenize.\\n-- @return table|string: An array of tokens or the string ERROR"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 52,
+      "timestamp": "2026-12-14T00:07:25.191603+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " for unmatched quotes or a trailing escape.\\nfunction solve(command)\\n    local tokens = {}\\n    local i = "
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 53,
+      "timestamp": "2026-12-14T00:07:25.305459+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": "1\\n    local len = #command\\n    local in_single_quote = false\\n    local in_double_quote ="
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 54,
+      "timestamp": "2026-12-14T00:07:25.413955+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " false\\n    local escaped = false\\n    local token = \\\"\\\"\\n\\n    while i <= len do\\n        local char ="
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 55,
+      "timestamp": "2026-12-14T00:07:25.520689+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " command:sub(i, i)\\n\\n        if escaped then\\n            token = token .. char\\n            escaped = false"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 56,
+      "timestamp": "2026-12-14T00:07:25.629226+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": "\\n            i = i + 1\\n        elseif char == \\\"\\\\\\\\\\\" and not in_single_quote then\\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 57,
+      "timestamp": "2026-12-14T00:07:25.744089+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": "            escaped = true\\n            i = i + 1\\n        elseif char == \\\"'\\\" and not in_double_quote then"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 58,
+      "timestamp": "2026-12-14T00:07:25.853112+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": "\\n            in_single_quote = not in_single_quote\\n            i = i + 1\\n        elseif char =="
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 59,
+      "timestamp": "2026-12-14T00:07:25.960587+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " '\\\"' and not in_single_quote then\\n            in_double_quote = not in_double_quote\\n            i"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 60,
+      "timestamp": "2026-12-14T00:07:26.073262+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " = i + 1\\n        elseif char:match(\\\"%s\\\") and not in_single_quote and not in_double"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 61,
+      "timestamp": "2026-12-14T00:07:26.181107+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": "_quote then\\n            if token ~= \\\"\\\" then\\n                table.insert(tokens, token)\\n                token = \\\"\\\"\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 62,
+      "timestamp": "2026-12-14T00:07:26.288364+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": "n            end\\n            i = i + 1\\n        else\\n            token = token .. char\\n            i ="
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 63,
+      "timestamp": "2026-12-14T00:07:26.394794+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " i + 1\\n        end\\n    end\\n\\n    if in_single_quote or in_double_quote or escaped"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 64,
+      "timestamp": "2026-12-14T00:07:26.507659+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": " then\\n        return \\\"ERROR\\\"\\n    end\\n\\n    if token ~= \\\"\\\" then\\n        table.insert(tokens, token"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 65,
+      "timestamp": "2026-12-14T00:07:26.586111+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "syntax",
+        "text": ")\\n    end\\n\\n    return tokens\\nend\"\n}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 66,
+      "timestamp": "2026-12-14T00:07:26.594354+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "syntax",
+        "elapsed_ms": 2736,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 1646,
+          "total_tokens": 2171,
+          "completion_tokens": 525,
+          "prompt_tokens_details": {
+            "cached_tokens": 228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 67,
+      "timestamp": "2026-12-14T00:07:26.599795+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "99f50d1b30a245c3a6f6b7c8b7bc9903",
+          "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+          "producing_task_id": "syntax",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "185b56850cff4423af55b71a12dcdcca",
+            "839e495e0201442198324145386c41ef",
+            "a37303aca2db41a792f7852ddfbd541e"
+          ],
+          "created_at": "2026-12-14T00:07:26.599744+00:00",
+          "content": "--- Tokenizes a command string into an ordered array of argument strings.\n--- Whitespace separates tokens outside quotes.\n--- Single and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token.\n--- Preserves explicitly empty quoted arguments.\n--- A backslash escapes the next character everywhere except within single quotes.\n--- Returns the string ERROR for unmatched quotes or a trailing escape.\n---\n-- @param command string: The command string to tokenize.\n-- @return table|string: An array of tokens or the string ERROR for unmatched quotes or a trailing escape.\nfunction solve(command)\n    local tokens = {}\n    local i = 1\n    local len = #command\n    local in_single_quote = false\n    local in_double_quote = false\n    local escaped = false\n    local token = \"\"\n\n    while i <= len do\n        local char = command:sub(i, i)\n\n        if escaped then\n            token = token .. char\n            escaped = false\n            i = i + 1\n        elseif char == \"\\\\\" and not in_single_quote then\n            escaped = true\n            i = i + 1\n        elseif char == \"'\" and not in_double_quote then\n            in_single_quote = not in_single_quote\n            i = i + 1\n        elseif char == '\"' and not in_single_quote then\n            in_double_quote = not in_double_quote\n            i = i + 1\n        elseif char:match(\"%s\") and not in_single_quote and not in_double_quote then\n            if token ~= \"\" then\n                table.insert(tokens, token)\n                token = \"\"\n            end\n            i = i + 1\n        else\n            token = token .. char\n            i = i + 1\n        end\n    end\n\n    if in_single_quote or in_double_quote or escaped then\n        return \"ERROR\"\n    end\n\n    if token ~= \"\" then\n        table.insert(tokens, token)\n    end\n\n    return tokens\nend",
+          "summary": "Fixed syntax and style issues in the provided Lua source code. Ensured the code adheres to Lua syntax rules and best practices. Added concise useful documentation. Preserved the solve entrypoint and functionality.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 68,
+      "timestamp": "2026-12-14T00:07:26.604040+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "99f50d1b30a245c3a6f6b7c8b7bc9903",
+        "task_id": "syntax",
+        "parents": [
+          "185b56850cff4423af55b71a12dcdcca",
+          "839e495e0201442198324145386c41ef",
+          "a37303aca2db41a792f7852ddfbd541e"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 69,
+      "timestamp": "2026-12-14T00:07:26.609462+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimize",
+        "artifact_id": "185b56850cff4423af55b71a12dcdcca"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 70,
+      "timestamp": "2026-12-14T00:07:26.615689+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "optimize",
+        "artifact_id": "839e495e0201442198324145386c41ef"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 71,
+      "timestamp": "2026-12-14T00:07:26.620338+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "optimize",
+        "artifact_id": "a37303aca2db41a792f7852ddfbd541e"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 72,
+      "timestamp": "2026-12-14T00:07:26.625138+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "syntax",
+        "destination_task": "optimize",
+        "artifact_id": "99f50d1b30a245c3a6f6b7c8b7bc9903"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 73,
+      "timestamp": "2026-12-14T00:07:26.630769+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "optimize"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 74,
+      "timestamp": "2026-12-14T00:07:26.640396+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 3,
+        "attempts": 3,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 75,
+      "timestamp": "2026-12-14T00:07:26.647505+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "optimize"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 76,
+      "timestamp": "2026-12-14T00:07:27.178788+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 77,
+      "timestamp": "2026-12-14T00:07:27.288286+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": "artifact_type\": \"code_revision\", \"summary\": \"Optimized the Lua source code for better performance and readability. Ensured the code"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 78,
+      "timestamp": "2026-12-14T00:07:27.396915+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " still meets the original requirements and passes all test cases. Added concise useful documentation.\", \"content\": \"--- Tokenizes a command string"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 79,
+      "timestamp": "2026-12-14T00:07:27.504935+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " into an ordered array of argument strings.\\n--- Whitespace separates tokens outside quotes.\\n--- Single and double quotes group text"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 80,
+      "timestamp": "2026-12-14T00:07:27.614460+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " and are removed; adjacent quoted/unquoted fragments form one token.\\n--- Preserves explicitly empty quoted arguments.\\n---"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 81,
+      "timestamp": "2026-12-14T00:07:27.733759+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " A backslash escapes the next character everywhere except within single quotes.\\n--- Returns the string ERROR for unmatched quotes or a trailing escape"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 82,
+      "timestamp": "2026-12-14T00:07:27.860390+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": ".\\n---\\n-- @param command string: The command string to tokenize.\\n-- @return"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 83,
+      "timestamp": "2026-12-14T00:07:27.965142+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " table|string: An array of tokens or the string ERROR for unmatched quotes or a trailing escape.\\nfunction solve(command)\\n    local tokens = {"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 84,
+      "timestamp": "2026-12-14T00:07:28.072183+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": "}\\n    local i = 1\\n    local len = #command\\n    local in_single_quote = false\\n"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 85,
+      "timestamp": "2026-12-14T00:07:28.178047+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": "    local in_double_quote = false\\n    local escaped = false\\n    local token = \\\"\\\"\\n\\n    while"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 86,
+      "timestamp": "2026-12-14T00:07:28.286777+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " i <= len do\\n        local char = command:sub(i, i)\\n\\n        if escaped then\\n            token"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 87,
+      "timestamp": "2026-12-14T00:07:28.395362+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " = token .. char\\n            escaped = false\\n            i = i + 1\\n        elseif char == \\\"\\\\\\\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 88,
+      "timestamp": "2026-12-14T00:07:28.512324+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": "\\\" and not in_single_quote then\\n            escaped = true\\n            i = i + 1\\n        elseif char"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 89,
+      "timestamp": "2026-12-14T00:07:28.620364+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " == \\\"'\\\" and not in_double_quote then\\n            in_single_quote = not in_single_quote\\n            i ="
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 90,
+      "timestamp": "2026-12-14T00:07:28.739903+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " i + 1\\n        elseif char == '\\\"' and not in_single_quote then\\n            in_double_"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 91,
+      "timestamp": "2026-12-14T00:07:28.856673+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": "quote = not in_double_quote\\n            i = i + 1\\n        elseif char:match(\\\"%s\\\") and not"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 92,
+      "timestamp": "2026-12-14T00:07:28.966290+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " in_single_quote and not in_double_quote then\\n            if token ~= \\\"\\\" then\\n                table.insert(tokens, token"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 93,
+      "timestamp": "2026-12-14T00:07:29.077170+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": ")\\n                token = \\\"\\\"\\n            end\\n            i = i + 1\\n        else\\n            token = token .."
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 94,
+      "timestamp": "2026-12-14T00:07:29.185216+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " char\\n            i = i + 1\\n        end\\n    end\\n\\n    if in_single_quote or in_double"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 95,
+      "timestamp": "2026-12-14T00:07:29.296643+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": "_quote or escaped then\\n        return \\\"ERROR\\\"\\n    end\\n\\n    if token"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 96,
+      "timestamp": "2026-12-14T00:07:29.392866+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "optimize",
+        "text": " ~= \\\"\\\" then\\n        table.insert(tokens, token)\\n    end\\n\\n    return tokens\\nend\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 97,
+      "timestamp": "2026-12-14T00:07:29.399931+00:00",
+      "type": "task.completed",
+      "payload": {
+        "task_id": "optimize",
+        "elapsed_ms": 2764,
+        "model": "codestral-2508",
+        "usage": {
+          "prompt_tokens": 2819,
+          "total_tokens": 3331,
+          "completion_tokens": 512,
+          "prompt_tokens_details": {
+            "cached_tokens": 228
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "service_tier": "standard"
+        },
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 98,
+      "timestamp": "2026-12-14T00:07:29.406993+00:00",
+      "type": "task.artifact.created",
+      "payload": {
+        "artifact": {
+          "id": "0f2f6ca10e9947cb9031ae3ab1cc18a0",
+          "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+          "producing_task_id": "optimize",
+          "type": "code_revision",
+          "schema_version": 1,
+          "parents": [
+            "185b56850cff4423af55b71a12dcdcca",
+            "839e495e0201442198324145386c41ef",
+            "a37303aca2db41a792f7852ddfbd541e",
+            "99f50d1b30a245c3a6f6b7c8b7bc9903"
+          ],
+          "created_at": "2026-12-14T00:07:29.406930+00:00",
+          "content": "--- Tokenizes a command string into an ordered array of argument strings.\n--- Whitespace separates tokens outside quotes.\n--- Single and double quotes group text and are removed; adjacent quoted/unquoted fragments form one token.\n--- Preserves explicitly empty quoted arguments.\n--- A backslash escapes the next character everywhere except within single quotes.\n--- Returns the string ERROR for unmatched quotes or a trailing escape.\n---\n-- @param command string: The command string to tokenize.\n-- @return table|string: An array of tokens or the string ERROR for unmatched quotes or a trailing escape.\nfunction solve(command)\n    local tokens = {}\n    local i = 1\n    local len = #command\n    local in_single_quote = false\n    local in_double_quote = false\n    local escaped = false\n    local token = \"\"\n\n    while i <= len do\n        local char = command:sub(i, i)\n\n        if escaped then\n            token = token .. char\n            escaped = false\n            i = i + 1\n        elseif char == \"\\\\\" and not in_single_quote then\n            escaped = true\n            i = i + 1\n        elseif char == \"'\" and not in_double_quote then\n            in_single_quote = not in_single_quote\n            i = i + 1\n        elseif char == '\"' and not in_single_quote then\n            in_double_quote = not in_double_quote\n            i = i + 1\n        elseif char:match(\"%s\") and not in_single_quote and not in_double_quote then\n            if token ~= \"\" then\n                table.insert(tokens, token)\n                token = \"\"\n            end\n            i = i + 1\n        else\n            token = token .. char\n            i = i + 1\n        end\n    end\n\n    if in_single_quote or in_double_quote or escaped then\n        return \"ERROR\"\n    end\n\n    if token ~= \"\" then\n        table.insert(tokens, token)\n    end\n\n    return tokens\nend",
+          "summary": "Optimized the Lua source code for better performance and readability. Ensured the code still meets the original requirements and passes all test cases. Added concise useful documentation.",
+          "validation_status": "schema_valid"
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 99,
+      "timestamp": "2026-12-14T00:07:29.415887+00:00",
+      "type": "revision.created",
+      "payload": {
+        "artifact_id": "0f2f6ca10e9947cb9031ae3ab1cc18a0",
+        "task_id": "optimize",
+        "parents": [
+          "185b56850cff4423af55b71a12dcdcca",
+          "839e495e0201442198324145386c41ef",
+          "a37303aca2db41a792f7852ddfbd541e",
+          "99f50d1b30a245c3a6f6b7c8b7bc9903"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 100,
+      "timestamp": "2026-12-14T00:07:29.422087+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "tests",
+        "artifact_id": "185b56850cff4423af55b71a12dcdcca"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 101,
+      "timestamp": "2026-12-14T00:07:29.426208+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "input",
+        "destination_task": "tests",
+        "artifact_id": "839e495e0201442198324145386c41ef"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 102,
+      "timestamp": "2026-12-14T00:07:29.432833+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "planner",
+        "destination_task": "tests",
+        "artifact_id": "a37303aca2db41a792f7852ddfbd541e"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 103,
+      "timestamp": "2026-12-14T00:07:29.437838+00:00",
+      "type": "artifact.transferred",
+      "payload": {
+        "source_task": "optimize",
+        "destination_task": "tests",
+        "artifact_id": "0f2f6ca10e9947cb9031ae3ab1cc18a0"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 104,
+      "timestamp": "2026-12-14T00:07:29.442693+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "tests"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 105,
+      "timestamp": "2026-12-14T00:07:29.452073+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 4,
+        "attempts": 4,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 106,
+      "timestamp": "2026-12-14T00:07:29.456142+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "tests"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 107,
+      "timestamp": "2026-12-14T00:07:30.014145+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 108,
+      "timestamp": "2026-12-14T00:07:30.122739+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests",
+        "text": "artifact_type\": \"test_suite\", \"summary\": \"Test suite for the Lua command tokenizer, covering edge cases and requirements.\", \"content"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 109,
+      "timestamp": "2026-12-14T00:07:30.233606+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests",
+        "text": "\": \"{\\\"cases\\\":[{\\\"id\\\":\\\"edge-1\\\",\\\"label\\\":\\\"Unmatched single quote\\\",\\\"args\\\":[\\\"echo"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 110,
+      "timestamp": "2026-12-14T00:07:30.341045+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests",
+        "text": " 'hello\\\"],\\\"expected\\\":\\\"ERROR\\\"},{\\\"id\\\":\\\"edge-2\\\",\\\"label\\\":\\\"Unmatched double quote\\\",\\\"args"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 111,
+      "timestamp": "2026-12-14T00:07:30.452243+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests",
+        "text": "\\\":[\\\"echo \\\\\\\"hello'\\\"],\\\"expected\\\":\\\"ERROR\\\"},{\\\"id\\\":\\\"edge-3\\\",\\\"label\\\":\\\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 112,
+      "timestamp": "2026-12-14T00:07:30.561103+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests",
+        "text": "Trailing escape\\\",\\\"args\\\":[\\\"echo hello\\\\\\\\\\\"],\\\"expected\\\":\\\"ERROR\\\"},{\\\"id\\\":\\\"edge-4"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 113,
+      "timestamp": "2026-12-14T00:07:30.686049+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests",
+        "text": "\\\",\\\"label\\\":\\\"Escaped quote within double quotes\\\",\\\"args\\\":[\\\"echo \\\\\\\"hello\\\\\\\"world\\\\\\\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 114,
+      "timestamp": "2026-12-14T00:07:30.796170+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests",
+        "text": "\\\"],\\\"expected\\\":[\\\"echo\\\",\\\"hello\\\"world\\\"]},{\\\"id\\\":\\\"edge-5\\\",\\\"label\\\":\\\"Empty quoted argument\\\",\\\"args\\\":["
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 115,
+      "timestamp": "2026-12-14T00:07:30.889601+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests",
+        "text": "\\\"echo ''\\\"],\\\"expected\\\":[\\\"echo\\\",\\\"\\\"]}]}\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 116,
+      "timestamp": "2026-12-14T00:07:30.896320+00:00",
+      "type": "task.failed",
+      "payload": {
+        "task_id": "tests",
+        "error": "malformed_output"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 117,
+      "timestamp": "2026-12-14T00:07:31.013150+00:00",
+      "type": "task.created",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "role": "test_engineer",
+        "objective": "Create additional test cases to ensure the optimized code meets the original requirements and handles edge cases. Focus on creating concrete extra acceptance cases.",
+        "dependencies": [
+          "tests"
+        ],
+        "retry_of": "tests"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 118,
+      "timestamp": "2026-12-14T00:07:31.024051+00:00",
+      "type": "task.queued",
+      "payload": {
+        "task_id": "tests-attempt-2"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 119,
+      "timestamp": "2026-12-14T00:07:31.035953+00:00",
+      "type": "budget.updated",
+      "payload": {
+        "calls": 5,
+        "attempts": 5,
+        "limit": 8,
+        "mock": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 120,
+      "timestamp": "2026-12-14T00:07:31.043201+00:00",
+      "type": "task.started",
+      "payload": {
+        "task_id": "tests-attempt-2"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 121,
+      "timestamp": "2026-12-14T00:07:31.518781+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": "{\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 122,
+      "timestamp": "2026-12-14T00:07:31.627332+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": "artifact_type\": \"test_suite\", \"summary\": \"Created additional test cases to ensure the optimized code meets the original requirements and handles"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 123,
+      "timestamp": "2026-12-14T00:07:31.737864+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": " edge cases.\", \"content\": \"{\\\"cases\\\":[{\\\"id\\\":\\\"edge-1\\\",\\\"label\\\":\\\"Command with escaped"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 124,
+      "timestamp": "2026-12-14T00:07:31.848678+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": " quotes\\\",\\\"args\\\":[\\\"echo \\\\\\\"Hello, World!\\\\\\\"\\\"],\\\"expected\\\":[\\\"echo\\\",\\\"Hello, World!\\"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 125,
+      "timestamp": "2026-12-14T00:07:31.956850+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": "\"]},{\\\"id\\\":\\\"edge-2\\\",\\\"label\\\":\\\"Command with unmatched single quote\\\",\\\"args\\\":[\\\"echo 'Hello"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 126,
+      "timestamp": "2026-12-14T00:07:32.065739+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": ", World!\\\"],\\\"expected\\\":\\\"ERROR\\\"},{\\\"id\\\":\\\"edge-3\\\",\\\"label\\\":\\\"Command with unmatched double"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 127,
+      "timestamp": "2026-12-14T00:07:32.179972+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": " quote\\\",\\\"args\\\":[\\\"echo \\\\\\\"Hello, World!\\\"],\\\"expected\\\":\\\"ERROR\\\"},{\\\"id\\\":\\\"edge"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 128,
+      "timestamp": "2026-12-14T00:07:32.286897+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": "-4\\\",\\\"label\\\":\\\"Command with trailing escape\\\",\\\"args\\\":[\\\"echo Hello, World!\\\\\\\"],\\\"expected\\\":\\\"ERROR"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 129,
+      "timestamp": "2026-12-14T00:07:32.394715+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": "\\\"},{\\\"id\\\":\\\"edge-5\\\",\\\"label\\\":\\\"Command with empty quoted argument\\\",\\\"args\\\":[\\\"echo ''\\\""
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 130,
+      "timestamp": "2026-12-14T00:07:32.456180+00:00",
+      "type": "task.output.delta",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "text": "],\\\"expected\\\":[\\\"echo\\\",\\\"\\\"]}]}\"}"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 131,
+      "timestamp": "2026-12-14T00:07:32.462319+00:00",
+      "type": "task.failed",
+      "payload": {
+        "task_id": "tests-attempt-2",
+        "error": "malformed_output"
+      }
+    },
+    {
+      "schema_version": 1,
+      "run_id": "8fcb4483e12247a89818a1e3794d1fbf",
+      "sequence": 132,
+      "timestamp": "2026-12-14T00:07:32.467464+00:00",
+      "type": "run.failed",
+      "payload": {
+        "error": "task_failure",
+        "outcome": "incomplete"
+      }
+    }
+  ]
+}

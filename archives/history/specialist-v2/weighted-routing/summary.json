@@ -1,0 +1,21 @@
+{
+  "id": "weighted-routing",
+  "language": "python",
+  "title": "Route a delivery network",
+  "description": "Weighted directed graphs, cheaper detours and unreachable destinations.",
+  "run_id": "df06786734794b1795d75209642d094a",
+  "outcome": "incomplete",
+  "calls": 5,
+  "tokens": 7216,
+  "checks": 0,
+  "passed": 0,
+  "baseline_passed": 4,
+  "baseline_checks": 6,
+  "pipeline_version": "specialist-handoffs-v2",
+  "revisions": 2,
+  "event_count": 127,
+  "model": "codestral-2508",
+  "started_at": "2026-12-14T00:05:26.703839+00:00",
+  "finished_at": "2026-12-14T00:05:37.968716+00:00",
+  "sha256": "19840f94d166e9263e946d7546a3a6fd6fe0f6e5379963028608c3d88c49c609"
+}

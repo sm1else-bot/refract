@@ -1,0 +1,21 @@
+{
+  "id": "daily-revenue",
+  "language": "sql",
+  "title": "Calculate cumulative revenue",
+  "description": "Daily aggregation followed by a running-total window.",
+  "run_id": "98ff9feb29ec4c548f88c49f944e40a0",
+  "outcome": "failed_verification",
+  "calls": 7,
+  "tokens": 17035,
+  "checks": 11,
+  "passed": 6,
+  "baseline_passed": 2,
+  "baseline_checks": 6,
+  "pipeline_version": "specialist-handoffs-v2",
+  "revisions": 5,
+  "event_count": 184,
+  "model": "codestral-2508",
+  "started_at": "2026-12-14T00:07:05.226615+00:00",
+  "finished_at": "2026-12-14T00:07:20.441077+00:00",
+  "sha256": "c732d17ab97d520a8ff9f5f7d5af2a3b76c0d60553edd353c2635bcad47651e1"
+}

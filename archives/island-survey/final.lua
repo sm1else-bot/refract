@@ -1,52 +1,44 @@
 function solve(grid)
-    -- Check for empty grid or water-only map
-    if not grid or #grid == 0 or #grid[1] == 0 then return 0 end
-
+    --[[ Finds the area of the largest four-directionally connected island in a rectangular binary grid.
+    
+    Args:
+        grid (table): A 2D array representing the grid, where 1 represents land and 0 represents water.
+    
+    Returns:
+        number: The area of the largest island, or 0 if the grid is empty or contains no land.
+    ]]
+    if #grid == 0 or #grid[1] == 0 then return 0 end
     local largest = 0
-    local rows, cols = #grid, #grid[1]
     local visited = {}
-
-    -- Initialize visited table
-    for i = 1, rows do
+    for i = 1, #grid do
         visited[i] = {}
-        for j = 1, cols do
+        for j = 1, #grid[i] do
             visited[i][j] = false
         end
     end
-
-    -- Directions for four-directional movement
-    local directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
-
-    -- Iterate through each cell in the grid
-    for i = 1, rows do
-        for j = 1, cols do
-            if grid[i][j] == 1 and not visited[i][j] then
-                local queue = {{i, j}}
-                visited[i][j] = true
+    for row = 1, #grid do
+        for col = 1, #grid[row] do
+            if grid[row][col] == 1 and not visited[row][col] then
+                local queue = {{row, col}}
+                visited[row][col] = true
                 local count = 0
-
-                -- Process each cell in the queue
                 while #queue > 0 do
                     local cell = table.remove(queue, 1)
                     count = count + 1
-
-                    -- Check all four directions
+                    local directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
                     for _, dir in ipairs(directions) do
-                        local ni, nj = cell[1] + dir[1], cell[2] + dir[2]
-
-                        -- Check if the neighboring cell is within bounds and is land
-                        if ni >= 1 and ni <= rows and nj >= 1 and nj <= cols and grid[ni][nj] == 1 and not visited[ni][nj] then
-                            table.insert(queue, {ni, nj})
-                            visited[ni][nj] = true
+                        local newRow, newCol = cell[1] + dir[1], cell[2] + dir[2]
+                        if newRow >= 1 and newRow <= #grid and newCol >= 1 and newCol <= #grid[newRow] and grid[newRow][newCol] == 1 and not visited[newRow][newCol] then
+                            table.insert(queue, {newRow, newCol})
+                            visited[newRow][newCol] = true
                         end
                     end
                 end
-
-                -- Update the largest island found
-                if count > largest then largest = count end
+                if count > largest then
+                    largest = count
+                end
             end
         end
     end
-
     return largest
 end
