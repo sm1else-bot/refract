@@ -15,6 +15,7 @@
   let unavailable = $derived(
     session.loading || session.switching || !session.recording || session.isRunning,
   );
+  let playLabel = $derived(session.playing ? 'Pause' : session.cursor > 1 && session.recording && session.cursor < session.recording.events.length ? 'Resume' : 'Play');
 </script>
 
 <div class="transport" class:dark aria-label="Playback controls">
@@ -30,8 +31,8 @@
     </button>
     <button
       type="button"
-      aria-label={session.playing ? 'Pause' : 'Resume'}
-      title={session.playing ? 'Pause' : 'Resume'}
+      aria-label={playLabel}
+      title={playLabel}
       disabled={unavailable}
       onclick={() => session.play()}
     >

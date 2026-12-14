@@ -187,7 +187,7 @@
           className: `refract-change-${owner}`,
           linesDecorationsClassName: `refract-gutter-${owner}${region.kind === 'removed' ? ' refract-deletion' : ''}`,
           hoverMessage: {
-            value: `${identity(owner).name}: ${region.kind === 'removed' ? 'removed lines before this location' : 'new or modified lines'}`,
+            value: region.kind === 'removed' ? `${identity(owner).name} · Removed` : identity(owner).name,
           },
         },
       }); }),
